@@ -6,6 +6,11 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The element's error message is Japanese on a page marked `ja-JP` (or any `ja-*` tag), not only on one marked `ja`.
+- The README's line about the latest release had lost its end.
+
 ### Added
 
 - The README opens with the package's thumbnail, and the demo carries it as its link preview (og:image) and publishes the card, a dark card and an icon on Pages at `thumbnail.png`, `thumbnail-dark.png` and `icon.png`.

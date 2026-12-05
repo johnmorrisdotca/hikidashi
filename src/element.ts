@@ -208,7 +208,7 @@ class TextTool extends ElementBase {
       }
       if (result === null)
         throw new RangeError(
-          (this.getAttribute("lang") ?? doc.documentElement.lang) === "ja"
+          (this.getAttribute("lang") ?? doc.documentElement.lang).toLowerCase().startsWith("ja")
             ? "入力を読み取れません。値を確認してください。"
             : "The input could not be read. Check the value.",
         );
@@ -231,10 +231,9 @@ class TextTool extends ElementBase {
           composed: true,
           detail: {
             kind: this.kind,
-            message:
-              (this.getAttribute("lang") ?? doc.documentElement.lang) === "ja"
-                ? "入力を読み取れません。値を確認してください。"
-                : "The input could not be read. Check the value.",
+            message: (this.getAttribute("lang") ?? doc.documentElement.lang).toLowerCase().startsWith("ja")
+              ? "入力を読み取れません。値を確認してください。"
+              : "The input could not be read. Check the value.",
           },
         }),
       );
