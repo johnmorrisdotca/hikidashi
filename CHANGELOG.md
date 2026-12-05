@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-06
+
 ### Fixed
 
 - The element's error message is Japanese on a page marked `ja-JP` (or any `ja-*` tag), not only on one marked `ja`.
