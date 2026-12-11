@@ -67,7 +67,7 @@ trailer of any kind, staging files by name.
          - run: pnpm docs:site
    ```
 
-5. **Ignores**: `.docs-examples/` in `.gitignore`, and in `eslint.config.js`'s ignores beside `.readme-examples/`.
+5. **Ignores**: `.docs-examples/` in `.gitignore` beside `.readme-examples/`. Biome respects those entries through its Git integration.
 6. **docs/site.json**: the job from the table below once the owner has approved it, the header's lines and the entry
    points' titles in both languages. Hikidashi's is the example:
 

@@ -93,9 +93,9 @@ Bug reports and ideas go in the [issues](https://github.com/johnmorrisdotca/hiki
 ### Commands and rules
 
 ```sh
-pnpm check          # lint, types and tests
+pnpm check          # Biome, strict types, build, Vitest coverage, package and size checks
 pnpm test:package   # pack it as npm does, install it in an empty project, import every entry
-pnpm test:demo      # build the demo and play it in a real browser
+pnpm test:demo      # Playwright behaviour tests, screenshot comparisons and axe checks
 pnpm docs:make      # rewrite docs/strings-ja.md after changing a word of the demo
 ```
 

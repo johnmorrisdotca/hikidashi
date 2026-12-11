@@ -715,10 +715,12 @@ Hikidashi is one of thirty-two packages, each made for the same site, each at
 ## Development
 
 ```sh
-pnpm install
-pnpm check          # lint, types and every test
+pnpm install --frozen-lockfile
+pnpm lint           # check code and formatting with Biome
+pnpm check          # Biome, strict types, build, Vitest coverage, package and size checks
+pnpm test:coverage  # run Vitest and enforce the coverage floors
 pnpm test:package   # pack, install and import it as somebody who installed it would
-pnpm test:demo      # build the demo and play it in a real browser, at a phone's width and a desk's
+pnpm test:demo      # Playwright behaviour tests, screenshot comparisons and axe checks
 pnpm site           # build the demo into site/, as the Pages workflow publishes it
 pnpm test:readme    # run every example in the README against the built package
 pnpm screenshots:readme   # take the README's pictures from the built demo, in light and dark
@@ -727,6 +729,10 @@ pnpm docs:check     # the docs' checks: a TSDoc summary, @param, @returns and @e
 pnpm docs:site      # build the documentation into site/docs/ (after pnpm site), with its search index, llms.txt and llms-full.txt
 pnpm size           # each entry point, bundled, minified and gzipped (pnpm size --write records docs/bundle-size.json)
 ```
+
+The Vitest coverage floors are in [`vitest.config.mjs`](./vitest.config.mjs) and may only rise. The Playwright screenshot baselines use the Linux ARM64 Playwright image named in [`AGENTS.md`](./AGENTS.md).
+
+開発時は `pnpm check` で Biome、型、ビルド、Vitest のカバレッジ、パッケージを確認します。`pnpm test:demo` では Playwright のスクリーンショット比較と axe のアクセシビリティ検査も実行します。
 
 The documentation's guides are Markdown in [`docs/guides/`](./docs/guides/) (English) and [`docs/guides/ja/`](./docs/guides/ja/) (Japanese); the reference is made from the doc comments in `src/`. The generator, `scripts/docs-site.mjs`, is the same file in every package of the family; [docs/ROLLOUT.md](./docs/ROLLOUT.md) says how a package adopts it.
 
