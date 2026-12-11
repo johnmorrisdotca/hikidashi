@@ -221,6 +221,17 @@ mounted = builder.mount({
     numerals: { "numerals-value": "12345", size: "medium", lang: page.lang },
   },
   renderPreview: ({ maker, stage, attrs, settings }) => {
+    // The shared builder draws the option groups before it renders a preview. Keep all fields visible under headings.
+    for (const group of document.querySelectorAll("#bld-groups > details")) {
+      const [summary, controls] = group.children;
+      const section = document.createElement("section");
+      const heading = document.createElement("h2");
+      section.className = group.className;
+      section.dataset.group = group.dataset.group;
+      heading.textContent = summary.textContent;
+      section.append(heading, controls);
+      group.replaceWith(section);
+    }
     const element = globalThis.document.createElement(`hikidashi-${maker}`);
     for (const [name, value] of attrs) element.setAttribute(name, value);
     const measure = () => {
