@@ -31,6 +31,7 @@
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "linter": {
     "rules": {
+      "a11y": { "preset": "recommended" },
       "complexity": { "noImportantStyles": "off" },
       "correctness": { "noUnusedImports": "error" },
       "nursery": {
