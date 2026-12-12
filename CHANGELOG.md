@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
 ### Added
 
 - `shareCompound(kanji, reading, readingsOf)` shares a compound's reading out kanji by kanji when exactly one way fits (日差 ひざ is ひ and ざ), taking the dictionary as a function that gives a kanji's readings (`KanjiReadings`), with rendaku, sokuon, noun forms and the repeat mark 々.
