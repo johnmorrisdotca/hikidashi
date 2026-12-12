@@ -11,7 +11,7 @@ Era dates (和暦) and kanji numerals both ways, the dictionary forms a conjugat
   <a href="./LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2f5d4a"></a>
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-0-2f5d4a">
   <img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-3178c6">
-  <a href="https://johnmorrisdotca.github.io/hikidashi/docs/api/main/index.html"><img alt="6.4 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-6.4%20kB-2f5d4a"></a>
+  <a href="https://johnmorrisdotca.github.io/hikidashi/docs/api/main/index.html"><img alt="7.1 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-7.1%20kB-2f5d4a"></a>
   <a href="https://www.npmjs.com/package/@johnmorrisdotca/hikidashi#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a>
 </p>
 
@@ -400,6 +400,26 @@ null
 { word: '食べる', reading: 'たべる' }
 ```
 
+A compound of several kanji (日差し, ひざし) is one segment, since a reading cannot be split between kanji without a dictionary. Pass the dictionary in as a function that gives a kanji's readings, and `segmentWord` shares the compound out kanji by kanji wherever exactly one way fits; `shareCompound` does the same for a run of kanji on its own.
+
+```ts
+import { segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
+
+const table = new Map([["日", ["ニチ", "ひ", "-び"]], ["差", ["サ", "さ.す"]], ["今", ["コン", "いま"]]]);
+const readingsOf = (kanji: string) => table.get(kanji);   // KANJIDIC2 style: on in katakana, kun with a dot, - for a prefix or suffix form
+console.log(segmentWord("日差し", "ひざし")?.map((part) => `${part.text}:${part.reading}`));
+console.log(segmentWord("日差し", "ひざし", readingsOf)?.map((part) => `${part.text}:${part.reading}`));
+console.log(shareCompound("日差", "ひざ", readingsOf));
+console.log(shareCompound("今日", "きょう", readingsOf));        // the reading belongs to the whole word: null
+```
+
+```text
+[ '日差:ひざ', 'し:し' ]
+[ '日:ひ', '差:ざ', 'し:し' ]
+[ 'ひ', 'ざ' ]
+null
+```
+
 ### Words and kanji out of pasted text
 
 Somebody pastes a page of a book. The text is cut to a length, stripped of control characters, matched longest first against a dictionary that the caller holds, and what comes back is words in dictionary form and the kanji.
@@ -504,16 +524,17 @@ A sentence writes 行きます where a dictionary lists 行く. `dictionaryForms
 ### Reading alignment: `/align`
 
 ```ts
-import { buildKanjiTest, segmentWord } from "@johnmorrisdotca/hikidashi/align";
+import { buildKanjiTest, segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
 
 segmentWord("形が合う", "かたちがあう");
 // [{ text: "形", kind: "kanji", reading: "かたち" }, { text: "が", kind: "kana", reading: "が" },
 //  { text: "合", kind: "kanji", reading: "あ" }, { text: "う", kind: "okurigana", reading: "う" }]
 const words = [{ word: "食べる", reading: "たべる" }, { word: "水", reading: "みず" }];
 buildKanjiTest(words, { seed: 7, count: 12 });   // { writing: [...], reading: [...] }, the same test for the same seed
+shareCompound("日差", "ひざ", (kanji) => ({ 日: ["ひ"], 差: ["ざ"] })[kanji]);   // ["ひ", "ざ"]; the dictionary is passed in
 ```
 
-The kana in a word are anchors in its reading, which lets the rest be shared out over the kanji, the way a school's かん字テスト sets it: 形が合う read かたちがあう is 形 (かたち), が, 合 (あ), う. `segmentWord` is `null` when the reading does not fit, so a test leaves the word out; `buildKanjiTest` makes a seeded test from a list. More: [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment), and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
+The kana in a word are anchors in its reading, which lets the rest be shared out over the kanji, the way a school's かん字テスト sets it: 形が合う read かたちがあう is 形 (かたち), が, 合 (あ), う. `segmentWord` is `null` when the reading does not fit, so a test leaves the word out; `buildKanjiTest` makes a seeded test from a list. Give `segmentWord` a function that gives a kanji's readings and a compound is shared out kanji by kanji where exactly one way fits (日差し is 日 ひ, 差 ざ and し); `shareCompound` does it for a run of kanji. More: [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment), and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
 
 ### Pasted text: `/extract`
 
@@ -548,7 +569,7 @@ The [documentation](https://johnmorrisdotca.github.io/hikidashi/docs/) has a pag
 | `@johnmorrisdotca/hikidashi/wareki` | `JAPANESE_ERAS`, `parseEraYear`, `westernYearFor`, `eraYearsOf`, `eraYearOf`, `eraOnDate`, `formatEraYearJapanese`, `formatEraYearRomaji`, and the types `JapaneseEra` and `EraYear` |
 | `@johnmorrisdotca/hikidashi/numerals` | `parseJapaneseNumber`, `writeJapaneseNumber`, `readJapaneseNumber`, `parseEnglishNumber`, `LARGEST_JAPANESE_NUMBER` |
 | `@johnmorrisdotca/hikidashi/deinflect` | `dictionaryForms`, `wordClassesOf`, `followsAsVerbStem`, `WORD_CLASSES`, `LONGEST_ENDING`, and the types `WordClass` and `Deinflection` |
-| `@johnmorrisdotca/hikidashi/align` | `segmentWord`, `kanjiAsWord`, `buildKanjiTest`, `katakanaToHiragana`, `hiraganaToKatakana`, `SEGMENT_KINDS`, `ALIGN_LIMITS`, and the types `WordSegment`, `ReadWord`, `KanjiTest` and `KanjiTestQuestion` |
+| `@johnmorrisdotca/hikidashi/align` | `segmentWord`, `shareCompound`, `kanjiAsWord`, `buildKanjiTest`, `katakanaToHiragana`, `hiraganaToKatakana`, `SEGMENT_KINDS`, `ALIGN_LIMITS`, and the types `WordSegment`, `ReadWord`, `KanjiTest`, `KanjiTestQuestion` and `KanjiReadings` |
 | `@johnmorrisdotca/hikidashi/extract` | `extractFromText`, `wordCandidates`, `sanitizePastedText`, `EXTRACT_LIMITS`, and the types `KnownWords`, `ExtractInput` and `ExtractResult` |
 | `@johnmorrisdotca/hikidashi/difficulty` | `kanjiCost`, `kanjiIn`, `sentenceDifficulty`, `UNKNOWN_KANJI_COST`, and the type `KanjiDifficultySource` |
 | `@johnmorrisdotca/hikidashi/element` | `HikidashiFurigana`, `HikidashiEra`, `HikidashiNumerals`, `defineFurigana`, `defineEra`, `defineNumerals`, `HIKIDASHI_EMBED_OPTION_KEYS`, and the types `HikidashiResult`, `HikidashiElementOptions` |

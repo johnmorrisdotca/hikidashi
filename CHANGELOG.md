@@ -6,6 +6,11 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `shareCompound(kanji, reading, readingsOf)` shares a compound's reading out kanji by kanji when exactly one way fits (日差 ひざ is ひ and ざ), taking the dictionary as a function that gives a kanji's readings (`KanjiReadings`), with rendaku, sokuon, noun forms and the repeat mark 々.
+- `segmentWord` takes that function as an optional third argument and then shares each compound of several kanji between its kanji where `shareCompound` answers, so 日差し read ひざし is 日, 差 and し. Without it every answer is what it was.
+
 ## [1.1.2] - 2026-12-06
 
 ### Fixed

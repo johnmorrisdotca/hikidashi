@@ -57,6 +57,8 @@ The drawer is `/align`, for 読みの割り当て, sharing a reading out.
 
 A Japanese school's かん字テスト shows a reading beside empty squares and asks for the kanji, and the okurigana that end the word are written in brackets under them. The kana in a word are anchors in its reading, which is what lets the rest be shared out over the kanji: 形が合う read かたちがあう is 形 (かたち), が, 合 (あ), う. A compound of several kanji (絵日記, えにっき) is one segment, since a reading cannot be split between kanji without a dictionary. The reading may be in katakana.
 
+The package carries no dictionary, so the caller can pass one in as a function that gives a kanji's readings (`KanjiReadings`, in the form KANJIDIC2 lists them). With it `segmentWord` shares each compound out kanji by kanji where exactly one way fits (日差し read ひざし is 日 ひ, 差 ざ and し), and `shareCompound` does the same for a run of kanji. Each kanji's readings are tried as listed, as their stem, with their okurigana and as the noun form of a verb (と.る gives とり), with the sound changes a compound makes (rendaku: 日差 ひざ; sokuon: 学校 がっこう), and 々 takes the readings of the kanji before it. When no way fits, or more than one does, as in 今日 きょう, the compound stays one segment.
+
 The search tries the shortest share a kanji can take first and remembers every dead end, so a word of repeated kana that no reading fits is refused at once rather than searched for long. `buildKanjiTest` shuffles with a seeded generator (mulberry32), so the test on paper is the test on screen.
 
 **Refused:** a reading that does not fit the word, a word with no kanji, a reading with a space or control character, and a word over 64 characters or a reading over 256.
