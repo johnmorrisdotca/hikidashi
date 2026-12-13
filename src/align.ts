@@ -228,17 +228,24 @@ function share(runs: readonly { text: string; han: boolean }[], reading: readonl
 export type KanjiReadings = (kanji: string) => readonly string[] | undefined;
 
 /** The shares a kanji at `position` of a run of `count` can take, from the readings a dictionary lists for it. */
-function candidateShares(readings: readonly string[], position: number, count: number): string[] {
+function candidateShares(
+  readings: readonly string[],
+  position: number,
+  count: number,
+  followingKana?: string,
+): string[] {
   const bases = new Set<string>();
   for (const listed of readings) {
     const [stem = "", ...tail] = katakanaToHiragana(listed.replace(/-/g, "")).split(".");
     const okurigana = tail.join("");
-    bases.add(stem);
+    const stemFits = followingKana === undefined || followingKana.startsWith(okurigana);
+    if (stemFits) bases.add(stem);
     if (tail.length === 0) continue;
     const whole = stem + okurigana;
     bases.add(whole);
     const last = okurigana.slice(-1);
-    if (last === "る") bases.add(whole.slice(0, -1));
+    // Dropping る can give the same bare stem, as in み.る.
+    if (last === "る" && (okurigana.length > 1 || stemFits)) bases.add(whole.slice(0, -1));
     const noun = NOUN_ENDINGS[last];
     if (noun) bases.add(whole.slice(0, -1) + noun);
   }
@@ -264,8 +271,8 @@ function compoundReadings(
   kanji: string,
   reading: string,
   readingsOf: KanjiReadings,
-  allowUnknown: boolean,
-): { characters: string[]; said: string; options: string[][] } | null {
+  followingKana?: string,
+): { characters: string[]; said: string; options: string[][]; partialOptions: string[][] } | null {
   const characters = Array.from(String(kanji ?? ""));
   const said = katakanaToHiragana(String(reading ?? ""));
   const count = characters.length;
@@ -275,14 +282,20 @@ function compoundReadings(
     return null;
   }
   const options: string[][] = [];
+  const partialOptions: string[][] = [];
   let source = first;
   for (const [position, character] of characters.entries()) {
     if (character !== REPEAT_MARK) source = character;
-    const shares = candidateShares(readingsOf(source) ?? [], position, count);
-    if (shares.length === 0 && !allowUnknown) return null;
+    const listed = readingsOf(source) ?? [];
+    const shares = candidateShares(listed, position, count);
+    // Only a partial split can leave unknown kanji in a group.
+    if (shares.length === 0 && followingKana === undefined) return null;
     options.push(shares);
+    if (followingKana !== undefined) {
+      partialOptions.push(candidateShares(listed, position, count, position === count - 1 ? followingKana : ""));
+    }
   }
-  return { characters, said, options };
+  return { characters, said, options, partialOptions };
 }
 
 /** Reading offsets at each kanji boundary, found by matching single kanji outwards from the supplied offsets. */
@@ -307,14 +320,26 @@ function emptyOffsets(count: number): Set<number>[] {
   return Array.from({ length: count + 1 }, () => new Set<number>());
 }
 
-/** Keep the cuts that every best fit agrees on, stopping at the first disputed cut from this end. */
-function agreedOffsets(fromLeft: Set<number>[], fromRight: Set<number>[], fromEnd: boolean, limit: number): number[] {
+/** Keep the cuts every best fit agrees on, stopping at the first disputed or unsupported cut from this end. */
+function agreedOffsets(
+  fromLeft: Set<number>[],
+  fromRight: Set<number>[],
+  fromEnd: boolean,
+  limit: number,
+  partial?: { said: string; options: string[][] },
+): number[] {
   const agreed: number[] = [];
   for (let index = 0; index <= limit; index += 1) {
     const position = fromEnd ? fromLeft.length - 1 - index : index;
     const shared = [...fromLeft[position]!].filter((at) => fromRight[position]!.has(at));
     if (shared.length !== 1) break;
-    agreed.push(shared[0]!);
+    const cut = shared[0]!;
+    if (partial && index > 0) {
+      const previous = agreed[index - 1]!;
+      const own = fromEnd ? partial.said.slice(cut, previous) : partial.said.slice(previous, cut);
+      if (!partial.options[fromEnd ? position : position - 1]!.includes(own)) break;
+    }
+    agreed.push(cut);
   }
   return agreed;
 }
@@ -325,6 +350,7 @@ function partialOffsets(
   options: string[][],
   fromLeft: Set<number>[],
   fromRight: Set<number>[],
+  partialOptions: string[][],
 ): { prefix: number[]; suffix: number[] } {
   const count = options.length;
   const gapStarts = emptyOffsets(count);
@@ -346,9 +372,11 @@ function partialOffsets(
   }
   matchOffsets(said, options, gapStarts, true);
   matchOffsets(said, options, gapEnds, false);
+  // A weak cut can still make another cut ambiguous, as in 余所見 (よそみ).
+  const partial = { said, options: partialOptions };
   return {
-    prefix: agreedOffsets(fromLeft, gapStarts, false, firstStart),
-    suffix: agreedOffsets(gapEnds, fromRight, true, count - lastEnd),
+    prefix: agreedOffsets(fromLeft, gapStarts, false, firstStart, partial),
+    suffix: agreedOffsets(gapEnds, fromRight, true, count - lastEnd, partial),
   };
 }
 
@@ -381,7 +409,7 @@ function partialOffsets(
  * ```
  */
 export function shareCompound(kanji: string, reading: string, readingsOf: KanjiReadings): string[] | null {
-  const compound = compoundReadings(kanji, reading, readingsOf, false);
+  const compound = compoundReadings(kanji, reading, readingsOf);
   if (compound === null) return null;
   const { said, options } = compound;
   const count = options.length;
@@ -402,7 +430,9 @@ export function shareCompound(kanji: string, reading: string, readingsOf: KanjiR
  *
  * A full split takes precedence. If no full split fits, the smallest group of two or more kanji takes the
  * leftover reading. When equally fine splits disagree, only their common cuts at the start and end are used.
- * This uses the same caller-supplied readings and sound changes as `shareCompound`.
+ * A bare okurigana stem can support a full split. A partial split needs other evidence, so 明後日 (あさって)
+ * stays together when the only match is 明 (あ) from readings such as あ.ける.
+ * 「明後日（あさって）」は、「明」の「あ」が送り仮名を伴う読みの語幹だけに当てはまるので、一つにまとめます。
  *
  * @param kanji - A run of two or more kanji, such as 日本陸軍.
  * @param reading - Its reading in hiragana or katakana, such as にほんりくぐん.
@@ -421,9 +451,18 @@ export function shareCompound(kanji: string, reading: string, readingsOf: KanjiR
  * ```
  */
 export function segmentCompound(kanji: string, reading: string, readingsOf: KanjiReadings): WordSegment[] | null {
-  const compound = compoundReadings(kanji, reading, readingsOf, true);
+  return segmentKanjiRun(kanji, reading, readingsOf, "");
+}
+
+function segmentKanjiRun(
+  kanji: string,
+  reading: string,
+  readingsOf: KanjiReadings,
+  followingKana: string,
+): WordSegment[] | null {
+  const compound = compoundReadings(kanji, reading, readingsOf, followingKana);
   if (compound === null || compound.said.length === 0 || /[\s\p{Cc}]/u.test(compound.said)) return null;
-  const { characters, said, options } = compound;
+  const { characters, said, options, partialOptions } = compound;
   const count = characters.length;
   const fromLeft = emptyOffsets(count);
   fromLeft[0]!.add(0);
@@ -436,7 +475,7 @@ export function segmentCompound(kanji: string, reading: string, readingsOf: Kanj
         prefix: agreedOffsets(fromLeft, fromRight, false, count),
         suffix: agreedOffsets(fromLeft, fromRight, true, count),
       }
-    : partialOffsets(said, options, fromLeft, fromRight);
+    : partialOffsets(said, options, fromLeft, fromRight, partialOptions);
   const parts: WordSegment[] = [];
   let start = 0;
   let at = 0;
@@ -461,9 +500,11 @@ export function segmentCompound(kanji: string, reading: string, readingsOf: Kanj
  * 合 あ, う. Kana that end a word after its kanji are its okurigana, which the writing half asks for in
  * brackets. A katakana reading, or katakana in the word, reads the same as hiragana. A compound of
  * several kanji (絵日記, えにっき) is one segment, since a reading cannot be split between kanji without a
- * dictionary. With `readingsOf`, `segmentCompound` splits each run where the cuts are clear (日差し read ひざし
+ * dictionary. With `readingsOf`, the compound matcher splits each run where the cuts are clear (日差し read ひざし
  * is 日 ひ, 差 ざ and し), and keeps the part that must be read together (今日中 read きょうじゅう is 今日 きょう
- * and 中 じゅう). 読みを返す関数を渡すと、切れ目が決まらない部分だけをまとめます。
+ * and 中 じゅう). In a partial split, a bare stem can match the last kanji if its okurigana follows the run
+ * (梅雨明け is 梅雨 つゆ, 明 あ and け). 一部だけを分けるときは、「梅雨明け」の「明（あ）」のように、
+ * 送り仮名が漢字の並びの直後にあれば、最後の漢字に語幹を使えます。
  *
  * @param word - The word as it is written, such as 食べる or 形が合う.
  * @param reading - Its reading in hiragana or katakana, such as たべる.
@@ -500,7 +541,7 @@ export function segmentWord(word: string, reading: string, readingsOf?: KanjiRea
       : index > 0 && index === runs.length - 1
         ? SEGMENT_KINDS.okurigana
         : SEGMENT_KINDS.kana;
-    const segments = run.han && readingsOf ? segmentCompound(run.text, own, readingsOf) : null;
+    const segments = run.han && readingsOf ? segmentKanjiRun(run.text, own, readingsOf, shares[index + 1] ?? "") : null;
     return segments ?? [{ text: run.text, reading: own, kind }];
   });
 }

@@ -11,7 +11,7 @@ Era dates (和暦) and kanji numerals both ways, the dictionary forms a conjugat
   <a href="./LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2f5d4a"></a>
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-0-2f5d4a">
   <img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-3178c6">
-  <a href="https://johnmorrisdotca.github.io/hikidashi/docs/api/main/index.html"><img alt="7.6 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-7.6%20kB-2f5d4a"></a>
+  <a href="https://johnmorrisdotca.github.io/hikidashi/docs/api/main/index.html"><img alt="7.8 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-7.8%20kB-2f5d4a"></a>
   <a href="https://www.npmjs.com/package/@johnmorrisdotca/hikidashi#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a>
 </p>
 
@@ -400,9 +400,9 @@ null
 { word: '食べる', reading: 'たべる' }
 ```
 
-Without a dictionary, a run of kanji such as 日差 in 日差し stays together. Give `segmentWord` a function that looks up a kanji's readings, and it splits the run where the cuts are clear. In 日本陸軍, 日本 shares にほん while 陸 and 軍 get their own readings. For a run of kanji on its own, `segmentCompound` returns the same `WordSegment` objects, with one or more kanji in `text` and their reading in `reading`. Use `shareCompound` when you need one string per kanji and a unique full split.
+Without a dictionary, a run of kanji such as 日差 in 日差し stays together. Give `segmentWord` a function that looks up a kanji's readings, and it splits the run where the cuts are clear. In 日本陸軍, 日本 shares にほん while 陸 and 軍 get their own readings. For a run of kanji on its own, `segmentCompound` returns the same `WordSegment` objects, with one or more kanji in `text` and their reading in `reading`. A full split can use bare okurigana stems. For a partial split, `segmentWord` accepts a bare stem only on the last kanji and only if its okurigana follows, as in 梅雨明け. With KANJIDIC2 readings, both functions keep 明後日 (あさって) whole. Use `shareCompound` when you need one string per kanji and a unique full split.
 
-辞書がないときは、「日差し」の「日差」のような漢字の並びは一つのままです。漢字一字の読みを返す関数を渡すと、`segmentWord`は切れ目が決まるところで漢字の並びを分けます。「日本陸軍」では「日本（にほん）」「陸（りく）」「軍（ぐん）」になります。漢字だけの並びには`segmentCompound`が使えます。各部分の`text`に一字以上の漢字、`reading`にその読みが入ります。`shareCompound`は、全体を一字ずつに分ける方法が一通りに決まるときに、読みの文字列を一字につき一つ返します。
+辞書がないときは、「日差し」の「日差」のような漢字の並びは一つのままです。漢字一字の読みを返す関数を渡すと、`segmentWord`は切れ目が決まるところで漢字の並びを分けます。「日本陸軍」では「日本（にほん）」「陸（りく）」「軍（ぐん）」になります。漢字だけの並びには`segmentCompound`が使えます。各部分の`text`に一字以上の漢字、`reading`にその読みが入ります。すべての漢字を一字ずつに分けるときは、送り仮名を除いた語幹も使えます。一部だけを分けるときに`segmentWord`が語幹を使うのは、「梅雨明け」のように、最後の漢字のすぐ後に対応する送り仮名がある場合だけです。KANJIDIC2の読みを使うと、どちらの関数でも「明後日（あさって）」は一つにまとまります。`shareCompound`は、全体を一字ずつに分ける方法が一通りに決まるときに、読みの文字列を一字につき一つ返します。
 
 ```ts
 import { segmentCompound, segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
@@ -542,7 +542,7 @@ buildKanjiTest(words, { seed: 7, count: 12 });   // { writing: [...], reading: [
 shareCompound("日差", "ひざ", (kanji) => ({ 日: ["ひ"], 差: ["ざ"] })[kanji]);   // ["ひ", "ざ"]; the dictionary is passed in
 ```
 
-The kana in a word are anchors in its reading. For 形が合う read かたちがあう, the anchors が and う leave 形 (かたち) and 合 (あ). `segmentWord` is `null` when the reading does not fit, so a test leaves the word out. `buildKanjiTest` makes a seeded test from a list. With a dictionary, `segmentWord` uses `segmentCompound` to cut each run of kanji and keep any shared reading together. `shareCompound` returns the individual readings when the whole compound can be split exactly one way. See [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment) and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
+The kana in a word are anchors in its reading. For 形が合う read かたちがあう, the anchors が and う leave 形 (かたち) and 合 (あ). `segmentWord` is `null` when the reading does not fit, so a test leaves the word out. `buildKanjiTest` makes a seeded test from a list. With a dictionary, `segmentWord` divides each run of kanji and keeps any shared reading together. `shareCompound` returns the individual readings when the whole compound can be split exactly one way. See [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment) and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
 
 ### Pasted text: `/extract`
 

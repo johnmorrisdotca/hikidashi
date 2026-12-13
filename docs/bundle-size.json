@@ -2,8 +2,8 @@
   "measured": "esbuild 0.28.2, bundled, minified, ES2020, gzip level 9",
   "entries": {
     ".": {
-      "minified": 21201,
-      "gzip": 7619
+      "minified": 21549,
+      "gzip": 7795
     },
     "./wareki": {
       "minified": 2697,
@@ -18,8 +18,8 @@
       "gzip": 1902
     },
     "./align": {
-      "minified": 5294,
-      "gzip": 2325
+      "minified": 5632,
+      "gzip": 2486
     },
     "./extract": {
       "minified": 7815,
@@ -30,12 +30,12 @@
       "gzip": 346
     },
     "./element": {
-      "minified": 17540,
-      "gzip": 6629
+      "minified": 17850,
+      "gzip": 6759
     },
     "./element/define": {
-      "minified": 17555,
-      "gzip": 6643
+      "minified": 17865,
+      "gzip": 6770
     }
   }
 }

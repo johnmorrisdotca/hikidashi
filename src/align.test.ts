@@ -177,7 +177,7 @@ describe("the readings a word is refused", () => {
   });
 });
 
-/* KANJIDIC2 readings, typed in for the tests: the package carries none, the caller passes them in. */
+/* Reading fixtures from KANJIDIC2, including EDRDG release 2026-347 for the partial-split regressions. */
 const READINGS = new Map<string, string[]>([
   ["日", ["ニチ", "ジツ", "ひ", "-び", "-か"]],
   ["差", ["サ", "さ.す", "さ.し"]],
@@ -189,8 +189,8 @@ const READINGS = new Map<string, string[]>([
   ["引", ["イン", "ひ.く", "ひ.き", "ひ.き-", "-び.き", "ひ.ける"]],
   ["今", ["コン", "キン", "いま"]],
   ["本", ["ホン", "もと"]],
-  ["陸", ["リク"]],
-  ["軍", ["グン"]],
+  ["陸", ["リク", "ロク", "おか"]],
+  ["軍", ["グン", "いくさ"]],
   ["仙", ["セン"]],
   ["台", ["ダイ", "タイ"]],
   ["七", ["シチ", "なな"]],
@@ -203,7 +203,7 @@ const READINGS = new Map<string, string[]>([
   ["銀", ["ギン"]],
   ["行", ["コウ", "ギョウ", "い.く"]],
   ["髪", ["ハツ", "かみ"]],
-  ["語", ["ゴ", "かた.る"]],
+  ["語", ["ゴ", "かた.る", "かた.らう"]],
   ["大", ["ダイ", "タイ", "おお-", "おお.きい", "-おお.いに"]],
   ["人", ["ジン", "ニン", "ひと", "-り", "-と"]],
   ["出", ["シュツ", "スイ", "で.る", "-で", "だ.す", "-だ.す", "い.でる", "い.だす"]],
@@ -215,6 +215,50 @@ const READINGS = new Map<string, string[]>([
       ...["あ.がり", "-あ.がり", "のぼ.る", "のぼ.り", "のぼ.せる", "のぼ.す", "たてまつ.る"],
     ],
   ],
+  ["酒", ["シュ", "さけ", "さか-"]],
+  ["料", ["リョウ"]],
+  ["理", ["リ", "ことわり"]],
+  ["梅", ["バイ", "うめ"]],
+  ["雨", ["ウ", "あめ", "あま-", "-さめ"]],
+  [
+    "明",
+    [
+      "メイ",
+      "ミョウ",
+      "ミン",
+      "あ.かり",
+      "あか.るい",
+      "あか.るむ",
+      "あか.らむ",
+      "あき.らか",
+      "あ.ける",
+      "-あ.け",
+      "あ.く",
+      "あ.くる",
+      "あ.かす",
+    ],
+  ],
+  ["後", ["ゴ", "コウ", "のち", "うし.ろ", "うしろ", "あと", "おく.れる"]],
+  ["入", ["ニュウ", "ジュ", "い.る", "-い.る", "-い.り", "い.れる", "-い.れ", "はい.る"]],
+  ["相", ["ソウ", "ショウ", "あい-"]],
+  ["撲", ["ボク"]],
+  ["垣", ["エン", "かき"]],
+  ["間", ["カン", "ケン", "あいだ", "ま", "あい"]],
+  ["見", ["ケン", "み.る", "み.える", "み.せる"]],
+  ["文", ["ブン", "モン", "ふみ", "あや"]],
+  ["字", ["ジ", "あざ", "あざな", "-な"]],
+  ["通", ["ツウ", "ツ", "とお.る", "とお.り", "-とお.り", "-どお.り", "とお.す", "とお.し", "-どお.し", "かよ.う"]],
+  ["他", ["タ", "ほか"]],
+  ["事", ["ジ", "ズ", "こと", "つか.う", "つか.える"]],
+  ["為", ["イ", "ため", "な.る", "な.す", "す.る", "たり", "つく.る", "なり"]],
+  ["替", ["タイ", "か.える", "か.え-", "か.わる"]],
+  ["場", ["ジョウ", "チョウ", "ば"]],
+  ["気", ["キ", "ケ", "いき", "き"]],
+  ["小", ["ショウ", "ちい.さい", "こ-", "お-", "さ-"]],
+  ["春", ["シュン", "はる"]],
+  ["和", ["ワ", "オ", "カ", "やわ.らぐ", "やわ.らげる", "なご.む", "なご.やか", "あ.える"]],
+  ["余", ["ヨ", "あま.る", "あま.り", "あま.す", "あんま.り"]],
+  ["所", ["ショ", "ところ", "-ところ", "どころ", "とこ"]],
 ]);
 const readingsOf: KanjiReadings = (kanji) => READINGS.get(kanji);
 
@@ -315,6 +359,38 @@ describe("a compound with kanji that are read together", () => {
       { text: "日", reading: "ひ", kind: KINDS.kanji },
       { text: "差", reading: "ざ", kind: KINDS.kanji },
     ]);
+    expect(shareCompound("見入", "みい", readingsOf)).toEqual(["み", "い"]);
+    expect(parts("見入", "みい")).toEqual([
+      ["見", "み"],
+      ["入", "い"],
+    ]);
+  });
+
+  it("keeps 明後日 whole when the first kana only fits a bare stem", () => {
+    const whole = [{ text: "明後日", reading: "あさって", kind: KINDS.kanji }];
+    expect(segmentCompound("明後日", "あさって", readingsOf)).toEqual(whole);
+    expect(segmentWord("明後日", "あさって", readingsOf)).toEqual(whole);
+    expect(shareCompound("明後日", "あさって", readingsOf)).toBeNull();
+  });
+
+  it("keeps 余所見 whole when a bare stem and a listed reading support competing cuts", () => {
+    const whole = [{ text: "余所見", reading: "よそみ", kind: KINDS.kanji }];
+    expect(segmentCompound("余所見", "よそみ", readingsOf)).toEqual(whole);
+    expect(segmentWord("余所見", "よそみ", readingsOf)).toEqual(whole);
+  });
+
+  it.each([
+    ["日本語", "にほんご", ["日本", "にほん"], ["語", "ご"]],
+    ["日本人", "にほんじん", ["日本", "にほん"], ["人", "じん"]],
+    ["日本酒", "にほんしゅ", ["日本", "にほん"], ["酒", "しゅ"]],
+    ["日本料理", "にほんりょうり", ["日本", "にほん"], ["料", "りょう"], ["理", "り"]],
+    ["他人事", "ひとごと", ["他人", "ひと"], ["事", "ごと"]],
+    ["為替相場", "かわせそうば", ["為替", "かわせ"], ["相", "そう"], ["場", "ば"]],
+    ["大人気", "おとなげ", ["大人", "おとな"], ["気", "げ"]],
+    ["小春日和", "こはるびより", ["小", "こ"], ["春", "はる"], ["日和", "びより"]],
+  ] as const)("keeps the shared reading in %s", (word, reading, ...expected) => {
+    expect(parts(word, reading)).toEqual(expected);
+    expect(segmentWord(word, reading, readingsOf)?.map(({ text, reading }) => [text, reading])).toEqual(expected);
   });
 
   it("reads 日本 together at the start, even if the dictionary only covers 陸 and 軍", () => {
@@ -325,6 +401,9 @@ describe("a compound with kanji that are read together", () => {
     ];
     expect(shareCompound("日本陸軍", "にほんりくぐん", readingsOf)).toBeNull();
     expect(parts("日本陸軍", "にほんりくぐん")).toEqual(expected);
+    expect(segmentWord("日本陸軍", "にほんりくぐん", readingsOf)?.map(({ text, reading }) => [text, reading])).toEqual(
+      expected,
+    );
     expect(
       parts("日本陸軍", "ニホンリクグン", (kanji) => ("陸軍".includes(kanji) ? readingsOf(kanji) : undefined)),
     ).toEqual(expected);
@@ -414,6 +493,36 @@ describe("a compound with kanji that are read together", () => {
 });
 
 describe("a word cut with the dictionary's help", () => {
+  it.each([
+    ["梅雨明け", "つゆあけ", ["梅雨", "つゆ"], ["明", "あ"], ["け", "け"]],
+    ["梅雨入り", "つゆいり", ["梅雨", "つゆ"], ["入", "い"], ["り", "り"]],
+    ["相撲取り", "すもうとり", ["相撲", "すもう"], ["取", "と"], ["り", "り"]],
+    ["垣間見る", "かいまみる", ["垣間", "かいま"], ["見", "み"], ["る", "る"]],
+    ["文字通り", "もじどおり", ["文字", "もじ"], ["通", "どお"], ["り", "り"]],
+  ] as const)("supports the last kanji of %s with the okurigana that follows it", (word, reading, ...expected) => {
+    expect(segmentWord(word, reading, readingsOf)?.map(({ text, reading }) => [text, reading])).toEqual(expected);
+  });
+
+  it("requires the matching kana immediately after the last kanji of the run", () => {
+    expect(segmentCompound("梅雨明", "つゆあ", readingsOf)).toEqual([
+      { text: "梅雨明", reading: "つゆあ", kind: KINDS.kanji },
+    ]);
+    expect(segmentWord("梅雨明が", "つゆあが", readingsOf)).toEqual([
+      { text: "梅雨明", reading: "つゆあ", kind: KINDS.kanji },
+      { text: "が", reading: "が", kind: KINDS.okurigana },
+    ]);
+    expect(segmentWord("明後日け", "あさってけ", readingsOf)).toEqual([
+      { text: "明後日", reading: "あさって", kind: KINDS.kanji },
+      { text: "け", reading: "け", kind: KINDS.okurigana },
+    ]);
+    expect(segmentWord("梅雨明けの空", "つゆあけのそら", readingsOf)).toEqual([
+      { text: "梅雨", reading: "つゆ", kind: KINDS.kanji },
+      { text: "明", reading: "あ", kind: KINDS.kanji },
+      { text: "けの", reading: "けの", kind: KINDS.kana },
+      { text: "空", reading: "そら", kind: KINDS.kanji },
+    ]);
+  });
+
   it("shares a compound between the kana of its word", () => {
     expect(segmentWord("日差し", "ひざし", readingsOf)?.map((s) => [s.text, s.kind, s.reading])).toEqual([
       ["日", KINDS.kanji, "ひ"],
