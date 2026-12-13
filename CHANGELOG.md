@@ -12,7 +12,7 @@ All notable changes to this project are written here. The format follows
 
 ### Changed
 
-- With a dictionary, `segmentWord` now splits the parts of a compound whose readings can be assigned individually. 読みの辞書を渡すと、`segmentWord`は一字ずつ読みを割り当てられる部分を分けます。
+- With a dictionary, `segmentWord` now splits the parts of a compound whose readings can be assigned individually. 読みを返す関数を渡すと、`segmentWord`は一字ずつ読みを割り当てられる部分を分けます。
 
 ## [1.2.0] - 2026-12-12
 

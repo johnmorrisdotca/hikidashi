@@ -416,7 +416,7 @@ export function shareCompound(kanji: string, reading: string, readingsOf: KanjiR
  *
  * const table = new Map([["日", ["ニチ", "ひ"]], ["本", ["ホン"]], ["陸", ["リク"]], ["軍", ["グン"]]]);
  * const parts = segmentCompound("日本陸軍", "にほんりくぐん", (kanji) => table.get(kanji));
- * // 日本 shares にほん. 日本は一まとまりで「にほん」と読みます。
+ * // 日本 shares にほん. 「日本」はまとめて「にほん」と読みます。
  * console.log(parts?.map(({ text, reading }) => `${text}:${reading}`));
  * ```
  */
@@ -463,7 +463,7 @@ export function segmentCompound(kanji: string, reading: string, readingsOf: Kanj
  * several kanji (絵日記, えにっき) is one segment, since a reading cannot be split between kanji without a
  * dictionary. With `readingsOf`, `segmentCompound` splits each run where the cuts are clear (日差し read ひざし
  * is 日 ひ, 差 ざ and し), and keeps the part that must be read together (今日中 read きょうじゅう is 今日 きょう
- * and 中 じゅう). 読みの辞書を渡すと、切れ目が決まらない部分だけをまとめます。
+ * and 中 じゅう). 読みを返す関数を渡すと、切れ目が決まらない部分だけをまとめます。
  *
  * @param word - The word as it is written, such as 食べる or 形が合う.
  * @param reading - Its reading in hiragana or katakana, such as たべる.
@@ -480,7 +480,7 @@ export function segmentCompound(kanji: string, reading: string, readingsOf: Kanj
  * console.log(segmentWord("絵日記", "エニッキ"), segmentWord("食べる", "のむ"));
  *
  * const table = new Map([["今", ["コン", "いま"]], ["日", ["ニチ", "ひ"]], ["中", ["チュウ", "-ジュウ"]]]);
- * // 中 has its own reading. 「中」の読みは一字に割り当てられます。
+ * // 中 has its own reading. 「中」は一字で「じゅう」と読めます。
  * console.log(segmentWord("今日中", "きょうじゅう", (kanji) => table.get(kanji))?.map((part) => `${part.text}:${part.reading}`));
  * ```
  */
