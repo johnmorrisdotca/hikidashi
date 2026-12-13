@@ -11,7 +11,7 @@ Era dates (和暦) and kanji numerals both ways, the dictionary forms a conjugat
   <a href="./LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2f5d4a"></a>
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-0-2f5d4a">
   <img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-3178c6">
-  <a href="https://johnmorrisdotca.github.io/hikidashi/docs/api/main/index.html"><img alt="7.1 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-7.1%20kB-2f5d4a"></a>
+  <a href="https://johnmorrisdotca.github.io/hikidashi/docs/api/main/index.html"><img alt="7.6 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-7.6%20kB-2f5d4a"></a>
   <a href="https://www.npmjs.com/package/@johnmorrisdotca/hikidashi#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a>
 </p>
 
@@ -376,7 +376,7 @@ console.log(confirmed);
 
 ### A reading divided over its kanji, and a test made from it
 
-`segmentWord` cuts a word and its reading into kanji, kana and okurigana, each kanji with its share of the reading, the way a school's かん字テスト writes them. `buildKanjiTest` makes the test from a list, the same test for the same seed.
+`segmentWord` cuts a word and its reading into kanji, kana and okurigana, the way a school's かん字テスト writes them. `buildKanjiTest` makes the test from a list, the same test for the same seed.
 
 ```ts
 import { buildKanjiTest, kanjiAsWord, segmentWord } from "@johnmorrisdotca/hikidashi/align";
@@ -400,15 +400,22 @@ null
 { word: '食べる', reading: 'たべる' }
 ```
 
-A compound of several kanji (日差し, ひざし) is one segment, since a reading cannot be split between kanji without a dictionary. Pass the dictionary in as a function that gives a kanji's readings, and `segmentWord` shares the compound out kanji by kanji wherever exactly one way fits; `shareCompound` does the same for a run of kanji on its own.
+Without a dictionary, a run of kanji such as 日差 in 日差し stays together. Give `segmentWord` a function that looks up a kanji's readings, and it splits the run where the cuts are clear. In 日本陸軍, 日本 shares にほん while 陸 and 軍 get their own readings. For a run of kanji on its own, `segmentCompound` returns the same `WordSegment` objects, with one or more kanji in `text` and their reading in `reading`. Use `shareCompound` when you need one string per kanji and a unique full split.
+
+漢字一字の読みを返す関数を渡すと、`segmentWord`は切れ目が決まるところで漢字の並びを分けます。「日本陸軍」では「日本（にほん）」「陸（りく）」「軍（ぐん）」になります。漢字だけの並びには`segmentCompound`が使えます。各部分の`text`に一字以上の漢字、`reading`にその読みが入ります。`shareCompound`は、全体を一字ずつに分ける方法が一通りに決まるときに、読みの文字列を一字につき一つ返します。
 
 ```ts
-import { segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
+import { segmentCompound, segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
 
-const table = new Map([["日", ["ニチ", "ひ", "-び"]], ["差", ["サ", "さ.す"]], ["今", ["コン", "いま"]]]);
+const table = new Map([
+  ["日", ["ニチ", "ひ", "-び"]], ["差", ["サ", "さ.す"]], ["今", ["コン", "いま"]],
+  ["本", ["ホン"]], ["陸", ["リク"]], ["軍", ["グン"]],
+]);
 const readingsOf = (kanji: string) => table.get(kanji);   // KANJIDIC2 style: on in katakana, kun with a dot, - for a prefix or suffix form
 console.log(segmentWord("日差し", "ひざし")?.map((part) => `${part.text}:${part.reading}`));
 console.log(segmentWord("日差し", "ひざし", readingsOf)?.map((part) => `${part.text}:${part.reading}`));
+// 日本 is read together. 「日本」はまとめて「にほん」と読みます。
+console.log(segmentCompound("日本陸軍", "にほんりくぐん", readingsOf)?.map((part) => `${part.text}:${part.reading}`));
 console.log(shareCompound("日差", "ひざ", readingsOf));
 console.log(shareCompound("今日", "きょう", readingsOf));        // the reading belongs to the whole word: null
 ```
@@ -416,6 +423,7 @@ console.log(shareCompound("今日", "きょう", readingsOf));        // the rea
 ```text
 [ '日差:ひざ', 'し:し' ]
 [ '日:ひ', '差:ざ', 'し:し' ]
+[ '日本:にほん', '陸:りく', '軍:ぐん' ]
 [ 'ひ', 'ざ' ]
 null
 ```
@@ -534,7 +542,7 @@ buildKanjiTest(words, { seed: 7, count: 12 });   // { writing: [...], reading: [
 shareCompound("日差", "ひざ", (kanji) => ({ 日: ["ひ"], 差: ["ざ"] })[kanji]);   // ["ひ", "ざ"]; the dictionary is passed in
 ```
 
-The kana in a word are anchors in its reading, which lets the rest be shared out over the kanji, the way a school's かん字テスト sets it: 形が合う read かたちがあう is 形 (かたち), が, 合 (あ), う. `segmentWord` is `null` when the reading does not fit, so a test leaves the word out; `buildKanjiTest` makes a seeded test from a list. Give `segmentWord` a function that gives a kanji's readings and a compound is shared out kanji by kanji where exactly one way fits (日差し is 日 ひ, 差 ざ and し); `shareCompound` does it for a run of kanji. More: [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment), and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
+The kana in a word are anchors in its reading. For 形が合う read かたちがあう, the anchors が and う leave 形 (かたち) and 合 (あ). `segmentWord` is `null` when the reading does not fit, so a test leaves the word out. `buildKanjiTest` makes a seeded test from a list. With a dictionary, `segmentWord` uses `segmentCompound` to cut each run of kanji and keep any shared reading together. `shareCompound` returns the individual readings when the whole compound can be split exactly one way. See [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment) and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
 
 ### Pasted text: `/extract`
 
@@ -569,7 +577,7 @@ The [documentation](https://johnmorrisdotca.github.io/hikidashi/docs/) has a pag
 | `@johnmorrisdotca/hikidashi/wareki` | `JAPANESE_ERAS`, `parseEraYear`, `westernYearFor`, `eraYearsOf`, `eraYearOf`, `eraOnDate`, `formatEraYearJapanese`, `formatEraYearRomaji`, and the types `JapaneseEra` and `EraYear` |
 | `@johnmorrisdotca/hikidashi/numerals` | `parseJapaneseNumber`, `writeJapaneseNumber`, `readJapaneseNumber`, `parseEnglishNumber`, `LARGEST_JAPANESE_NUMBER` |
 | `@johnmorrisdotca/hikidashi/deinflect` | `dictionaryForms`, `wordClassesOf`, `followsAsVerbStem`, `WORD_CLASSES`, `LONGEST_ENDING`, and the types `WordClass` and `Deinflection` |
-| `@johnmorrisdotca/hikidashi/align` | `segmentWord`, `shareCompound`, `kanjiAsWord`, `buildKanjiTest`, `katakanaToHiragana`, `hiraganaToKatakana`, `SEGMENT_KINDS`, `ALIGN_LIMITS`, and the types `WordSegment`, `ReadWord`, `KanjiTest`, `KanjiTestQuestion` and `KanjiReadings` |
+| `@johnmorrisdotca/hikidashi/align` | `segmentWord`, `segmentCompound`, `shareCompound`, `kanjiAsWord`, `buildKanjiTest`, `katakanaToHiragana`, `hiraganaToKatakana`, `SEGMENT_KINDS`, `ALIGN_LIMITS`, and the types `WordSegment`, `ReadWord`, `KanjiTest`, `KanjiTestQuestion` and `KanjiReadings` |
 | `@johnmorrisdotca/hikidashi/extract` | `extractFromText`, `wordCandidates`, `sanitizePastedText`, `EXTRACT_LIMITS`, and the types `KnownWords`, `ExtractInput` and `ExtractResult` |
 | `@johnmorrisdotca/hikidashi/difficulty` | `kanjiCost`, `kanjiIn`, `sentenceDifficulty`, `UNKNOWN_KANJI_COST`, and the type `KanjiDifficultySource` |
 | `@johnmorrisdotca/hikidashi/element` | `HikidashiFurigana`, `HikidashiEra`, `HikidashiNumerals`, `defineFurigana`, `defineEra`, `defineNumerals`, `HIKIDASHI_EMBED_OPTION_KEYS`, and the types `HikidashiResult`, `HikidashiElementOptions` |
@@ -603,7 +611,7 @@ The matching is bounded, not exponential: a word of repeated kana that no readin
 
 Hikidashi draws nothing: its functions take text and give back text, numbers and lists, so what it can do for accessibility is give a page results a screen reader can say. The demo is the worked example of a page built on them.
 
-- **Results that can be spoken.** `readJapaneseNumber` gives a number as hiragana with the sound changes (さんびゃく), `formatEraYearJapanese` gives an era year as written (令和元年), and `segmentWord` gives each kanji its reading, so a page can put the reading next to a kanji for a learner who hears the page and cannot see the character.
+- **Results that can be spoken.** `readJapaneseNumber` gives a number as hiragana with the sound changes (さんびゃく), `formatEraYearJapanese` gives an era year as written (令和元年), and `segmentWord` pairs each kanji or group of kanji with its reading, so a page can speak the reading of that part of the word.
 - **Nothing depends on colour or sound.** The package makes no colours and no sounds. A function that cannot answer says so with `null` or an empty list, never with a plausible wrong answer, so a page can say plainly that it could not read what was typed.
 - **In the demo, every panel is a labelled region.** Each is a `section` named by its heading, each box has a `label`, and the answer is an `aria-live="polite"` region, so what a person types is answered without moving focus. The boxes are marked `lang="ja"`, so a screen reader reads what is typed in Japanese.
 - **The examples are real buttons**, in a labelled group, with `aria-pressed` for the one in use; the language chooser and every button are at least 44 pixels square, with a visible focus ring, and the page fits a phone at 390 pixels.

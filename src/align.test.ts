@@ -6,6 +6,7 @@ import {
   type KanjiReadings,
   SEGMENT_KINDS as KINDS,
   kanjiAsWord,
+  segmentCompound,
   segmentWord,
   shareCompound,
 } from "./align.ts";
@@ -187,6 +188,22 @@ const READINGS = new Map<string, string[]>([
   ["取", ["シュ", "と.る", "と.り", "と.り-", "とり", "-ど.り"]],
   ["引", ["イン", "ひ.く", "ひ.き", "ひ.き-", "-び.き", "ひ.ける"]],
   ["今", ["コン", "キン", "いま"]],
+  ["本", ["ホン", "もと"]],
+  ["陸", ["リク"]],
+  ["軍", ["グン"]],
+  ["仙", ["セン"]],
+  ["台", ["ダイ", "タイ"]],
+  ["七", ["シチ", "なな"]],
+  ["夕", ["セキ", "ゆう"]],
+  ["祭", ["サイ", "まつ.る", "まつ.り"]],
+  ["生", ["セイ", "ショウ", "なま"]],
+  ["山", ["サン", "やま"]],
+  ["葵", ["キ", "あおい"]],
+  ["北", ["ホク", "きた"]],
+  ["銀", ["ギン"]],
+  ["行", ["コウ", "ギョウ", "い.く"]],
+  ["髪", ["ハツ", "かみ"]],
+  ["語", ["ゴ", "かた.る"]],
   ["大", ["ダイ", "タイ", "おお-", "おお.きい", "-おお.いに"]],
   ["人", ["ジン", "ニン", "ひと", "-り", "-と"]],
   ["出", ["シュツ", "スイ", "で.る", "-で", "だ.す", "-だ.す", "い.でる", "い.だす"]],
@@ -284,6 +301,114 @@ describe("a compound shared out kanji by kanji", () => {
     const started = Date.now();
     expect(shareCompound("亜".repeat(60), `${"あ".repeat(179)}い`, (kanji) => table.get(kanji))).toBeNull();
     expect(shareCompound("亜".repeat(60), "あ".repeat(90), (kanji) => table.get(kanji))).toBeNull();
+    expect(Date.now() - started).toBeLessThan(1_000);
+  });
+});
+
+describe("a compound with kanji that are read together", () => {
+  const parts = (word: string, reading: string, lookup = readingsOf) =>
+    segmentCompound(word, reading, lookup)?.map(({ text, reading }) => [text, reading]);
+
+  it("keeps the shares of a fully split compound", () => {
+    expect(shareCompound("日差", "ひざ", readingsOf)).toEqual(["ひ", "ざ"]);
+    expect(segmentCompound("日差", "ひざ", readingsOf)).toEqual([
+      { text: "日", reading: "ひ", kind: KINDS.kanji },
+      { text: "差", reading: "ざ", kind: KINDS.kanji },
+    ]);
+  });
+
+  it("reads 日本 together at the start, even if the dictionary only covers 陸 and 軍", () => {
+    const expected = [
+      ["日本", "にほん"],
+      ["陸", "りく"],
+      ["軍", "ぐん"],
+    ];
+    expect(shareCompound("日本陸軍", "にほんりくぐん", readingsOf)).toBeNull();
+    expect(parts("日本陸軍", "にほんりくぐん")).toEqual(expected);
+    expect(
+      parts("日本陸軍", "ニホンリクグン", (kanji) => ("陸軍".includes(kanji) ? readingsOf(kanji) : undefined)),
+    ).toEqual(expected);
+  });
+
+  it("reads 七夕 together in the middle, leaving the okurigana at the end", () => {
+    expect(segmentWord("仙台七夕祭り", "せんだいたなばたまつり", readingsOf)).toEqual([
+      { text: "仙", reading: "せん", kind: KINDS.kanji },
+      { text: "台", reading: "だい", kind: KINDS.kanji },
+      { text: "七夕", reading: "たなばた", kind: KINDS.kanji },
+      { text: "祭", reading: "まつ", kind: KINDS.kanji },
+      { text: "り", reading: "り", kind: KINDS.okurigana },
+    ]);
+  });
+
+  it("reads 山葵 together at the end and keeps 今日 whole on its own", () => {
+    expect(parts("生山葵", "なまわさび")).toEqual([
+      ["生", "なま"],
+      ["山葵", "わさび"],
+    ]);
+    expect(parts("今日", "きょう")).toEqual([["今日", "きょう"]]);
+  });
+
+  it("keeps the disputed part whole when either 北 or 本 could be split off", () => {
+    expect(parts("北日本銀行", "きたにほんぎんこう")).toEqual([
+      ["北日本", "きたにほん"],
+      ["銀", "ぎん"],
+      ["行", "こう"],
+    ]);
+  });
+
+  it("rules out edge readings that leave no reading for the group between them", () => {
+    const table = new Map([
+      ["甲", ["あ", "あいう"]],
+      ["丁", ["え", "いうえ"]],
+    ]);
+    expect(parts("甲乙丙丁", "あいうえ", (kanji) => table.get(kanji))).toEqual([
+      ["甲", "あ"],
+      ["乙丙", "いう"],
+      ["丁", "え"],
+    ]);
+  });
+
+  it("keeps a disputed cut whole when two complete splits fit", () => {
+    const table = new Map([
+      ["前", ["まえ"]],
+      ["甲", ["あ", "あい"]],
+      ["乙", ["いう", "う"]],
+      ["後", ["あと"]],
+    ]);
+    expect(parts("前甲乙後", "まえあいうあと", (kanji) => table.get(kanji))).toEqual([
+      ["前", "まえ"],
+      ["甲乙", "あいう"],
+      ["後", "あと"],
+    ]);
+  });
+
+  it("still voices a reading and makes a small っ in the parts it shares", () => {
+    expect(parts("日本髪", "にほんがみ")).toEqual([
+      ["日本", "にほん"],
+      ["髪", "がみ"],
+    ]);
+    expect(parts("日本語学校", "にほんごがっこう")).toEqual([
+      ["日本", "にほん"],
+      ["語", "ご"],
+      ["学", "がっ"],
+      ["校", "こう"],
+    ]);
+  });
+
+  it("refuses an empty reading or input outside the compound rules", () => {
+    expect(segmentCompound("今日", "", readingsOf)).toBeNull();
+    expect(segmentCompound("今日", "きょ う", readingsOf)).toBeNull();
+    expect(segmentCompound("今日", "きょ\u0000う", readingsOf)).toBeNull();
+    expect(segmentCompound("日", "ひ", readingsOf)).toBeNull();
+    expect(segmentCompound("々日", "ひび", readingsOf)).toBeNull();
+    expect(segmentCompound("今日", "あ".repeat(ALIGN_LIMITS.reading + 1), readingsOf)).toBeNull();
+  });
+
+  it("handles many overlapping partial fits within the alignment limits", () => {
+    const word = "亜".repeat(60);
+    const reading = `${"あ".repeat(59)}い${"あ".repeat(59)}`;
+    const started = Date.now();
+    expect(parts(word, reading, () => ["あ", "ああ", "あああ"])).toEqual([[word, reading]]);
     expect(Date.now() - started).toBeLessThan(1_000);
   });
 });

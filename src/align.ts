@@ -214,7 +214,7 @@ function share(runs: readonly { text: string; han: boolean }[], reading: readonl
 /**
  * The readings of one kanji as a dictionary lists them: on readings in katakana or hiragana, kun readings with
  * okurigana after a dot (た.べる) and prefix or suffix forms with a hyphen (-び). Undefined or an empty list means the
- * kanji is not known. What `shareCompound` and `segmentWord` take, so that the package carries no data.
+ * kanji is not known. What `shareCompound`, `segmentCompound` and `segmentWord` take, so that the package carries no data.
  *
  * @example
  * ```ts
@@ -260,6 +260,98 @@ function candidateShares(readings: readonly string[], position: number, count: n
   return [...all];
 }
 
+function compoundReadings(
+  kanji: string,
+  reading: string,
+  readingsOf: KanjiReadings,
+  allowUnknown: boolean,
+): { characters: string[]; said: string; options: string[][] } | null {
+  const characters = Array.from(String(kanji ?? ""));
+  const said = katakanaToHiragana(String(reading ?? ""));
+  const count = characters.length;
+  if (count < 2 || count > ALIGN_LIMITS.word || said.length > ALIGN_LIMITS.reading) return null;
+  const first = characters[0]!;
+  if (first === REPEAT_MARK || !characters.every((character) => character === REPEAT_MARK || HAN.test(character))) {
+    return null;
+  }
+  const options: string[][] = [];
+  let source = first;
+  for (const [position, character] of characters.entries()) {
+    if (character !== REPEAT_MARK) source = character;
+    const shares = candidateShares(readingsOf(source) ?? [], position, count);
+    if (shares.length === 0 && !allowUnknown) return null;
+    options.push(shares);
+  }
+  return { characters, said, options };
+}
+
+/** Reading offsets at each kanji boundary, found by matching single kanji outwards from the supplied offsets. */
+function matchOffsets(said: string, options: string[][], offsets: Set<number>[], fromEnd: boolean): void {
+  for (let index = 0; index < options.length; index += 1) {
+    const position = fromEnd ? options.length - 1 - index : index;
+    const before = offsets[fromEnd ? position + 1 : position]!;
+    const after = offsets[fromEnd ? position : position + 1]!;
+    for (const at of before) {
+      for (const reading of options[position]!) {
+        if (fromEnd) {
+          if (said.endsWith(reading, at)) after.add(at - reading.length);
+        } else if (said.startsWith(reading, at)) {
+          after.add(at + reading.length);
+        }
+      }
+    }
+  }
+}
+
+function emptyOffsets(count: number): Set<number>[] {
+  return Array.from({ length: count + 1 }, () => new Set<number>());
+}
+
+/** Keep the cuts that every best fit agrees on, stopping at the first disputed cut from this end. */
+function agreedOffsets(fromLeft: Set<number>[], fromRight: Set<number>[], fromEnd: boolean, limit: number): number[] {
+  const agreed: number[] = [];
+  for (let index = 0; index <= limit; index += 1) {
+    const position = fromEnd ? fromLeft.length - 1 - index : index;
+    const shared = [...fromLeft[position]!].filter((at) => fromRight[position]!.has(at));
+    if (shared.length !== 1) break;
+    agreed.push(shared[0]!);
+  }
+  return agreed;
+}
+
+/** Find every placement of the smallest gap, then trace its possible cuts back to the ends of the word. */
+function partialOffsets(
+  said: string,
+  options: string[][],
+  fromLeft: Set<number>[],
+  fromRight: Set<number>[],
+): { prefix: number[]; suffix: number[] } {
+  const count = options.length;
+  const gapStarts = emptyOffsets(count);
+  const gapEnds = emptyOffsets(count);
+  const earliest = fromLeft.map((offsets) => Math.min(...offsets));
+  const latest = fromRight.map((offsets) => Math.max(...offsets));
+  let firstStart = count;
+  let lastEnd = 0;
+  // A single kanji needs a listed reading. Leaving one unchecked would split 日本 into 日 (に) and 本 (ほん).
+  for (let size = 2; size <= count && lastEnd === 0; size += 1) {
+    for (let start = 0; start + size <= count; start += 1) {
+      const end = start + size;
+      if (earliest[start]! >= latest[end]!) continue;
+      firstStart = Math.min(firstStart, start);
+      lastEnd = end;
+      for (const at of fromLeft[start]!) if (at < latest[end]!) gapStarts[start]!.add(at);
+      for (const at of fromRight[end]!) if (at > earliest[start]!) gapEnds[end]!.add(at);
+    }
+  }
+  matchOffsets(said, options, gapStarts, true);
+  matchOffsets(said, options, gapEnds, false);
+  return {
+    prefix: agreedOffsets(fromLeft, gapStarts, false, firstStart),
+    suffix: agreedOffsets(gapEnds, fromRight, true, count - lastEnd),
+  };
+}
+
 /**
  * A run of kanji's reading shared out over its kanji, when exactly one way fits.
  *
@@ -268,6 +360,8 @@ function candidateShares(readings: readonly string[], position: number, count: n
  * (とる, とり), with the sound changes of a compound (rendaku: 日差 ひざ, 時々 ときどき; sokuon: 学校 がっこう), and
  * the repeat mark 々 takes the readings of the kanji before it. The shares are the one way that joins up to the
  * reading; a reading that belongs to the whole word (今日, きょう) shares no way.
+ * Use `segmentCompound` to keep a shared reading over a group of kanji. 複数の漢字にまたがる読みも扱うには、
+ * `segmentCompound`を使います。
  *
  * @param kanji - A run of two or more kanji, such as 日差 or 時々.
  * @param reading - Its reading in hiragana or katakana, such as ひざ.
@@ -282,43 +376,82 @@ function candidateShares(readings: readonly string[], position: number, count: n
  * const table = new Map([["日", ["ニチ", "ひ", "-び"]], ["差", ["サ", "さ.す"]], ["今", ["コン", "いま"]]]);
  * const readingsOf = (kanji: string) => table.get(kanji);
  * console.log(shareCompound("日差", "ひざ", readingsOf), shareCompound("日差", "にっさ", readingsOf));
+ * // 今日 shares one reading. 「今日」の読みは一字ずつに分けられません。
  * console.log(shareCompound("今日", "きょう", readingsOf));
  * ```
  */
 export function shareCompound(kanji: string, reading: string, readingsOf: KanjiReadings): string[] | null {
-  const characters = Array.from(String(kanji ?? ""));
-  const said = katakanaToHiragana(String(reading ?? ""));
+  const compound = compoundReadings(kanji, reading, readingsOf, false);
+  if (compound === null) return null;
+  const { said, options } = compound;
+  const count = options.length;
+  const fromLeft = emptyOffsets(count);
+  fromLeft[0]!.add(0);
+  matchOffsets(said, options, fromLeft, false);
+  if (!fromLeft[count]!.has(said.length)) return null;
+  const fromRight = emptyOffsets(count);
+  fromRight[count]!.add(said.length);
+  matchOffsets(said, options, fromRight, true);
+  const cuts = agreedOffsets(fromLeft, fromRight, false, count);
+  return cuts.length === count + 1 ? cuts.slice(1).map((end, index) => said.slice(cuts[index], end)) : null;
+}
+
+/**
+ * A run of kanji cut into reading segments, with one segment for the part that must be read together.
+ * 漢字の並びを読みごとに分け、切れ目が決まらない部分はまとめます。
+ *
+ * A full split takes precedence. If no full split fits, the smallest group of two or more kanji takes the
+ * leftover reading. When equally fine splits disagree, only their common cuts at the start and end are used.
+ * This uses the same caller-supplied readings and sound changes as `shareCompound`.
+ *
+ * @param kanji - A run of two or more kanji, such as 日本陸軍.
+ * @param reading - Its reading in hiragana or katakana, such as にほんりくぐん.
+ * @param readingsOf - The readings of one kanji, as a dictionary lists them.
+ * @returns Kanji segments left to right with readings in hiragana. A compound such as 今日 with no cuts stays in
+ * one segment. Returns `null` for an empty reading or one with whitespace or control characters, a run shorter than two
+ * kanji, a leading 々, non-kanji in the run, or input longer than `ALIGN_LIMITS`.
+ * @example
+ * ```ts
+ * import { segmentCompound } from "@johnmorrisdotca/hikidashi/align";
+ *
+ * const table = new Map([["日", ["ニチ", "ひ"]], ["本", ["ホン"]], ["陸", ["リク"]], ["軍", ["グン"]]]);
+ * const parts = segmentCompound("日本陸軍", "にほんりくぐん", (kanji) => table.get(kanji));
+ * // 日本 shares にほん. 日本は一まとまりで「にほん」と読みます。
+ * console.log(parts?.map(({ text, reading }) => `${text}:${reading}`));
+ * ```
+ */
+export function segmentCompound(kanji: string, reading: string, readingsOf: KanjiReadings): WordSegment[] | null {
+  const compound = compoundReadings(kanji, reading, readingsOf, true);
+  if (compound === null || compound.said.length === 0 || /[\s\p{Cc}]/u.test(compound.said)) return null;
+  const { characters, said, options } = compound;
   const count = characters.length;
-  if (count < 2 || count > ALIGN_LIMITS.word || said.length > ALIGN_LIMITS.reading) return null;
-  if (!characters.every((character) => character === REPEAT_MARK || HAN.test(character))) return null;
-  const options: string[][] = [];
-  let source = REPEAT_MARK;
-  for (const [position, character] of characters.entries()) {
-    if (character !== REPEAT_MARK) source = character;
-    if (source === REPEAT_MARK) return null;
-    const shares = candidateShares(readingsOf(source) ?? [], position, count);
-    if (shares.length === 0) return null;
-    options.push(shares);
+  const fromLeft = emptyOffsets(count);
+  fromLeft[0]!.add(0);
+  matchOffsets(said, options, fromLeft, false);
+  const fromRight = emptyOffsets(count);
+  fromRight[count]!.add(said.length);
+  matchOffsets(said, options, fromRight, true);
+  const { prefix, suffix } = fromLeft[count]!.has(said.length)
+    ? {
+        prefix: agreedOffsets(fromLeft, fromRight, false, count),
+        suffix: agreedOffsets(fromLeft, fromRight, true, count),
+      }
+    : partialOffsets(said, options, fromLeft, fromRight);
+  const parts: WordSegment[] = [];
+  let start = 0;
+  let at = 0;
+  for (let end = 1; end <= count; end += 1) {
+    const cut = prefix[end] ?? suffix[count - end];
+    if (cut === undefined) continue;
+    parts.push({
+      text: characters.slice(start, end).join(""),
+      reading: said.slice(at, cut),
+      kind: SEGMENT_KINDS.kanji,
+    });
+    start = end;
+    at = cut;
   }
-  /* A failure at (kanji, place) is the same failure however it is reached, so each is worked out once. */
-  const failed = new Set<number>();
-  const width = said.length + 1;
-  const ways: string[][] = [];
-  const go = (position: number, at: number, chosen: string[]): void => {
-    if (position === count) {
-      if (at === said.length) ways.push(chosen);
-      return;
-    }
-    if (failed.has(position * width + at)) return;
-    const before = ways.length;
-    for (const share of options[position]!) {
-      if (ways.length > 1) return;
-      if (said.startsWith(share, at)) go(position + 1, at + share.length, [...chosen, share]);
-    }
-    if (ways.length === before) failed.add(position * width + at);
-  };
-  go(0, 0, []);
-  return ways.length === 1 ? ways[0]! : null;
+  return parts;
 }
 
 /**
@@ -328,9 +461,9 @@ export function shareCompound(kanji: string, reading: string, readingsOf: KanjiR
  * 合 あ, う. Kana that end a word after its kanji are its okurigana, which the writing half asks for in
  * brackets. A katakana reading, or katakana in the word, reads the same as hiragana. A compound of
  * several kanji (絵日記, えにっき) is one segment, since a reading cannot be split between kanji without a
- * dictionary. Give the dictionary as `readingsOf` and each compound is shared out kanji by kanji where
- * `shareCompound` finds exactly one way (日差し read ひざし is 日 ひ, 差 ざ and し), and stays one segment where
- * it does not (今日は read きょうは is 今日 きょう and は).
+ * dictionary. With `readingsOf`, `segmentCompound` splits each run where the cuts are clear (日差し read ひざし
+ * is 日 ひ, 差 ざ and し), and keeps the part that must be read together (今日中 read きょうじゅう is 今日 きょう
+ * and 中 じゅう). 読みの辞書を渡すと、切れ目が決まらない部分だけをまとめます。
  *
  * @param word - The word as it is written, such as 食べる or 形が合う.
  * @param reading - Its reading in hiragana or katakana, such as たべる.
@@ -346,8 +479,9 @@ export function shareCompound(kanji: string, reading: string, readingsOf: KanjiR
  * console.log(segmentWord("形が合う", "かたちがあう")?.map((part) => `${part.text}:${part.reading}:${part.kind}`));
  * console.log(segmentWord("絵日記", "エニッキ"), segmentWord("食べる", "のむ"));
  *
- * const table = new Map([["日", ["ニチ", "ひ", "-び"]], ["差", ["サ", "さ.す"]]]);
- * console.log(segmentWord("日差し", "ひざし", (kanji) => table.get(kanji))?.map((part) => `${part.text}:${part.reading}`));
+ * const table = new Map([["今", ["コン", "いま"]], ["日", ["ニチ", "ひ"]], ["中", ["チュウ", "-ジュウ"]]]);
+ * // 中 has its own reading. 「中」の読みは一字に割り当てられます。
+ * console.log(segmentWord("今日中", "きょうじゅう", (kanji) => table.get(kanji))?.map((part) => `${part.text}:${part.reading}`));
  * ```
  */
 export function segmentWord(word: string, reading: string, readingsOf?: KanjiReadings): WordSegment[] | null {
@@ -366,9 +500,8 @@ export function segmentWord(word: string, reading: string, readingsOf?: KanjiRea
       : index > 0 && index === runs.length - 1
         ? SEGMENT_KINDS.okurigana
         : SEGMENT_KINDS.kana;
-    const each = run.han && readingsOf ? shareCompound(run.text, own, readingsOf) : null;
-    if (each === null) return [{ text: run.text, reading: own, kind }];
-    return Array.from(run.text, (text, at) => ({ text, reading: each[at]!, kind }));
+    const segments = run.han && readingsOf ? segmentCompound(run.text, own, readingsOf) : null;
+    return segments ?? [{ text: run.text, reading: own, kind }];
   });
 }
 
