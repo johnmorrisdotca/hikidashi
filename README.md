@@ -402,7 +402,7 @@ null
 
 Without a dictionary, a run of kanji such as 日差 in 日差し stays together. Give `segmentWord` a function that looks up a kanji's readings, and it splits the run where the cuts are clear. In 日本陸軍, 日本 shares にほん while 陸 and 軍 get their own readings. For a run of kanji on its own, `segmentCompound` returns the same `WordSegment` objects, with one or more kanji in `text` and their reading in `reading`. A full split can use bare okurigana stems. For a partial split, `segmentWord` accepts a bare stem only on the last kanji and only if its okurigana follows, as in 梅雨明け. With KANJIDIC2 readings, both functions keep 明後日 (あさって) whole. Use `shareCompound` when you need one string per kanji and a unique full split.
 
-辞書がないときは、「日差し」の「日差」のような漢字の並びは一つのままです。漢字一字の読みを返す関数を渡すと、`segmentWord`は切れ目が決まるところで漢字の並びを分けます。「日本陸軍」では「日本（にほん）」「陸（りく）」「軍（ぐん）」になります。漢字だけの並びには`segmentCompound`が使えます。各部分の`text`に一字以上の漢字、`reading`にその読みが入ります。すべての漢字を一字ずつに分けるときは、送り仮名を除いた語幹も使えます。一部だけを分けるときに`segmentWord`が語幹を使うのは、「梅雨明け」のように、最後の漢字のすぐ後に対応する送り仮名がある場合だけです。KANJIDIC2の読みを使うと、どちらの関数でも「明後日（あさって）」は一つにまとまります。`shareCompound`は、全体を一字ずつに分ける方法が一通りに決まるときに、読みの文字列を一字につき一つ返します。
+辞書がないときは、「日差し」の「日差」のような漢字の並びは一つのままです。漢字一字の読みを返す関数を渡すと、`segmentWord`は切れ目が決まるところで漢字の並びを分けます。「日本陸軍」では「日本（にほん）」「陸（りく）」「軍（ぐん）」になります。漢字だけの並びには`segmentCompound`が使えます。各部分の`text`に一字以上の漢字、`reading`にその読みが入ります。すべての漢字を一字ずつに分けるときは、送り仮名を除いた語幹も使えます。一部だけを分けるときに`segmentWord`が語幹を使うのは最後の漢字だけで、「梅雨明け」のように、そのすぐ後に対応する送り仮名がある場合に限ります。KANJIDIC2の読みを使うと、どちらの関数でも「明後日（あさって）」は一つにまとまります。`shareCompound`は、全体を一字ずつに分ける方法が一通りに決まるときに、読みの文字列を一字につき一つ返します。
 
 ```ts
 import { segmentCompound, segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
