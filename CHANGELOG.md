@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-13
+
 ### Fixed
 
 - `segmentCompound` and `segmentWord` keep 明後日 (あさって) together. For a partial split, a bare okurigana stem needs its matching kana immediately after the run, as in 梅雨明け. `segmentCompound`と`segmentWord`で「明後日（あさって）」を一つにまとめます。一部だけを分けるときは、「梅雨明け」のように、漢字の並びの直後に対応する送り仮名がある場合だけ語幹を使います。
