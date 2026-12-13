@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-13
+
 ### Added
 
 - `segmentCompound` returns kanji and their readings as `WordSegment` objects, keeping a shared reading together. 日本陸軍 gives 日本 (にほん), 陸 (りく) and 軍 (ぐん). `segmentCompound`は、一つの読みを共有する漢字をまとめて返します。
