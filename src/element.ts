@@ -159,6 +159,12 @@ class TextTool extends ElementBase {
     this.setAttribute("data-hikidashi-embed", "");
     style.textContent =
       '[data-hikidashi-embed]>.hk-result{font:24px/1.8 system-ui,sans-serif;color:light-dark(#1f2320,#ece8dc);overflow-wrap:anywhere;padding:12px;box-sizing:border-box}[data-hikidashi-embed][size="small"]>.hk-result{font-size:18px}[data-hikidashi-embed][size="large"]>.hk-result{font-size:32px}[data-hikidashi-embed] rt{font-size:.55em}';
+    const tongue = (this.getAttribute("lang") ?? doc.documentElement.lang).toLowerCase();
+    const unreadable = tongue.startsWith("ja")
+      ? "入力を読み取れません。値を確認してください。"
+      : tongue.startsWith("fr")
+        ? "La saisie n'a pas pu être lue. Vérifiez la valeur."
+        : "The input could not be read. Check the value.";
     let result: HikidashiResult = null;
     try {
       if (this.kind === "furigana") {
@@ -206,12 +212,7 @@ class TextTool extends ElementBase {
                 : writeJapaneseNumber(number, { formal: isOn(this.getAttribute("formal")) });
         if (result !== null) output.textContent = String(result);
       }
-      if (result === null)
-        throw new RangeError(
-          (this.getAttribute("lang") ?? doc.documentElement.lang).toLowerCase().startsWith("ja")
-            ? "入力を読み取れません。値を確認してください。"
-            : "The input could not be read. Check the value.",
-        );
+      if (result === null) throw new RangeError(unreadable);
       this.#result = result;
       this.replaceChildren(style, output);
       this.#options.onChange?.(result);
@@ -231,9 +232,7 @@ class TextTool extends ElementBase {
           composed: true,
           detail: {
             kind: this.kind,
-            message: (this.getAttribute("lang") ?? doc.documentElement.lang).toLowerCase().startsWith("ja")
-              ? "入力を読み取れません。値を確認してください。"
-              : "The input could not be read. Check the value.",
+            message: unreadable,
           },
         }),
       );

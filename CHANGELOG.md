@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+- French: the elements' message for an input that cannot be read, in the status shown and in the `hikidashi-error` event and `onError` detail, is now also given in French, chosen by `lang="fr"` or a page in any `fr-*` language. The builder and embed pages offer French.
+
 ## [1.3.1] - 2026-12-13
 
 ### Fixed

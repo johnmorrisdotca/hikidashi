@@ -27,7 +27,7 @@ readings are ordinary attributes; the furigana element renders native ruby/rt.
 ## Choose display and host behaviour
 
 Every attribute reflects as a property. Use size small/medium/large or width in
-pixels, theme auto/light/dark, lang en/ja and an optional label. False/off/no/0
+pixels, theme auto/light/dark, lang en/ja/fr and an optional label. False/off/no/0
 turn off booleans. Era gannen is on by default; numeral formal is off. Invalid
 conversions show a status instead of inserting HTML. The local result getter
 returns the native conversion, and options holds local callbacks.

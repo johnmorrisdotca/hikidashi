@@ -112,7 +112,7 @@ describe("using the text-tool elements", () => {
     expect([tool.value, tool.mode, tool.formal]).toEqual(["two thousand", "parse", "true"]);
   });
 
-  it("announces invalid input in the page language and clears the error after correction", () => {
+  it("announces invalid input in English, Japanese or French, by the page language and clears the error after correction", () => {
     const tool = new HikidashiEra();
     const onError = vi.fn();
     const errors: unknown[] = [];
@@ -130,6 +130,10 @@ describe("using the text-tool elements", () => {
 
     tool.lang = "en";
     expect(tool.querySelector('[role="status"]')?.textContent).toBe("The input could not be read. Check the value.");
+    tool.lang = "fr-CA";
+    const french = "La saisie n'a pas pu être lue. Vérifiez la valeur.";
+    expect(tool.querySelector('[role="status"]')?.textContent).toBe(french);
+    expect(errors.at(-1)).toEqual({ kind: "era", message: french });
     tool.value = "2019-05-01";
     expect(tool.querySelector('[role="status"]')).toBeNull();
     expect(tool.querySelector('[aria-live="polite"]')?.textContent).toBe("令和元年");

@@ -146,7 +146,7 @@ const options = [
     all("lang"),
     ["Language", "The language of spoken text and error messages."],
     ["読み上げる言語", "読み上げるテキストとエラーメッセージの言語です。"],
-    { group: "look", choices: ["en", "ja"] },
+    { group: "look", choices: ["en", "ja", "fr"] },
   ),
   row(
     "label",

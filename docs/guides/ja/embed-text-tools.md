@@ -27,7 +27,7 @@ description: カスタム要素またはiframeを使い、日本語の文字処�
 ## 表示と処理を選ぶ
 
 属性は同じ名前のプロパティでも設定できます。sizeはsmall・medium・large、
-widthはピクセルの幅です。themeはauto・light・dark、langはen・jaから選びます。
+widthはピクセルの幅です。themeはauto・light・dark、langはen・ja・frから選びます。
 labelで読み上げる名前を付けられます。false・off・no・0はオフを表します。
 元号のgannenは初期設定がオン、数のformalはオフです。
 変換できない入力には状態を表示します。入力をHTMLとして挿入しません。
