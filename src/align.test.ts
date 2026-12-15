@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   ALIGN_LIMITS,
@@ -6,6 +6,7 @@ import {
   type KanjiReadings,
   SEGMENT_KINDS as KINDS,
   kanjiAsWord,
+  type RunReadings,
   segmentCompound,
   segmentWord,
   shareCompound,
@@ -572,5 +573,312 @@ describe("a word cut with the dictionary's help", () => {
 
   it("still refuses a reading that does not fit the word", () => {
     expect(segmentWord("日差し", "ひざた", readingsOf)).toBeNull();
+  });
+});
+
+/* KANJIDIC2 readings for the kanji of the words 1.3.1 still cut wrongly, and of the good cuts that must stay. */
+const RUN_KANJI = new Map<string, string[]>([
+  ...READINGS,
+  ["真", ["シン", "ま", "ま-", "まこと"]],
+  ["正", ["セイ", "ショウ", "ただ.しい", "ただ.す", "まさ", "まさ.に"]],
+  ["面", ["メン", "ベン", "おも", "おもて", "つら"]],
+  ["金", ["キン", "コン", "ゴン", "かね", "かな-", "-がね"]],
+  ["糸", ["シ", "いと"]],
+  ["雀", ["ジャク", "ジャン", "サク", "シャク", "すずめ"]],
+  ["野", ["ヤ", "ショ", "の", "の-"]],
+  ["呂", ["ロ", "リョ", "せぼね"]],
+  ["松", ["ショウ", "まつ"]],
+  ["巫", ["フ", "みこ", "かんなぎ"]],
+  ["戯", ["ギ", "ゲ", "たわむ.れる", "ざ.れる", "じゃ.れる"]],
+  ["嗚", ["ウ", "オ", "ああ"]],
+  ["呼", ["コ", "よ.ぶ"]],
+  ["義", ["ギ"]],
+  ["太", ["タイ", "タ", "ふと.い", "ふと.る"]],
+  ["夫", ["フ", "フウ", "ブ", "おっと", "それ"]],
+]);
+const kanjiOf: KanjiReadings = (kanji) => RUN_KANJI.get(kanji);
+/* What a word list would say about the groups that matter: the good groups, and 正面, which is not read とも. */
+const RUNS = new Map<string, string[]>([
+  ["太夫", ["だゆう"]],
+  ["相撲", ["すもう"]],
+  ["日本", ["にほん", "にっぽん"]],
+  ["梅雨", ["つゆ"]],
+  ["正面", ["しょうめん"]],
+]);
+const runsOf: RunReadings = (run) => RUNS.get(run);
+const WRONG_IN_1_3_1 = [
+  [
+    "真正面",
+    "まとも",
+    [
+      ["真", "ま"],
+      ["正面", "とも"],
+    ],
+  ],
+  [
+    "金糸雀",
+    "カナリア",
+    [
+      ["金", "かな"],
+      ["糸雀", "りあ"],
+    ],
+  ],
+  [
+    "野呂松",
+    "のろま",
+    [
+      ["野", "の"],
+      ["呂松", "ろま"],
+    ],
+  ],
+  [
+    "嗚呼嗚呼",
+    "ああああ",
+    [
+      ["嗚", "ああ"],
+      ["呼嗚呼", "ああ"],
+    ],
+  ],
+] as const;
+const textAndReading = (parts: ReturnType<typeof segmentWord>) => parts?.map(({ text, reading }) => [text, reading]);
+
+describe("a compound checked against the caller's own groups", () => {
+  it.each(WRONG_IN_1_3_1)("cuts %s as 1.3.1 did when no groups are given", (word, reading, expected) => {
+    expect(textAndReading(segmentWord(word, reading, kanjiOf))).toEqual(expected);
+  });
+
+  it.each(WRONG_IN_1_3_1)("keeps %s whole once the caller is asked about the group the cut leaves", (word, reading) => {
+    const whole = [
+      {
+        text: word,
+        reading: reading.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)),
+        kind: KINDS.kanji,
+      },
+    ];
+    expect(segmentWord(word, reading, kanjiOf, runsOf)).toEqual(whole);
+    expect(segmentCompound(word, reading, kanjiOf, runsOf)).toEqual(whole);
+  });
+
+  it("keeps 巫山戯る whole in the run before its okurigana, which the caller is asked for as written", () => {
+    expect(textAndReading(segmentWord("巫山戯る", "ふざける", kanjiOf))).toEqual([
+      ["巫", "ふ"],
+      ["山戯", "ざけ"],
+      ["る", "る"],
+    ]);
+    expect(textAndReading(segmentWord("巫山戯る", "ふざける", kanjiOf, runsOf))).toEqual([
+      ["巫山戯", "ふざけ"],
+      ["る", "る"],
+    ]);
+  });
+
+  it.each([
+    [
+      "義太夫",
+      "ぎだゆう",
+      [
+        ["義", "ぎ"],
+        ["太夫", "だゆう"],
+      ],
+    ],
+    [
+      "大相撲",
+      "おおずもう",
+      [
+        ["大", "おお"],
+        ["相撲", "ずもう"],
+      ],
+    ],
+    [
+      "日本陸軍",
+      "にほんりくぐん",
+      [
+        ["日本", "にほん"],
+        ["陸", "りく"],
+        ["軍", "ぐん"],
+      ],
+    ],
+    [
+      "梅雨明け",
+      "つゆあけ",
+      [
+        ["梅雨", "つゆ"],
+        ["明", "あ"],
+        ["け", "け"],
+      ],
+    ],
+    ["明後日", "あさって", [["明後日", "あさって"]]],
+  ] as const)("keeps %s as it was, because its group is known", (word, reading, expected) => {
+    expect(textAndReading(segmentWord(word, reading, kanjiOf))).toEqual(expected);
+    expect(textAndReading(segmentWord(word, reading, kanjiOf, runsOf))).toEqual(expected);
+  });
+
+  it("takes a group's reading with the sound changes of its place: sokuon before another kanji", () => {
+    const table = new Map([
+      ["甲", ["コウ"]],
+      ["乙", ["オツ"]],
+      ["丙", ["ヘイ", "ぴ"]],
+    ]);
+    const lookup = (kanji: string) => table.get(kanji);
+    const parts = (listed: string[]) =>
+      textAndReading(segmentCompound("甲乙丙", "ぶっぴ", lookup, (run) => (run === "甲乙" ? listed : undefined)));
+    expect(parts(["ぶつ"])).toEqual([
+      ["甲乙", "ぶっ"],
+      ["丙", "ぴ"],
+    ]);
+    expect(parts(["ぶく"])).toEqual([
+      ["甲乙", "ぶっ"],
+      ["丙", "ぴ"],
+    ]);
+    expect(parts(["ぶす"])).toEqual([["甲乙丙", "ぶっぴ"]]);
+  });
+
+  it("takes a group's reading with the sound changes of its place: voiced or half-voiced after another kanji", () => {
+    const lookup = (kanji: string) =>
+      kanji === "甲" ? ["コウ"] : kanji === "乙" ? ["オツ"] : kanji === "丙" ? ["ヘイ"] : undefined;
+    const parts = (reading: string, listed: string[]) =>
+      textAndReading(segmentCompound("甲乙丙", reading, lookup, (run) => (run === "乙丙" ? listed : undefined)));
+    expect(parts("こうぽん", ["ほん"])).toEqual([
+      ["甲", "こう"],
+      ["乙丙", "ぽん"],
+    ]);
+    expect(parts("こうぼん", ["ほん"])).toEqual([
+      ["甲", "こう"],
+      ["乙丙", "ぼん"],
+    ]);
+    expect(parts("こうぽん", ["ぽん", ""])).toEqual([
+      ["甲", "こう"],
+      ["乙丙", "ぽん"],
+    ]);
+    expect(parts("こうぽん", [""])).toEqual([["甲乙丙", "こうぽん"]]);
+    expect(parts("こうぽん", ["とん"])).toEqual([["甲乙丙", "こうぽん"]]);
+  });
+
+  it("accepts katakana for a group's reading", () => {
+    expect(
+      textAndReading(segmentWord("義太夫", "ぎだゆう", kanjiOf, (run) => (run === "太夫" ? ["ダユウ"] : undefined))),
+    ).toEqual([
+      ["義", "ぎ"],
+      ["太夫", "だゆう"],
+    ]);
+  });
+
+  it("is not asked about a compound that splits kanji by kanji, or about a single kanji", () => {
+    const asked = vi.fn((run: string) => RUNS.get(run));
+    expect(textAndReading(segmentWord("日差し", "ひざし", kanjiOf, asked))).toEqual([
+      ["日", "ひ"],
+      ["差", "ざ"],
+      ["し", "し"],
+    ]);
+    expect(segmentWord("食べる", "たべる", kanjiOf, asked)).toEqual(segmentWord("食べる", "たべる", kanjiOf));
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("is never asked about a run it was not given a dictionary for", () => {
+    const asked = vi.fn(() => undefined);
+    expect(segmentWord("真正面", "まとも", undefined, asked)).toEqual([
+      { text: "真正面", reading: "まとも", kind: KINDS.kanji },
+    ]);
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("keeps a run whole when the caller knows nothing of the group", () => {
+    expect(textAndReading(segmentWord("義太夫", "ぎだゆう", kanjiOf, () => undefined))).toEqual([
+      ["義太夫", "ぎだゆう"],
+    ]);
+    expect(textAndReading(segmentWord("義太夫", "ぎだゆう", kanjiOf, () => []))).toEqual([["義太夫", "ぎだゆう"]]);
+  });
+
+  it("leaves shareCompound as it was", () => {
+    expect(shareCompound.length).toBe(3);
+    expect(shareCompound("日差", "ひざ", kanjiOf)).toEqual(["ひ", "ざ"]);
+    expect(shareCompound("真正面", "まとも", kanjiOf)).toBeNull();
+  });
+});
+
+/** A 53-bit string hash (cyrb53), enough to tell that two long lists of answers are the same. */
+function digestOf(text: string): string {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    a = Math.imul(a ^ code, 2654435761);
+    b = Math.imul(b ^ code, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(16);
+}
+
+/* Every answer without groups, over a table of the words above and the spellings made from it, as 1.3.1 gave them. */
+describe("what the answers were before groups existed", () => {
+  const table = new Map(
+    [...RUN_KANJI].filter(([kanji]) =>
+      "日差光学校時取本陸軍祭明後雨梅入相撲大人気真正面金糸雀野呂松義太夫".includes(kanji),
+    ),
+  );
+  const forms = (kanji: string) =>
+    [
+      ...new Set(
+        (table.get(kanji) ?? [])
+          .map((listed) =>
+            (listed.replace(/-/g, "").split(".")[0] ?? "").replace(/[ァ-ヶ]/g, (c) =>
+              String.fromCharCode(c.charCodeAt(0) - 0x60),
+            ),
+          )
+          .filter(Boolean),
+      ),
+    ].slice(0, 4);
+  const corpus = (): [string, string][] => {
+    const keys = [...table.keys()];
+    const out: [string, string][] = [];
+    for (const a of keys) {
+      for (const b of keys) {
+        for (const x of forms(a)) {
+          for (const y of forms(b)) {
+            out.push([a + b, x + y], [`${a}${b}る`, `${x}${y}る`]);
+          }
+        }
+      }
+    }
+    for (const a of keys.slice(0, 14)) {
+      for (const b of keys.slice(0, 14)) {
+        for (const c of keys.slice(0, 14)) {
+          out.push(
+            [a + b + c, `${forms(a)[0]}${forms(b).at(-1)}${forms(c)[0]}`],
+            [a + b + c, `${forms(a)[0]}${forms(c)[0]}`],
+          );
+        }
+      }
+    }
+    return out;
+  };
+
+  it("is what it was over many words, whether the groups are left out or undefined", () => {
+    const words = corpus();
+    const digest = (extra?: undefined) =>
+      digestOf(
+        words
+          .map(([word, reading]) => JSON.stringify(segmentWord(word, reading, (kanji) => table.get(kanji), extra)))
+          .join("\n"),
+      );
+    expect(words.length).toBeGreaterThan(10000);
+    expect(digest()).toBe(digest(undefined));
+    /* Taken from the 1.3.1 and 1.4.0 code, which give this same digest. */
+    expect(digest()).toBe("100113e3164563");
+  });
+
+  it("only ever turns a split into the whole run when groups are given", () => {
+    for (const [word, reading] of corpus().slice(0, 4000)) {
+      const without = segmentWord(word, reading, (kanji) => table.get(kanji));
+      const asked = segmentWord(
+        word,
+        reading,
+        (kanji) => table.get(kanji),
+        () => undefined,
+      );
+      expect(asked?.map(({ text }) => text.length)).toSatisfy((lengths: number[] | undefined) =>
+        lengths === undefined ? without === null : lengths.length <= (without?.length ?? 0),
+      );
+    }
   });
 });

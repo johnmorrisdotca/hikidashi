@@ -11,7 +11,7 @@ Era dates (和暦) and kanji numerals both ways, the dictionary forms a conjugat
   <a href="./LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2f5d4a"></a>
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-0-2f5d4a">
   <img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-3178c6">
-  <a href="https://johnmorrisdotca.github.io/hikidashi/docs/api/main/index.html"><img alt="7.8 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-7.8%20kB-2f5d4a"></a>
+  <a href="https://johnmorrisdotca.github.io/hikidashi/docs/api/main/index.html"><img alt="7.9 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-7.9%20kB-2f5d4a"></a>
   <a href="https://www.npmjs.com/package/@johnmorrisdotca/hikidashi#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a>
 </p>
 
@@ -428,6 +428,34 @@ console.log(shareCompound("今日", "きょう", readingsOf));        // the rea
 null
 ```
 
+A few rare words are read as a whole by a kanji that also has that reading listed in full: 真正面 read まとも gives 真 (ま) and 正面 (とも), though 正面 is never read とも. No rule about single kanji can tell that from 義太夫 read ぎだゆう, which is rightly 義 (ぎ) and 太夫 (だゆう). So the caller can answer for a run of kanji too. Pass a function that gives the readings of a run (`RunReadings`) as the last argument of `segmentWord` or `segmentCompound`, and a partial split is made only when it confirms the group the split leaves: 太夫 as だゆう. A group it does not confirm stays with the rest, and the run stays whole. Without the argument every answer is what it was, and the package still carries no dictionary. A group is asked for with the sound change of its place: 相撲 as すもう also confirms the ずもう of 大相撲, and a group before another kanji may end in a small っ. A run before okurigana is asked for as written, so 巫山戯る asks about 巫山戯 and is answered ふざけ.
+
+まれに、一字の読みがそのまま語全体の読みに当たってしまう語があります。「真正面（まとも）」は「真（ま）」と「正面（とも）」に分かれますが、「正面」を「とも」と読むことはありません。一字ずつの規則では、これを「義太夫（ぎだゆう）」の「義（ぎ）」と「太夫（だゆう）」という正しい分け方と区別できません。そこで、漢字の並びの読みも呼び出し側が答えられるようにしました。`segmentWord`か`segmentCompound`の最後の引数に、並びの読みを返す関数（`RunReadings`）を渡すと、部分的に分けるのは、残るまとまりの読み（「太夫」の「だゆう」）が確かめられたときだけになります。確かめられなければ、並びは一つのままです。引数を渡さなければ、答えはこれまでと同じで、パッケージに辞書は入りません。まとまりの読みは、その場所での音の変化も含めて確かめます。「相撲（すもう）」は「大相撲」の「ずもう」も確かめ、別の漢字の前のまとまりは小さい「っ」で終わってもかまいません。送り仮名の前の並びは、書かれたとおりに（「巫山戯る」なら「巫山戯」）尋ね、「ふざけ」と答えます。
+
+```ts
+import { segmentWord, type KanjiReadings, type RunReadings } from "@johnmorrisdotca/hikidashi/align";
+
+const kanji = new Map([
+  ["真", ["シン", "ま", "まこと"]], ["正", ["セイ", "ショウ", "ただ.しい", "まさ"]], ["面", ["メン", "おも", "つら"]],
+  ["義", ["ギ"]], ["太", ["タイ", "ふと.い"]], ["夫", ["フ", "おっと"]],
+]);
+const runs = new Map([["太夫", ["だゆう"]], ["正面", ["しょうめん"]]]);
+const readingsOf: KanjiReadings = (one) => kanji.get(one);
+const runReadingsOf: RunReadings = (run) => runs.get(run);
+const parts = (word: string, reading: string, ...rest: [RunReadings?]) =>
+  segmentWord(word, reading, readingsOf, ...rest)?.map((part) => `${part.text}:${part.reading}`);
+console.log(parts("真正面", "まとも"));
+console.log(parts("真正面", "まとも", runReadingsOf));
+// 太夫 is known as だゆう, so it stays a group. 「太夫」は「だゆう」と分かっているので、まとまりのままです。
+console.log(parts("義太夫", "ぎだゆう", runReadingsOf));
+```
+
+```text
+[ '真:ま', '正面:とも' ]
+[ '真正面:まとも' ]
+[ '義:ぎ', '太夫:だゆう' ]
+```
+
 ### Words and kanji out of pasted text
 
 Somebody pastes a page of a book. The text is cut to a length, stripped of control characters, matched longest first against a dictionary that the caller holds, and what comes back is words in dictionary form and the kanji.
@@ -577,7 +605,7 @@ The [documentation](https://johnmorrisdotca.github.io/hikidashi/docs/) has a pag
 | `@johnmorrisdotca/hikidashi/wareki` | `JAPANESE_ERAS`, `parseEraYear`, `westernYearFor`, `eraYearsOf`, `eraYearOf`, `eraOnDate`, `formatEraYearJapanese`, `formatEraYearRomaji`, and the types `JapaneseEra` and `EraYear` |
 | `@johnmorrisdotca/hikidashi/numerals` | `parseJapaneseNumber`, `writeJapaneseNumber`, `readJapaneseNumber`, `parseEnglishNumber`, `LARGEST_JAPANESE_NUMBER` |
 | `@johnmorrisdotca/hikidashi/deinflect` | `dictionaryForms`, `wordClassesOf`, `followsAsVerbStem`, `WORD_CLASSES`, `LONGEST_ENDING`, and the types `WordClass` and `Deinflection` |
-| `@johnmorrisdotca/hikidashi/align` | `segmentWord`, `segmentCompound`, `shareCompound`, `kanjiAsWord`, `buildKanjiTest`, `katakanaToHiragana`, `hiraganaToKatakana`, `SEGMENT_KINDS`, `ALIGN_LIMITS`, and the types `WordSegment`, `ReadWord`, `KanjiTest`, `KanjiTestQuestion` and `KanjiReadings` |
+| `@johnmorrisdotca/hikidashi/align` | `segmentWord`, `segmentCompound`, `shareCompound`, `kanjiAsWord`, `buildKanjiTest`, `katakanaToHiragana`, `hiraganaToKatakana`, `SEGMENT_KINDS`, `ALIGN_LIMITS`, and the types `WordSegment`, `ReadWord`, `KanjiTest`, `KanjiTestQuestion`, `KanjiReadings` and `RunReadings` |
 | `@johnmorrisdotca/hikidashi/extract` | `extractFromText`, `wordCandidates`, `sanitizePastedText`, `EXTRACT_LIMITS`, and the types `KnownWords`, `ExtractInput` and `ExtractResult` |
 | `@johnmorrisdotca/hikidashi/difficulty` | `kanjiCost`, `kanjiIn`, `sentenceDifficulty`, `UNKNOWN_KANJI_COST`, and the type `KanjiDifficultySource` |
 | `@johnmorrisdotca/hikidashi/element` | `HikidashiFurigana`, `HikidashiEra`, `HikidashiNumerals`, `defineFurigana`, `defineEra`, `defineNumerals`, `HIKIDASHI_EMBED_OPTION_KEYS`, and the types `HikidashiResult`, `HikidashiElementOptions` |

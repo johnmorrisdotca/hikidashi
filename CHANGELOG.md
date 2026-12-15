@@ -6,6 +6,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `segmentWord` and `segmentCompound` take an optional last argument, `RunReadings` (new type), a function that gives the readings of a run of two or more kanji. With it, a partial split is made only when the caller confirms the group it leaves (太夫 as だゆう in 義太夫, 相撲 as すもう in 大相撲), so 真正面 (まとも), 金糸雀 (カナリア), 野呂松 (のろま), 巫山戯る (ふざける) and 嗚呼嗚呼 (ああああ) stay whole instead of being cut where the first kanji happens to have that reading listed. Without the argument every answer is what it was, checked over more than 21,000 spellings; `shareCompound` is unchanged. `segmentWord`と`segmentCompound`は、最後の引数として、二字以上の漢字の並びの読みを返す関数（`RunReadings`）を任意で受け取ります。渡すと、部分的に分けるのは残るまとまりの読み（「義太夫」の「太夫」の「だゆう」など）が確かめられたときだけになり、「真正面（まとも）」のような語が誤って分けられません。渡さなければ、答えはこれまでと同じです。
+
 ## [1.4.0] - 2026-12-15
 
 - French: the elements' message for an input that cannot be read, in the status shown and in the `hikidashi-error` event and `onError` detail, is now also given in French, chosen by `lang="fr"` or a page in any `fr-*` language. The builder and embed pages offer French.

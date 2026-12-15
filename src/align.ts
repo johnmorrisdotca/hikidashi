@@ -227,6 +227,26 @@ function share(runs: readonly { text: string; han: boolean }[], reading: readonl
  */
 export type KanjiReadings = (kanji: string) => readonly string[] | undefined;
 
+/**
+ * The readings of a run of two or more kanji read as one group, as a dictionary lists them: 太夫 as だゆう, 梅雨 as つゆ.
+ * Hiragana or katakana, with no dots or hyphens. Undefined or an empty list means the run is not known. The optional
+ * extra argument of `segmentCompound` and `segmentWord`, which lets them check the group a partial split leaves.
+ * 二字以上の漢字の並びを一つのまとまりとして読むときの読みです。部分的に分けるときに、残るまとまりの読みを確かめるために渡します。
+ *
+ * @example
+ * ```ts
+ * import { segmentCompound, type KanjiReadings, type RunReadings } from "@johnmorrisdotca/hikidashi/align";
+ *
+ * const kanji = new Map([["義", ["ギ"]], ["太", ["タイ", "ふと.い"]], ["夫", ["フ", "おっと"]]]);
+ * const readingsOf: KanjiReadings = (one) => kanji.get(one);
+ * const runs = new Map([["太夫", ["だゆう"]]]);
+ * const runReadingsOf: RunReadings = (run) => runs.get(run);
+ * // 太夫 is known as だゆう, so it stays a group. 「太夫」の読みが分かっているので、まとまりのままです。
+ * console.log(segmentCompound("義太夫", "ぎだゆう", readingsOf, runReadingsOf)?.map(({ text }) => text));
+ * ```
+ */
+export type RunReadings = (run: string) => readonly string[] | undefined;
+
 /** The shares a kanji at `position` of a run of `count` can take, from the readings a dictionary lists for it. */
 function candidateShares(
   readings: readonly string[],
@@ -265,6 +285,42 @@ function candidateShares(
   }
   all.delete("");
   return [...all];
+}
+
+/** The readings a group of kanji can take at its place in a run: as listed, voiced after another kanji, with sokuon before one. */
+function groupShares(listed: readonly string[], afterKanji: boolean, beforeKanji: boolean): Set<string> {
+  const all = new Set<string>();
+  for (const reading of listed) {
+    const base = katakanaToHiragana(reading);
+    if (base === "") continue;
+    all.add(base);
+    if (!afterKanji) continue;
+    const voiced = VOICED[base.charAt(0)];
+    if (voiced) all.add(voiced + base.slice(1));
+    const halfVoiced = HALF_VOICED[base.charAt(0)];
+    if (halfVoiced) all.add(halfVoiced + base.slice(1));
+  }
+  if (beforeKanji) {
+    for (const base of [...all]) {
+      if (base.length > 1 && SOKUON_ENDINGS.includes(base.slice(-1))) all.add(`${base.slice(0, -1)}っ`);
+    }
+  }
+  return all;
+}
+
+/** Whether the caller knows every group of two or more kanji that a partial split left, with the reading it was given. */
+function groupsKnown(parts: readonly WordSegment[], count: number, runReadingsOf: RunReadings): boolean {
+  let start = 0;
+  for (const part of parts) {
+    const size = Array.from(part.text).length;
+    const end = start + size;
+    if (size > 1) {
+      const known = groupShares(runReadingsOf(part.text) ?? [], start > 0, end < count);
+      if (!known.has(part.reading)) return false;
+    }
+    start = end;
+  }
+  return true;
 }
 
 function compoundReadings(
@@ -437,6 +493,11 @@ export function shareCompound(kanji: string, reading: string, readingsOf: KanjiR
  * @param kanji - A run of two or more kanji, such as 日本陸軍.
  * @param reading - Its reading in hiragana or katakana, such as にほんりくぐん.
  * @param readingsOf - The readings of one kanji, as a dictionary lists them.
+ * @param runReadingsOf - Optional: the readings of a run of two or more kanji, as a dictionary lists them. With it, a
+ * partial split is made only when it confirms the group the split leaves (太夫 as だゆう in 義太夫); otherwise the run
+ * stays whole, as 真正面 (まとも) does when 正面 is not read とも. Without it every answer is what it was.
+ * 任意：二字以上の漢字の並びの読みを返す関数。渡すと、部分的に分けるのは残るまとまりの読みが確かめられたときだけで、
+ * 確かめられなければ一つのままにします。渡さなければ、これまでと同じ答えです。
  * @returns Kanji segments left to right with readings in hiragana. A compound such as 今日 with no cuts stays in
  * one segment. Returns `null` for an empty reading or one with whitespace or control characters, a run shorter than two
  * kanji, a leading 々, non-kanji in the run, or input longer than `ALIGN_LIMITS`.
@@ -450,8 +511,13 @@ export function shareCompound(kanji: string, reading: string, readingsOf: KanjiR
  * console.log(parts?.map(({ text, reading }) => `${text}:${reading}`));
  * ```
  */
-export function segmentCompound(kanji: string, reading: string, readingsOf: KanjiReadings): WordSegment[] | null {
-  return segmentKanjiRun(kanji, reading, readingsOf, "");
+export function segmentCompound(
+  kanji: string,
+  reading: string,
+  readingsOf: KanjiReadings,
+  runReadingsOf?: RunReadings,
+): WordSegment[] | null {
+  return segmentKanjiRun(kanji, reading, readingsOf, "", runReadingsOf);
 }
 
 function segmentKanjiRun(
@@ -459,6 +525,7 @@ function segmentKanjiRun(
   reading: string,
   readingsOf: KanjiReadings,
   followingKana: string,
+  runReadingsOf?: RunReadings,
 ): WordSegment[] | null {
   const compound = compoundReadings(kanji, reading, readingsOf, followingKana);
   if (compound === null || compound.said.length === 0 || /[\s\p{Cc}]/u.test(compound.said)) return null;
@@ -470,7 +537,8 @@ function segmentKanjiRun(
   const fromRight = emptyOffsets(count);
   fromRight[count]!.add(said.length);
   matchOffsets(said, options, fromRight, true);
-  const { prefix, suffix } = fromLeft[count]!.has(said.length)
+  const full = fromLeft[count]!.has(said.length);
+  const { prefix, suffix } = full
     ? {
         prefix: agreedOffsets(fromLeft, fromRight, false, count),
         suffix: agreedOffsets(fromLeft, fromRight, true, count),
@@ -489,6 +557,10 @@ function segmentKanjiRun(
     });
     start = end;
     at = cut;
+  }
+  /* A partial split is kept only when the caller knows the group it leaves; otherwise the run stays whole. */
+  if (!full && runReadingsOf && parts.length > 1 && !groupsKnown(parts, count, runReadingsOf)) {
+    return [{ text: characters.join(""), reading: said, kind: SEGMENT_KINDS.kanji }];
   }
   return parts;
 }
@@ -510,6 +582,11 @@ function segmentKanjiRun(
  * @param reading - Its reading in hiragana or katakana, such as たべる.
  * @param readingsOf - Optional: the readings of one kanji as a dictionary lists them, which lets a compound be shared
  * out kanji by kanji. Without it every compound is one segment.
+ * @param runReadingsOf - Optional, used only with `readingsOf`: the readings of a run of two or more kanji, which lets a
+ * partial split be checked before it is made (see `segmentCompound`). A run before okurigana is asked for as written, so
+ * 巫山戯る is asked about 巫山戯 and answered ふざけ. Without it every answer is what it was.
+ * 任意（`readingsOf`と一緒に使います）：二字以上の漢字の並びの読みを返す関数。部分的に分ける前に確かめるために使います
+ * （`segmentCompound`を参照）。送り仮名の前の並びは、書かれたとおり（「巫山戯」）に尋ね、「ふざけ」と答えます。
  * @returns The word's runs left to right, each with its share of the reading; null when the reading does not fit the
  * word (so that a test can leave the word out rather than mark a wrong answer right), and for a word with no kanji, a
  * reading with a space or control character in it, or a word or reading longer than `ALIGN_LIMITS`.
@@ -525,7 +602,12 @@ function segmentKanjiRun(
  * console.log(segmentWord("今日中", "きょうじゅう", (kanji) => table.get(kanji))?.map((part) => `${part.text}:${part.reading}`));
  * ```
  */
-export function segmentWord(word: string, reading: string, readingsOf?: KanjiReadings): WordSegment[] | null {
+export function segmentWord(
+  word: string,
+  reading: string,
+  readingsOf?: KanjiReadings,
+  runReadingsOf?: RunReadings,
+): WordSegment[] | null {
   const text = String(word ?? "");
   const said = katakanaToHiragana(String(reading ?? "").trim());
   if (Array.from(text).length > ALIGN_LIMITS.word || Array.from(said).length > ALIGN_LIMITS.reading) return null;
@@ -541,7 +623,8 @@ export function segmentWord(word: string, reading: string, readingsOf?: KanjiRea
       : index > 0 && index === runs.length - 1
         ? SEGMENT_KINDS.okurigana
         : SEGMENT_KINDS.kana;
-    const segments = run.han && readingsOf ? segmentKanjiRun(run.text, own, readingsOf, shares[index + 1] ?? "") : null;
+    const segments =
+      run.han && readingsOf ? segmentKanjiRun(run.text, own, readingsOf, shares[index + 1] ?? "", runReadingsOf) : null;
     return segments ?? [{ text: run.text, reading: own, kind }];
   });
 }
