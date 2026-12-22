@@ -6,7 +6,7 @@
 Era dates (和暦) and kanji numerals both ways, the dictionary forms a conjugated verb or adjective could come from, a word's reading shared out over its kanji (かん字テスト), Japanese words and kanji pulled out of pasted text, and how hard a sentence is to read. Pure functions with no data of their own. No dependencies.</p>
 
 <p align="center"><strong>JavaScript と TypeScript で使える、日本語の小さな道具を入れた引き出しです。</strong><br>
-和暦と漢数字の相互変換、活用した動詞や形容詞の辞書形の候補、漢字への読みの割り当て（かん字テスト）、貼り付けた文章からの単語と漢字の抽出、文の読みやすさの判定ができます。どれも独自のデータを持たない純粋な関数です。依存パッケージはありません。</p>
+和暦と漢数字の相互変換、活用した動詞や形容詞の辞書形の候補、漢字への読みの割り当て（かん字テスト）、貼り付けた文章からの単語と漢字の抽出、文の難しさの判定ができます。どれも独自のデータを持たない純粋な関数です。依存パッケージはありません。</p>
 
 <p align="center">
   <a href="https://github.com/johnmorrisdotca/hikidashi/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/johnmorrisdotca/hikidashi/actions/workflows/ci.yml/badge.svg"></a>
@@ -266,7 +266,7 @@ Every attribute is reflected as a property; `result` keeps the structured conver
 
 Each example is a whole recipe: copy it and it works. They are run in CI against the built package (`pnpm test:readme`), so none of them is a guess, and the output shown is what they print.
 
-どの例も一通りそろっているので、そのままコピーして動かせます。CI ではビルド済みのパッケージに対して実行しており（`pnpm test:readme`）、掲載している出力は実際に表示されるものです。
+どの例も一通りそろっているので、そのままコピーして動かせます。CI ではビルド済みのパッケージに対して実行しており（`pnpm test:readme`）、どの例も推測で書いたものではありません。掲載しているのは実際の出力です。
 
 ### Era years, both ways / 和暦と西暦の相互変換
 
@@ -339,7 +339,7 @@ console.log(confirmed);
 
 See [Drawer reference and recipes](docs/guides/drawer-recipes.md) for the first calls for each drawer, the modern era table, and recipes for reading alignment, text extraction and sentence difficulty.
 
-[引き出しのリファレンスと使用例](docs/guides/drawer-recipes.md)に、各引き出しの基本的な呼び出し方、明治以降の元号の表、読みの割り当て・文章からの抽出・文の難しさの使用例をまとめています。
+[引き出しのリファレンスと使用例](docs/guides/drawer-recipes.md)に、各引き出しの基本的な呼び出し方、明治以降の元号の表、読みの割り当て、文章からの抽出、文の難しさの使用例をまとめています。
 
 ### Reading alignment: `/align` / 読みの割り当て
 
@@ -356,7 +356,7 @@ shareCompound("日差", "ひざ", (kanji) => ({ 日: ["ひ"], 差: ["ざ"] })[ka
 
 The kana in a word are anchors in its reading. For 形が合う read かたちがあう, the anchors が and う leave 形 (かたち) and 合 (あ). `segmentWord` is `null` when the reading does not fit, so a test leaves the word out. `buildKanjiTest` makes a seeded test from a list. With a dictionary, `segmentWord` divides each run of kanji and keeps any shared reading together. `shareCompound` returns the individual readings when the whole compound can be split exactly one way. See [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment) and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
 
-単語にあるかなを、読みの区切りの目印にします。形が合うの読みがかたちがあうなら、がとうを目印にして、形にかたち、合にあを割り当てます。単語に読みが合わないと `segmentWord` は `null` を返すので、その単語はテストから除かれます。`buildKanjiTest` は一覧からシードを使ってテストを作ります。辞書があれば、`segmentWord` は漢字の並びを分け、複数の漢字にまたがる読みは一つにまとめます。全体を一字ずつに分ける方法が一通りに決まれば、`shareCompound` が一字ずつの読みを返します。[読みの割り当ての仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment)と [`/align` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html)をご覧ください。
+単語にあるかなを、読みの区切りの目印にします。形が合うの読みがかたちがあうなら、「が」と「う」を目印にして、形にかたち、合にあを割り当てます。単語に読みが合わないと `segmentWord` は `null` を返すので、その単語はテストから除かれます。`buildKanjiTest` は一覧からシードを使ってテストを作ります。辞書があれば、`segmentWord` は漢字の並びを分け、複数の漢字にまたがる読みは一つにまとめます。全体を一字ずつに分ける方法が一通りに決まれば、`shareCompound` が一字ずつの読みを返します。[読みの割り当ての仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment)と [`/align` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html)をご覧ください。
 
 ## Guides / ガイド
 
@@ -396,7 +396,7 @@ The [documentation](https://johnmorrisdotca.github.io/hikidashi/docs/) has a pag
 
 Every function is pure: it returns new values and never changes what it was given. Anything that is not text where text is expected is refused, not thrown at.
 
-どの関数も純粋で、新しい値を返し、受け取った値を変更しません。文字列が必要なところに別の値を渡しても、例外を投げずに受け付けません。
+どの関数も純粋で、新しい値を返し、受け取った値を変更しません。文字列が必要なところに別の値を渡すと、その値は受け付けず、例外も投げません。
 
 ## Theming / 見た目の変更
 
@@ -550,37 +550,15 @@ Hikidashi is one of thirty-two packages, each made for the same site, each at
 
 ## Development / 開発
 
-```sh
-pnpm install --frozen-lockfile
-pnpm lint           # check code and formatting with Biome
-pnpm check          # Biome, strict types, build, Vitest coverage, package and size checks
-pnpm test:coverage  # run Vitest and enforce the coverage floors
-pnpm test:package   # pack, install and import it as somebody who installed it would
-pnpm test:demo      # Playwright behaviour tests, screenshot comparisons and axe checks
-pnpm site           # build the demo into site/, as the Pages workflow publishes it
-pnpm test:readme    # run every example in the README against the built package
-pnpm screenshots:readme   # take the README's pictures from the built demo, in light and dark
-pnpm docs:make      # rewrite docs/strings-ja.md after changing a word of the demo
-pnpm docs:check     # the docs' checks: a TSDoc summary, @param, @returns and @example on every export, guide links, every example run
-pnpm docs:site      # build the documentation into site/docs/ (after pnpm site), with its search index, llms.txt and llms-full.txt
-pnpm size           # each entry point, bundled, minified and gzipped (pnpm size --write records docs/bundle-size.json)
-```
+See [Development](docs/guides/using-hikidashi.md#development--開発) for the commands, coverage floors, screenshots and documentation.
 
-The Vitest coverage floors are in [`vitest.config.mjs`](./vitest.config.mjs) and may only rise. The Playwright screenshot baselines use the Linux ARM64 Playwright image named in [`AGENTS.md`](./AGENTS.md).
-
-カバレッジの下限は [`vitest.config.mjs`](./vitest.config.mjs) にあり、引き上げることだけができます。スクリーンショットの比較元には、[`AGENTS.md`](./AGENTS.md) に記載された Linux ARM64 用のブラウザーテスト環境のイメージを使います。
-
-開発時は `pnpm check` で Biome、型、ビルド、Vitest のカバレッジ、パッケージを確認します。`pnpm test:demo` では Playwright のスクリーンショット比較と axe のアクセシビリティ検査も実行します。
-
-The documentation's guides are Markdown in [`docs/guides/`](./docs/guides/) (English) and [`docs/guides/ja/`](./docs/guides/ja/) (Japanese); the reference is made from the doc comments in `src/`. The generator, `scripts/docs-site.mjs`, is the same file in every package of the family; [docs/ROLLOUT.md](./docs/ROLLOUT.md) says how a package adopts it.
-
-ドキュメントのガイドは、英語版が [`docs/guides/`](./docs/guides/)、日本語版が [`docs/guides/ja/`](./docs/guides/ja/) に Markdown で置かれています。リファレンスは `src/` のドキュメントコメントから作ります。生成スクリプトの `scripts/docs-site.mjs` は関連パッケージで共通です。各パッケージへの導入方法は [docs/ROLLOUT.md](./docs/ROLLOUT.md) にあります。
+コマンド、カバレッジの下限、スクリーンショット、ドキュメントについては、[開発](docs/guides/using-hikidashi.md#development--開発)をご覧ください。
 
 ## Contributing / コントリビュート
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). The commands are under [Development](#development--開発).
+See [CONTRIBUTING.md](./CONTRIBUTING.md). The commands are under [Development](docs/guides/using-hikidashi.md#development--開発).
 
-[CONTRIBUTING.md](./CONTRIBUTING.md) をご覧ください。コマンドは[開発](#development--開発)にあります。
+[CONTRIBUTING.md](./CONTRIBUTING.md) をご覧ください。コマンドは[開発](docs/guides/using-hikidashi.md#development--開発)にあります。
 
 Please follow the [code of conduct](./CODE_OF_CONDUCT.md). Text that makes a function run for a very long time is for the [security policy](./SECURITY.md), not a public issue.
 

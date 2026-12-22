@@ -186,3 +186,31 @@ Left out on purpose: any dictionary, word list or grade table, which would need 
 Nothing here touches the DOM, the network or the file system, so the package runs anywhere JavaScript does: Node 22 or later (CI tests 22 and 24, on Linux, macOS and Windows), and any browser with ES2020 modules and Unicode property escapes in regular expressions (`\p{Script=Han}`): Chrome and Edge 80, Safari 13.1, Firefox 78, all from 2020 on. The demo is played in a real Chromium at a phone's width (with touch) and a desk's, and in WebKit, Safari's engine, at a phone's width; Firefox is not in that run. Deno and Bun are not tested.
 
 DOM、ネットワーク、ファイルシステムに触れないため、JavaScript が動く環境で使えます。Node 22 以降（CI では Linux、macOS、Windows の Node 22 と 24 で確認）と、ES2020 のモジュールおよび正規表現の Unicode プロパティエスケープ（`\p{Script=Han}`）に対応するブラウザーが対象です。Chrome と Edge 80、Safari 13.1、Firefox 78 はいずれも2020年以降のものです。デモは実際の Chromium でスマートフォンの幅（タッチ操作あり）とパソコンの幅で動かし、Safari のエンジンである WebKit でもスマートフォンの幅で動かしています。この確認に Firefox は含まれません。Deno と Bun ではテストしていません。
+
+## Development / 開発
+
+```sh
+pnpm install --frozen-lockfile
+pnpm lint           # check code and formatting with Biome
+pnpm check          # Biome, strict types, build, Vitest coverage, package and size checks
+pnpm test:coverage  # run Vitest and enforce the coverage floors
+pnpm test:package   # pack, install and import it as somebody who installed it would
+pnpm test:demo      # Playwright behaviour tests, screenshot comparisons and axe checks
+pnpm site           # build the demo into site/, as the Pages workflow publishes it
+pnpm test:readme    # run every example in the README against the built package
+pnpm screenshots:readme   # take the README's pictures from the built demo, in light and dark
+pnpm docs:make      # rewrite docs/strings-ja.md after changing a word of the demo
+pnpm docs:check     # the docs' checks: a TSDoc summary, @param, @returns and @example on every export, guide links, every example run
+pnpm docs:site      # build the documentation into site/docs/ (after pnpm site), with its search index, llms.txt and llms-full.txt
+pnpm size           # each entry point, bundled, minified and gzipped (pnpm size --write records docs/bundle-size.json)
+```
+
+The Vitest coverage floors are in [`vitest.config.mjs`](../../vitest.config.mjs) and may only rise. The Playwright screenshot baselines use the Linux ARM64 Playwright image named in [`AGENTS.md`](../../AGENTS.md).
+
+カバレッジの下限は [`vitest.config.mjs`](../../vitest.config.mjs) にあり、引き上げることだけができます。スクリーンショットの比較元には、[`AGENTS.md`](../../AGENTS.md) に記載された Linux ARM64 用のブラウザーテスト環境のイメージを使います。
+
+開発時は `pnpm check` で Biome、型、ビルド、Vitest のカバレッジ、パッケージを確認します。`pnpm test:demo` では Playwright のスクリーンショット比較と axe のアクセシビリティ検査も実行します。
+
+The documentation's guides are Markdown in [`docs/guides/`](./) (English) and [`docs/guides/ja/`](./ja/) (Japanese); the reference is made from the doc comments in `src/`. The generator, `scripts/docs-site.mjs`, is the same file in every package of the family; [docs/ROLLOUT.md](../ROLLOUT.md) says how a package adopts it.
+
+ドキュメントのガイドは、英語版が [`docs/guides/`](./)、日本語版が [`docs/guides/ja/`](./ja/) に Markdown で置かれています。リファレンスは `src/` のドキュメントコメントから作ります。生成スクリプトの `scripts/docs-site.mjs` は関連パッケージで共通です。各パッケージへの導入方法は [docs/ROLLOUT.md](../ROLLOUT.md) にあります。
