@@ -43,7 +43,7 @@ Era dates (和暦) and kanji numerals both ways, the dictionary forms a conjugat
 
 Hikidashi is the handful of Japanese-text helpers a study tool, a worksheet maker or a reading aid ends up writing for itself, taken out and tested once: what year is 平成3年, how is 一億二千万 written in digits, which verb is 食べませんでした, how does たべる divide over 食べる. It is a drawer of them, each small and each its own import, so a page that wants one era converter does not carry the rest. It was taken out of UmaKuma, a Japanese study app by the same author, and it works in [the demo](https://johnmorrisdotca.github.io/hikidashi/) with nothing to install.
 
-平成3年は何年か、一億二千万は数字でどう書くか、食べませんでしたはどの動詞か、たべるは食べるのどの部分に当たるか。Hikidashi は、学習ツールやプリント作成ツール、読解支援ツールがそれぞれ実装しがちな、こうした日本語の処理を取り出し、まとめてテストしたものです。小さな道具を一つずつインポートできるので、和暦の変換だけが必要なページで、ほかの道具まで読み込むことはありません。同じ作者の日本語学習アプリ UmaKuma から取り出したもので、何もインストールせずに[デモ](https://johnmorrisdotca.github.io/hikidashi/)で試せます。
+平成3年は何年か、一億二千万は数字でどう書くか、食べませんでしたはどの動詞か、たべるという読みは食べるの各部分にどう分かれるか。Hikidashi は、学習ツールやプリント作成ツール、読解支援ツールがそれぞれ実装しがちな、こうした日本語の処理を一か所にまとめて、テストしたものです。小さな道具を一つずつインポートできるので、和暦の変換だけが必要なページで、ほかの道具まで読み込むことはありません。同じ作者の日本語学習アプリ UmaKuma から取り出したもので、何もインストールせずに[デモ](https://johnmorrisdotca.github.io/hikidashi/)で試せます。
 
 ## In 30 seconds / 30秒で試す
 
@@ -89,7 +89,7 @@ eraOnDate("1989-01-07");   // 昭和64: the next day, 1989-01-08, is 平成1
 - **Kanji numerals both ways (漢数字).** 一億二千万, 1億2000万, 2万5千 and 120000000 to a number, and a number back to kanji, to the largest safe integer. Also in the formal 大字 contracts and banknotes use (壱万), read aloud in hiragana with the sound changes (さんびゃく), and English words and romaji (`five hundred`, `5 man`) read too.
   **漢数字の読み書き。** 一億二千万、1億2000万、2万5千、120000000 を数値に変え、数値を漢数字に戻せます。安全に扱える最大の整数まで対応します。契約書や紙幣に使う大字（壱万）でも書けます。さんびゃくのような音の変化も含めて、ひらがなで読み方を出したり、英語やローマ字（`five hundred`、`5 man`）で書いた数を読み取ったりできます。
 - **Dictionary forms (活用).** From a conjugated form to every dictionary form it could come from, with the kind of word it would have to be: godan and ichidan verbs, i-adjectives, する and 来る, in the polite, negative, past, te, conditional, volitional, passive, causative and potential forms and chains of them.
-  **辞書形（活用）。** 活用した形から、もとになりうる辞書形を語の種類とともにすべて返します。五段動詞、一段動詞、い形容詞、する動詞、来る動詞の丁寧形、否定形、過去形、て形、条件形、意向形、受け身、使役形、可能形と、それらを組み合わせた形に対応します。
+  **辞書形（活用）。** 活用した形から、もとになりうる辞書形を語の種類とともにすべて返します。五段動詞、一段動詞、い形容詞、する動詞、来る動詞の丁寧形、否定形、過去形、て形、条件形、意向形、受け身形、使役形、可能形と、それらを組み合わせた形に対応します。
 - **Reading alignment (読みの割り当て).** A word and its reading cut into kanji, kana and okurigana, each kanji with its share of the reading, and a seeded かん字テスト of writing and reading questions built from a list.
   **読みの割り当て。** 単語とその読みを漢字、かな、送りがなに分け、漢字ごとに読みを割り当てます。単語の一覧とシードから、書き取りと読みの問題があるかん字テストも作れます。
 - **Pasted-text extraction (抽出).** The words your dictionary knows, in dictionary form and longest match first, and every kanji, from text of any length, with a cap on what it will read and every control character dropped.
@@ -105,7 +105,7 @@ eraOnDate("1989-01-07");   // 昭和64: the next day, 1989-01-08, is 平成1
 
 Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.github.io/hikidashi/) taken with `pnpm screenshots:readme`, in light and dark. The panel shows the answer and, under it, the call that made it.
 
-各画像には、`pnpm screenshots:readme` で撮った[デモ](https://johnmorrisdotca.github.io/hikidashi/)の実際の引き出しを、明るい表示と暗い表示で用意しています。パネルには答えが表示され、その下に答えを出した呼び出しが表示されます。
+どの画像も、[デモ](https://johnmorrisdotca.github.io/hikidashi/)の実際の引き出しを `pnpm screenshots:readme` で撮ったもので、明るい表示と暗い表示があります。パネルには答えが表示され、その下に答えを出した呼び出しが表示されます。
 
 <table>
 <tr>
@@ -174,9 +174,9 @@ npm install @johnmorrisdotca/hikidashi
 # or: yarn add @johnmorrisdotca/hikidashi
 ```
 
-It is ES modules only, with its types included and `sideEffects: false`, and needs Node 22 or later outside a browser (on Node 22.12 or later it loads by `require` too). A page with no bundler imports a drawer from a CDN (`@1` is the major version).
+It is ES modules only, with its types included (the only module with side effects is `element/define`), and needs Node 22 or later outside a browser (on Node 22.12 or later it loads by `require` too). A page with no bundler imports a drawer from a CDN (`@1` is the major version).
 
-ES モジュール専用で、型定義を同梱し、`sideEffects: false` を指定しています。ブラウザー以外では Node 22 以降が必要です（Node 22.12 以降では `require` でも読み込めます）。バンドラーを使わないページでは、CDN から引き出しをインポートします（`@1` はメジャーバージョンです）。
+ES モジュール専用で、型定義を同梱しています（副作用があるモジュールは `element/define` だけです）。ブラウザー以外では Node 22 以降が必要です（Node 22.12 以降では `require` でも読み込めます）。バンドラーを使わないページでは、CDN から引き出しをインポートします（`@1` はメジャーバージョンです）。
 
 ### In a framework / フレームワークで使う
 
@@ -402,7 +402,7 @@ Every function is pure: it returns new values and never changes what it was give
 
 See [Theming](docs/guides/using-hikidashi.md#theming--見た目の変更) for how the demo supplies its own styles.
 
-デモのスタイルの作り方は[見た目の変更](docs/guides/using-hikidashi.md#theming--見た目の変更)をご覧ください。
+デモがどのようにスタイルを付けているかは、[見た目の変更](docs/guides/using-hikidashi.md#theming--見た目の変更)をご覧ください。
 
 ## Limits / 上限と範囲
 
@@ -447,7 +447,7 @@ The functions answer in kanji, kana and numbers, so they have no words of their 
 
 See the [Roadmap](docs/guides/using-hikidashi.md#roadmap--今後の予定) for proposed features and what the package leaves to its callers.
 
-検討中の機能と呼び出し側に任せていることは、[今後の予定](docs/guides/using-hikidashi.md#roadmap--今後の予定)をご覧ください。
+これから追加したい機能と、呼び出し側に任せることは、[今後の予定](docs/guides/using-hikidashi.md#roadmap--今後の予定)をご覧ください。
 
 ## Architecture / 構成
 
@@ -461,7 +461,7 @@ See [Architecture](docs/guides/using-hikidashi.md#architecture--構成) for the 
 
 *Hikidashi* (引き出し) is Japanese for a "drawer": the sliding box in a desk or a chest. It is the noun of the verb 引き出す (*hikidasu*), "to pull out", and the same word means a withdrawal from a bank. 引き出しが多い (*hikidashi ga ōi*), "to have many drawers", is the compliment for somebody with a deep store of knowledge, experience and things to say, all within reach to draw on. This package is that: a drawer of small tools, each one pulled out when wanted. ([Wiktionary: 引き出し](https://en.wiktionary.org/wiki/引き出し), which gives "drawer" and "withdrawal"; the idiom is explained by Japanese writers such as [ダイヤモンド・オンライン](https://diamond.jp/articles/-/318222), for whom it is a person's stock of experience they can bring out in conversation.)
 
-*Hikidashi*（引き出し）は、机やたんすから手前に引いて開ける箱のことです。動詞の「引き出す」（*hikidasu*）に由来する名詞で、銀行からお金を引き出すことも指します。「引き出しが多い」（*hikidashi ga ōi*）は、知識や経験、話題が豊富で、必要なときに取り出せる人をほめる言い方です。このパッケージも同じで、小さな道具をしまっておき、必要なものを一つずつ取り出します。（[Wiktionary: 引き出し](https://en.wiktionary.org/wiki/引き出し)には「引き出し」と「引き出すこと」の意味が載っています。[ダイヤモンド・オンライン](https://diamond.jp/articles/-/318222)などでは、この言い回しを、会話で取り出せる経験の蓄えとして説明しています。）
+*Hikidashi*（引き出し）は、机やたんすから手前に引いて開ける箱のことです。動詞の「引き出す」（*hikidasu*）に由来する名詞で、銀行からお金を引き出すことも指します。「引き出しが多い」（*hikidashi ga ōi*）は、知識や経験、話題が豊富で、必要なときに取り出せる人をほめる言い方です。このパッケージも同じで、小さな道具をしまっておき、必要なものを一つずつ取り出します。（[Wiktionary: 引き出し](https://en.wiktionary.org/wiki/引き出し)には「たんすの引き出し」と「預金の引き出し」の意味が載っています。[ダイヤモンド・オンライン](https://diamond.jp/articles/-/318222)などでは、この言い回しを、会話で取り出せる経験の蓄えとして説明しています。）
 
 It is a supplement to a larger product, not the product, which is why it is named for a drawer.
 
@@ -473,7 +473,7 @@ Hikidashi was built for UmaKuma, a Japanese study app by the same author, and it
 
 Hikidashi は、同じ作者の日本語学習アプリ UmaKuma のために作られました。関数はもともと、そのアプリ向けに書いてテストしたものです。フォームの日付に使う元号の年、見出しの金額に使う漢数字、貼り付けた文から行きではなく行くを得るための辞書形、プリント用の読みの割り当て、やさしい例文を先に並べるための点数がそろっています。どれも純粋な関数だったので、そのまま取り出せました。
 
-### Used by / 利用しているプロジェクト
+### Used by / 使っているプロジェクト
 
 - UmaKuma, a Japanese study app by the same author.
   UmaKuma は同じ作者の日本語学習アプリです。
@@ -566,12 +566,12 @@ Please follow the [code of conduct](./CODE_OF_CONDUCT.md). Text that makes a fun
 
 ## Changes / 変更履歴
 
-See [CHANGELOG.md](./CHANGELOG.md). The latest release, 1.1.2, shows the element's error in Japanese on any `ja-*` page.
+See [CHANGELOG.md](./CHANGELOG.md). Since 1.1.2, the element's error shows in Japanese on any `ja-*` page.
 
-[CHANGELOG.md](./CHANGELOG.md) をご覧ください。最新のリリースである1.1.2では、ページの言語が `ja-*` ならカスタム要素のエラーを日本語で表示します。
+[CHANGELOG.md](./CHANGELOG.md) をご覧ください。1.1.2以降は、ページの言語が `ja-*` ならカスタム要素のエラーを日本語で表示します。
 
 ## Licence / ライセンス
 
 MIT, © John Morris. The package is code only and ships no data. The demo's one small table (the school grade of thirty-odd kanji, typed in to show `kanjiCost`) is credited in [NOTICE.md](./NOTICE.md), and is not part of the published package.
 
-MIT ライセンスです。著作権者は上の英語表記をご覧ください。パッケージに含まれるのはコードだけで、データは同梱していません。デモ用の小さな表（`kanjiCost` の例として入力した、30字あまりの漢字の学年）は [NOTICE.md](./NOTICE.md) に出典があり、公開パッケージには含まれません。
+MIT ライセンスです（© John Morris）。パッケージに含まれるのはコードだけで、データは同梱していません。デモ用の小さな表（`kanjiCost` の例として入力した、30字あまりの漢字の学年）は [NOTICE.md](./NOTICE.md) に出典があり、公開パッケージには含まれません。

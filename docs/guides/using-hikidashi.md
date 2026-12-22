@@ -36,9 +36,9 @@ const form = { amount: "2万5千" };
 parseJapaneseNumber(form.amount);   // a number, or null when it is not one
 ```
 
-Each drawer is an entry of its own (`/wareki`, `/numerals`, `/deinflect`, `/align`, `/extract`, `/difficulty`), so a bundler keeps only what is imported, and the main entry has them all. The package is ES modules with `sideEffects: false`; on Node 22.12 or later it loads by `require` too.
+Each drawer is an entry of its own (`/wareki`, `/numerals`, `/deinflect`, `/align`, `/extract`, `/difficulty`), so a bundler keeps only what is imported, and the main entry has them all. The package is ES modules, and the only one with side effects is `element/define`; on Node 22.12 or later it loads by `require` too.
 
-引き出しごとにエントリーポイント（`/wareki`、`/numerals`、`/deinflect`、`/align`、`/extract`、`/difficulty`）があるので、バンドラーはインポートしたものだけを残します。メインのエントリーポイントにはすべて入っています。パッケージは ES モジュールで、`sideEffects: false` を指定しています。Node 22.12 以降では `require` でも読み込めます。
+引き出しごとにエントリーポイント（`/wareki`、`/numerals`、`/deinflect`、`/align`、`/extract`、`/difficulty`）があるので、バンドラーはインポートしたものだけを残します。メインのエントリーポイントにはすべて入っています。パッケージは ES モジュールで、副作用があるモジュールは `element/define` だけです。Node 22.12 以降では `require` でも読み込めます。
 
 ### 2. In a page, with no bundler / 2. バンドラーなしでページに組み込む
 
@@ -208,8 +208,6 @@ pnpm size           # each entry point, bundled, minified and gzipped (pnpm size
 The Vitest coverage floors are in [`vitest.config.mjs`](../../vitest.config.mjs) and may only rise. The Playwright screenshot baselines use the Linux ARM64 Playwright image named in [`AGENTS.md`](../../AGENTS.md).
 
 カバレッジの下限は [`vitest.config.mjs`](../../vitest.config.mjs) にあり、引き上げることだけができます。スクリーンショットの比較元には、[`AGENTS.md`](../../AGENTS.md) に記載された Linux ARM64 用のブラウザーテスト環境のイメージを使います。
-
-開発時は `pnpm check` で Biome、型、ビルド、Vitest のカバレッジ、パッケージを確認します。`pnpm test:demo` では Playwright のスクリーンショット比較と axe のアクセシビリティ検査も実行します。
 
 The documentation's guides are Markdown in [`docs/guides/`](./) (English) and [`docs/guides/ja/`](./ja/) (Japanese); the reference is made from the doc comments in `src/`. The generator, `scripts/docs-site.mjs`, is the same file in every package of the family; [docs/ROLLOUT.md](../ROLLOUT.md) says how a package adopts it.
 
