@@ -73,3 +73,50 @@ export class EraYearComponent {
   }
 }
 ```
+
+## Examples / 使用例
+
+### A form that turns an era year into a Western one / 元号の年を西暦に変えるフォーム
+
+A page with no bundler: one drawer, from a CDN (`@1` is the major version), and a box that answers as you type. Save it as a file and open it.
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<title>和暦 to 西暦</title>
+<label>年 <input id="year" value="令和6年" lang="ja" autocomplete="off"></label>
+<p id="answer" role="status"></p>
+<script type="module">
+  import { parseEraYear } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/hikidashi@1/dist/wareki.js";
+
+  const input = document.getElementById("year");
+  const show = () => {
+    const year = parseEraYear(input.value);
+    document.getElementById("answer").textContent = year ? `西暦${year.westernYear}年` : "年号の年を入れてください";   // null when it is not an era year
+  };
+  input.addEventListener("input", show);
+  show();
+</script>
+```
+
+## Architecture / 構成
+
+Each drawer is a plain module with no DOM, and an entry of its own in `package.json`, so a bundler keeps only what a page imports. The drawers share nothing but the two kana converters, and `deinflect` is used by `extract`.
+
+```text
+src/
+├── element.ts                   # furigana, era and numeral elements
+├── element-define.ts            # default tag registration
+├── index.ts            the main entry: every drawer
+├── wareki.ts           era years and dates, both ways: the "/wareki" entry
+├── numerals.ts         kanji numerals, read, written and said aloud: the "/numerals" entry
+├── englishNumbers.ts   numbers in English words and romaji, read by "/numerals"
+├── deinflect.ts        the dictionary forms of a conjugated word: the "/deinflect" entry
+├── align.ts            a reading shared out over its kanji, and a kanji test: the "/align" entry
+├── extract.ts          words and kanji pulled out of pasted text: the "/extract" entry
+├── difficulty.ts       what a kanji costs and how hard a sentence is: the "/difficulty" entry
+├── kana.ts             hiragana and katakana into each other
+└── version.ts          the package's version
+```
+
+Tests sit beside the code they test (`*.test.ts`). `scripts/` builds the demo, its API reference page and the documentation site, takes the README's pictures and checks the package as npm packs it; `demo/` is the page, and `e2e/` its browser tests.
