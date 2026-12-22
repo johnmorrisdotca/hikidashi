@@ -18,7 +18,8 @@ const readme = readFileSync("README.md", "utf8");
 
 /** A README section's text, from its heading to the next heading of the same level. */
 const section = (heading, level = "##") => {
-  const from = readme.indexOf(`\n${level} ${heading}\n`);
+  const title = `\n${level} ${heading}`;
+  const from = Math.max(readme.indexOf(`${title}\n`), readme.indexOf(`${title} / `));
   if (from < 0) throw new Error(`no “${level} ${heading}” in the README`);
   const next = readme.indexOf(`\n${level} `, from + 5);
   return readme.slice(from, next < 0 ? undefined : next);
