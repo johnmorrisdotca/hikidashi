@@ -178,6 +178,16 @@ It is ES modules only, with its types included (the only module with side effect
 
 ES モジュール専用で、型定義を同梱しています（副作用があるモジュールは `element/define` だけです）。ブラウザー以外では Node 22 以降が必要です（Node 22.12 以降では `require` でも読み込めます）。バンドラーを使わないページでは、CDN から引き出しをインポートします（`@1` はメジャーバージョンです）。
 
+### Install under another name / 別の名前でインストールする
+
+The package's name is Japanese. With an npm alias, your imports can use a plain English name:
+
+パッケージ名は日本語です。npm の別名を使えば、分かりやすい英語の名前でインポートできます。
+
+```sh
+npm install japanese-text@npm:@johnmorrisdotca/hikidashi
+```
+
 ### In a framework / フレームワークで使う
 
 The drawers are plain functions, so a framework needs no adapter: call one where you would compute a value. Each of these is an era-year box that answers as you type.

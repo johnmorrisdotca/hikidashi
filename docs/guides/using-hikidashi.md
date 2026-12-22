@@ -57,8 +57,8 @@ Each drawer is an entry of its own (`/wareki`, `/numerals`, `/deinflect`, `/alig
   **推測で答えません。** 数として読めない文字列、元号になかった年、単語に合わない読みには、`null` または空の一覧を返します。それらしい誤答は返しません。
 - **No dependencies.** One entry for each drawer.
   **依存パッケージはありません。** 引き出しごとにエントリーポイントがあります。
-- **Where it runs.** See [Browser and runtime support](#browser-and-runtime-support--対応ブラウザーと実行環境).
-  **動作環境。** [対応ブラウザーと実行環境](#browser-and-runtime-support--対応ブラウザーと実行環境)をご覧ください。
+- **Where it runs.** See Browser and runtime support, further down this page.
+  **動作環境。** このページの下にある「対応ブラウザーと実行環境」をご覧ください。
 
 ### In a framework / フレームワークで使う
 
