@@ -13,6 +13,8 @@ description: See each drawer's first calls and try recipes for reading alignment
 
 `segmentWord` cuts a word and its reading into kanji, kana and okurigana, the way a school's かん字テスト writes them. `buildKanjiTest` makes the test from a list, the same test for the same seed.
 
+`segmentWord` は、学校のかん字テストで書くように、単語とその読みを漢字、かな、送りがなに分けます。`buildKanjiTest` は一覧からテストを作り、同じシードなら同じテストになります。
+
 ```ts
 import { buildKanjiTest, kanjiAsWord, segmentWord } from "@johnmorrisdotca/hikidashi/align";
 
@@ -95,6 +97,8 @@ console.log(parts("義太夫", "ぎだゆう", runReadingsOf));
 
 Somebody pastes a page of a book. The text is cut to a length, stripped of control characters, matched longest first against a dictionary that the caller holds, and what comes back is words in dictionary form and the kanji.
 
+本の1ページを貼り付けると、文章を上限までに切り詰め、制御文字を取り除いて、呼び出し側が持つ辞書と長い一致から照らし合わせます。辞書形にした単語と漢字が返ります。
+
 ```ts
 import type { WordClass } from "@johnmorrisdotca/hikidashi/deinflect";
 import { extractFromText, wordCandidates } from "@johnmorrisdotca/hikidashi/extract";
@@ -115,6 +119,8 @@ true
 ### Put the easiest example sentence first / いちばんやさしい例文を先に並べる
 
 A sentence is as hard as it is long, and as its hardest kanji. You give the costs, from the grades or frequencies you hold; the package gives the score.
+
+文の難しさは、文の長さと、いちばん難しい漢字で決まります。手元の学年や頻度のデータから漢字ごとの難しさを渡すと、パッケージが点数を返します。
 
 ```ts
 import { kanjiCost, sentenceDifficulty } from "@johnmorrisdotca/hikidashi/difficulty";
@@ -142,6 +148,8 @@ console.log(ranked);
 
 Each drawer in a few lines, with its first calls. How each one decides its answers, and every case it refuses, is in [How each drawer works](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html) in the documentation, and every function has a page of its own in the [reference](https://johnmorrisdotca.github.io/hikidashi/docs/).
 
+各引き出しを、基本の呼び出し方とともに短く紹介します。各引き出しの答えの出し方と、答えられないすべての場合については、ドキュメントの[各引き出しの仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html)をご覧ください。[リファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/)には、すべての関数の個別ページがあります。
+
 ### Era years: `/wareki` / 元号の年
 
 ```ts
@@ -155,15 +163,17 @@ eraOnDate("1989-01-08");                                  // 平成1
 formatEraYearJapanese(eraYearOf(2019)!, { gannen: true }); // "令和元年"
 ```
 
-| Era | Reading | First day | Last day | Years |
+| Era / 元号 | Reading / 読み | First day / 初日 | Last day / 最終日 | Years / 年の範囲 |
 | --- | --- | --- | --- | --- |
 | 明治 Meiji | めいじ | 1868-10-23 | 1912-07-29 | 1 to 45 |
 | 大正 Taisho | たいしょう | 1912-07-30 | 1926-12-24 | 1 to 15 |
 | 昭和 Showa | しょうわ | 1926-12-25 | 1989-01-07 | 1 to 64 |
 | 平成 Heisei | へいせい | 1989-01-08 | 2019-04-30 | 1 to 31 |
-| 令和 Reiwa | れいわ | 2019-05-01 | still running | 1 to 99 |
+| 令和 Reiwa | れいわ | 2019-05-01 | still running<br>いまも続いています | 1 to 99 |
 
 An era changes partway through a Western year, so the years 1912, 1926, 1989 and 2019 each belong to two eras: `eraYearsOf` answers with both, and `eraOnDate` says which one a day is in. A year an era never reached (昭和65), a day that is not on the calendar and anything before 明治 give `null`. More: [era years, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#era-years), and the [`/wareki` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/wareki/index.html).
+
+西暦の年の途中で元号が変わった1912年、1926年、1989年、2019年には、元号が二つあります。`eraYearsOf` は両方を返し、`eraOnDate` はその日付の元号を返します。その元号になかった年（昭和65）、暦にない日付、明治より前には `null` を返します。[元号の年の仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#era-years)と [`/wareki` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/api/wareki/index.html)もご覧ください。
 
 ### Kanji numerals: `/numerals` / 漢数字
 
@@ -180,6 +190,8 @@ parseEnglishNumber("5 man");                   // 50000
 
 Japanese counts in ten-thousands (万, 億, 兆), which is why 120 million is 一億二千万. The reader takes kanji, digits and any mixture, and refuses what is not a number (万億, 一二三, a bare 万) with `null`; whole numbers from 0 to 9,007,199,254,740,991 only. More: [kanji numerals, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#kanji-numerals), and the [`/numerals` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/numerals/index.html).
 
+日本語では万、億、兆と4桁ずつ区切るので、120,000,000 は一億二千万です。漢数字、数字、または両方を混ぜた表記を読み取れます。数として読めない表記（万億、一二三、万だけの表記）には `null` を返します。対象は 0 から 9,007,199,254,740,991 までの整数です。[漢数字の仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#kanji-numerals)と [`/numerals` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/api/numerals/index.html)もご覧ください。
+
 ### Dictionary forms: `/deinflect` / 辞書形
 
 ```ts
@@ -192,20 +204,13 @@ wordClassesOf("行く", ["v5k-s", "vi"]);       // ["godan"], from JMdict's tags
 
 A sentence writes 行きます where a dictionary lists 行く. `dictionaryForms` *proposes* every dictionary form a written word could come from, likeliest first, each with the kind of word it would have to be, and your dictionary confirms which is real, through `wordClassesOf`. Not covered: the imperative, keigo verbs, and な adjectives. More: [dictionary forms, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#dictionary-forms), and the [`/deinflect` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/deinflect/index.html).
 
+文では行きますと書くところを、辞書では行くで引きます。`dictionaryForms` は、書かれた語のもとになりうる辞書形を、語の種類とともに可能性の高い順にすべて挙げます。`wordClassesOf` を使って、手元の辞書で実在する語かどうかを確かめます。命令形、敬語の動詞、な形容詞は対象外です。[辞書形の仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#dictionary-forms)と [`/deinflect` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/api/deinflect/index.html)もご覧ください。
+
 ### Reading alignment: `/align` / 読みの割り当て
 
-```ts
-import { buildKanjiTest, segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
+See the [reading alignment drawer](../../README.md#reading-alignment-align--読みの割り当て) for its first calls and behaviour.
 
-segmentWord("形が合う", "かたちがあう");
-// [{ text: "形", kind: "kanji", reading: "かたち" }, { text: "が", kind: "kana", reading: "が" },
-//  { text: "合", kind: "kanji", reading: "あ" }, { text: "う", kind: "okurigana", reading: "う" }]
-const words = [{ word: "食べる", reading: "たべる" }, { word: "水", reading: "みず" }];
-buildKanjiTest(words, { seed: 7, count: 12 });   // { writing: [...], reading: [...] }, the same test for the same seed
-shareCompound("日差", "ひざ", (kanji) => ({ 日: ["ひ"], 差: ["ざ"] })[kanji]);   // ["ひ", "ざ"]; the dictionary is passed in
-```
-
-The kana in a word are anchors in its reading. For 形が合う read かたちがあう, the anchors が and う leave 形 (かたち) and 合 (あ). `segmentWord` is `null` when the reading does not fit, so a test leaves the word out. `buildKanjiTest` makes a seeded test from a list. With a dictionary, `segmentWord` divides each run of kanji and keeps any shared reading together. `shareCompound` returns the individual readings when the whole compound can be split exactly one way. See [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment) and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
+読みの割り当ての基本の呼び出し方や動作は、[読みの割り当ての引き出し](../../README.md#reading-alignment-align--読みの割り当て)をご覧ください。
 
 ### Pasted text: `/extract` / 貼り付けた文章
 
@@ -220,6 +225,8 @@ extractFromText({ text: "先生と学校へ行きます", known });
 
 The text is never stored and never trusted for its length: it is cut to `EXTRACT_LIMITS.characters`, and what comes back is the words your dictionary (`known`) recognised, in dictionary form, and single kanji. `wordCandidates` lists what to ask your database, once per paste. More: [pasted text, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#pasted-text), the [how-to](https://johnmorrisdotca.github.io/hikidashi/docs/guides/extract-words-from-a-paste.html), and the [`/extract` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/extract/index.html).
 
+文章は保存せず、長さにかかわらず `EXTRACT_LIMITS.characters` までに切り詰めます。手元の辞書（`known`）で見つかった単語を辞書形で返し、漢字も一字ずつ返します。`wordCandidates` は、貼り付けるたびにデータベースへ一度に問い合わせる候補を一覧にします。[貼り付けた文章を処理する仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#pasted-text)、[使い方](https://johnmorrisdotca.github.io/hikidashi/docs/guides/extract-words-from-a-paste.html)、[`/extract` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/api/extract/index.html)もご覧ください。
+
 ### Sentence difficulty: `/difficulty` / 文の難しさ
 
 ```ts
@@ -230,3 +237,5 @@ sentenceDifficulty("水を飲む。", costs);   // 14: five characters and three
 ```
 
 The score is a sentence's length plus three times its hardest kanji's cost, so a kana-only sentence sorts first. `kanjiCost` turns a school grade or a frequency rank you hold into a cost from 1 to 20; none is shipped here. More: [sentence difficulty, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#sentence-difficulty), and the [`/difficulty` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/difficulty/index.html).
+
+点数は、文の長さに、いちばん難しい漢字の難しさを3倍した値を足したものです。かなだけの文が先に並びます。`kanjiCost` は、手元の学年や頻度順位を1から20までの難しさに変えます。学年や頻度順位のデータは同梱していません。[文の難しさの仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#sentence-difficulty)と [`/difficulty` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/api/difficulty/index.html)もご覧ください。
