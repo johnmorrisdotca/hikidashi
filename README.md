@@ -5,6 +5,9 @@
 <p align="center"><strong>A drawer of small Japanese text tools for JavaScript and TypeScript.</strong><br>
 Era dates (和暦) and kanji numerals both ways, the dictionary forms a conjugated verb or adjective could come from, a word's reading shared out over its kanji (かん字テスト), Japanese words and kanji pulled out of pasted text, and how hard a sentence is to read. Pure functions with no data of their own. No dependencies.</p>
 
+<p align="center"><strong>JavaScript と TypeScript で使える、日本語の小さな道具を入れた引き出しです。</strong><br>
+和暦と漢数字の相互変換、活用した動詞や形容詞の辞書形の候補、漢字への読みの割り当て（かん字テスト）、貼り付けた文章からの単語と漢字の抽出、文の難しさの判定ができます。どれも独自のデータを持たない純粋な関数です。依存パッケージはありません。</p>
+
 <p align="center">
   <a href="https://github.com/johnmorrisdotca/hikidashi/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/johnmorrisdotca/hikidashi/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.npmjs.com/package/@johnmorrisdotca/hikidashi"><img alt="npm" src="https://img.shields.io/npm/v/@johnmorrisdotca/hikidashi?color=2f5d4a"></a>
@@ -25,6 +28,7 @@ Era dates (和暦) and kanji numerals both ways, the dictionary forms a conjugat
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/hikidashi/main/docs/images/hero-desk-light.webp" alt="The demo on a desk, in English: the header with its language chooser, the Docs and API reference links, five cloth patches and the Help switch, then panels in two columns, each with a box to type in, a row of examples and the answer with the call that made it: Era years showing 令和6年 worked out as 2024, Kanji numerals showing 2万5千 as 25,000 and 二万五千, and under them Dictionary forms and Reading alignment" width="600">
 </picture>
 <br><em>The demo on a desk: four of the six drawers, each answering the example in its box.</em>
+<br><em>パソコンで開いたデモです。六つの引き出しのうち四つを表示し、それぞれの入力欄の例に答えを出しています。</em>
 </td>
 <td align="center" valign="top">
 <picture>
@@ -32,13 +36,16 @@ Era dates (和暦) and kanji numerals both ways, the dictionary forms a conjugat
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/hikidashi/main/docs/images/hero-phone-light.webp" alt="The demo on a phone, in Japanese: the header and its language chooser and patches, then the first panel for era years, 元号の年, with 令和6年 typed in, its examples, and the start of its answer, 西暦 2024 and 和暦 令和6年" width="190">
 </picture>
 <br><em>On a phone, in Japanese, in the device's light or dark.</em>
+<br><em>スマートフォンで日本語表示にしたデモです。明るい表示と暗い表示は端末の設定に合わせます。</em>
 </td>
 </tr>
 </table>
 
 Hikidashi is the handful of Japanese-text helpers a study tool, a worksheet maker or a reading aid ends up writing for itself, taken out and tested once: what year is 平成3年, how is 一億二千万 written in digits, which verb is 食べませんでした, how does たべる divide over 食べる. It is a drawer of them, each small and each its own import, so a page that wants one era converter does not carry the rest. It was taken out of UmaKuma, a Japanese study app by the same author, and it works in [the demo](https://johnmorrisdotca.github.io/hikidashi/) with nothing to install.
 
-## In 30 seconds
+平成3年は何年か、一億二千万は数字でどう書くか、食べませんでしたはどの動詞か、たべるという読みは食べるの各部分にどう分かれるか。Hikidashi は、学習ツールやプリント作成ツール、読解支援ツールがそれぞれ実装しがちな、こうした日本語の処理を一か所にまとめて、テストしたものです。小さな道具を一つずつインポートできるので、和暦の変換だけが必要なページで、ほかの道具まで読み込むことはありません。同じ作者の日本語学習アプリ UmaKuma から取り出したもので、何もインストールせずに[デモ](https://johnmorrisdotca.github.io/hikidashi/)で試せます。
+
+## In 30 seconds / 30秒で試す
 
 ```sh
 npm install @johnmorrisdotca/hikidashi
@@ -56,33 +63,49 @@ segmentWord("形が合う", "かたちがあう");           // 形 かたち ·
 
 Or take only the drawer you need:
 
+必要な引き出しだけをインポートすることもできます。
+
 ```ts
 import { eraOnDate } from "@johnmorrisdotca/hikidashi/wareki";
 
 eraOnDate("1989-01-07");   // 昭和64: the next day, 1989-01-08, is 平成1
 ```
 
-## Who it is for
+## Who it is for / こんなときに
 
 - **Language-learning tools** that read what a learner pastes in or types, and want 行きます to be 行く and 一億二千万 to be a number.
+  **語学学習ツール**で、学習者が貼り付けたり入力したりした文章を読み取り、行きますを行くに、一億二千万を数値に変えたいときに使えます。
 - **Teachers' worksheets and test makers**, who need a reading divided over its kanji, the okurigana in brackets, and a test that is the same one for the same seed.
+  **授業用のプリントやテストを作るとき**に、漢字に読みを割り当てたり、送りがなを括弧に入れたり、同じシードで同じテストを作ったりできます。
 - **Reading aids and forms**, which meet 令和6年 and 昭和64年 and need the Western year, or the era, from a date.
+  **読解支援ツールやフォーム**で、令和6年や昭和64年を西暦に変えたり、日付から元号を求めたりできます。
 - **Anyone who wants the logic without the data**: every drawer takes your own dictionary, grades and lists as an argument, so there is nothing to keep up to date here.
+  **処理だけを使いたいとき**にも使えます。各引き出しには手元の辞書や学年の表、一覧を引数として渡すので、パッケージ側で更新するデータはありません。
 
-## Features
+## Features / 機能
 
 - **Era years both ways (和暦).** Five modern eras, 明治 to 令和. 令和6年, Heisei 3 and 昭和元年 to a Western year, and a Western year or a day back to its era year, with 元年 read and written, and the years an era changed in answered with both eras.
+  **和暦と西暦の相互変換。** 明治から令和まで五つの元号に対応します。令和6年、Heisei 3、昭和元年を西暦に変えたり、西暦の年や日付から和暦を求めたりできます。元年の読み書きに対応し、改元の年は両方の元号を返します。
 - **Kanji numerals both ways (漢数字).** 一億二千万, 1億2000万, 2万5千 and 120000000 to a number, and a number back to kanji, to the largest safe integer. Also in the formal 大字 contracts and banknotes use (壱万), read aloud in hiragana with the sound changes (さんびゃく), and English words and romaji (`five hundred`, `5 man`) read too.
+  **漢数字の読み書き。** 一億二千万、1億2000万、2万5千、120000000 を数値に変え、数値を漢数字に戻せます。安全に扱える最大の整数まで対応します。契約書や紙幣に使う大字（壱万）でも書けます。さんびゃくのような音の変化も含めて、ひらがなで読み方を出したり、英語やローマ字（`five hundred`、`5 man`）で書いた数を読み取ったりできます。
 - **Dictionary forms (活用).** From a conjugated form to every dictionary form it could come from, with the kind of word it would have to be: godan and ichidan verbs, i-adjectives, する and 来る, in the polite, negative, past, te, conditional, volitional, passive, causative and potential forms and chains of them.
+  **辞書形（活用）。** 活用した形から、もとになりうる辞書形を語の種類とともにすべて返します。五段動詞、一段動詞、い形容詞、する動詞、来る動詞の丁寧形、否定形、過去形、て形、条件形、意向形、受け身形、使役形、可能形と、それらを組み合わせた形に対応します。
 - **Reading alignment (読みの割り当て).** A word and its reading cut into kanji, kana and okurigana, each kanji with its share of the reading, and a seeded かん字テスト of writing and reading questions built from a list.
+  **読みの割り当て。** 単語とその読みを漢字、かな、送りがなに分け、漢字ごとに読みを割り当てます。単語の一覧とシードから、書き取りと読みの問題があるかん字テストも作れます。
 - **Pasted-text extraction (抽出).** The words your dictionary knows, in dictionary form and longest match first, and every kanji, from text of any length, with a cap on what it will read and every control character dropped.
+  **貼り付けた文章からの抽出。** 長さを問わず文章を受け取り、上限まで読みます。すべての制御文字を取り除き、辞書にある単語を長い一致から探して辞書形で返し、漢字もすべて取り出します。
 - **Sentence difficulty (難しさ).** A score from a sentence's length and its hardest kanji, from the school grades or frequency ranks you hold, so the easiest example sentence can lead.
+  **文の難しさ。** 文の長さと、手元の学年や頻度順位のデータでいちばん難しい漢字をもとに点数を出します。やさしい例文を先に並べるのに使えます。
 - **No data and no dependencies.** No dictionary, no word list, no grade table and no network request. Every function is pure and returns new values.
+  **データも依存パッケージもありません。** 辞書、単語の一覧、学年の表は持たず、ネットワークにも接続しません。どの関数も純粋で、新しい値を返します。
 - **English and Japanese demo**, with a Help switch that explains each option.
+  **デモは英語と日本語に対応します。** ヘルプをオンにすると、各項目の説明が表示されます。
 
-### What's in it
+### What's in it / デモで見られるもの
 
 Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.github.io/hikidashi/) taken with `pnpm screenshots:readme`, in light and dark. The panel shows the answer and, under it, the call that made it.
+
+どの画像も、[デモ](https://johnmorrisdotca.github.io/hikidashi/)の実際の引き出しを `pnpm screenshots:readme` で撮ったもので、明るい表示と暗い表示があります。パネルには答えが表示され、その下に答えを出した呼び出しが表示されます。
 
 <table>
 <tr>
@@ -92,6 +115,7 @@ Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.g
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/hikidashi/main/docs/images/wareki-desk-light.webp" alt="The Era years panel of the demo on a desk: the title Era years with its import /wareki, a box holding 令和6年, a row of examples, and the answer: Western year 2024, era year 令和6年 and Reiwa 6, the reading れいわ, the era began 2019-05-01 and is still running, with the call parseEraYear(&quot;令和6年&quot;) // 2024 under it" width="400">
 </picture>
 <br><em><strong>Era years.</strong> 令和6年 is 2024, and the panel says when the era began and that it is still running.</em>
+<br><em><strong>元号の年。</strong> 令和6年は2024年です。元号が始まった日と、いまも続いていることを表示します。</em>
 </td>
 <td align="center" valign="top" width="50%">
 <picture>
@@ -99,6 +123,7 @@ Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.g
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/hikidashi/main/docs/images/numerals-desk-light.webp" alt="The Kanji numerals panel of the demo on a desk: a box holding 2万5千, a row of examples, and the answer: value 25,000, kanji 二万五千, formal 弐万五千 and said as にまんごせん, with the call parseJapaneseNumber(&quot;2万5千&quot;) // 25000 under it" width="400">
 </picture>
 <br><em><strong>Kanji numerals.</strong> 2万5千 is 25,000, written in kanji, in the formal characters, and said aloud.</em>
+<br><em><strong>漢数字。</strong> 2万5千は25,000です。漢数字、大字、読み方も表示します。</em>
 </td>
 </tr>
 <tr>
@@ -108,6 +133,7 @@ Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.g
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/hikidashi/main/docs/images/deinflect-desk-light.webp" alt="The Dictionary forms panel of the demo on a desk: a box holding 行きました, a row of examples, and the list of dictionary forms it could come from, each with the kind of word it would have to be: 行く godan verb, 行きる ichidan verb, 行きます godan verb, 行きまする suru verb and 行きまし ichidan verb, with the call dictionaryForms(&quot;行きました&quot;) under it" width="400">
 </picture>
 <br><em><strong>Dictionary forms.</strong> Every form 行きました could come from, likeliest first; your own dictionary says which is real.</em>
+<br><em><strong>辞書形。</strong> 行きましたのもとになりうる形を、可能性の高い順にすべて表示します。実在する語かどうかは手元の辞書で確かめます。</em>
 </td>
 <td align="center" valign="top" width="50%">
 <picture>
@@ -115,6 +141,7 @@ Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.g
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/hikidashi/main/docs/images/align-desk-light.webp" alt="The Reading alignment panel of the demo on a desk: boxes holding the word 食べる and its reading たべる, a row of examples, and the word cut into two cards, 食 with the reading た marked kanji and べる with the reading べる marked okurigana, with the call segmentWord(&quot;食べる&quot;, &quot;たべる&quot;) under it" width="400">
 </picture>
 <br><em><strong>Reading alignment.</strong> 食べる read たべる: 食 takes た and べる is the okurigana.</em>
+<br><em><strong>読みの割り当て。</strong> 食べるの読みはたべるで、食の読みがた、送りがながべるです。</em>
 </td>
 </tr>
 <tr>
@@ -124,6 +151,7 @@ Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.g
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/hikidashi/main/docs/images/extract-desk-light.webp" alt="The Pasted text panel of the demo on a desk: a text box with two Japanese sentences, a row of examples, the words found (先生, 学校, 行く, 毎日, 日本語, 勉強する) and the eleven different kanji found, the counts 25 characters, 6 words, 11 kanji, and the call extractFromText({ text, known }) under it" width="400">
 </picture>
 <br><em><strong>Pasted text.</strong> The words the demo's small dictionary knows, in dictionary form, and every kanji.</em>
+<br><em><strong>貼り付けた文章。</strong> デモの小さな辞書にある単語を辞書形で、漢字はすべて取り出します。</em>
 </td>
 <td align="center" valign="top" width="50%">
 <picture>
@@ -131,13 +159,14 @@ Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.g
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/hikidashi/main/docs/images/difficulty-desk-light.webp" alt="The Sentence difficulty panel of the demo on a desk: a box holding 水を飲む。, a row of example sentences, and the answer: score 14, length 5, hardest kanji 飲 (cost 3) and the kanji 水 with 1 and 飲 with 3, with the call sentenceDifficulty(&quot;水を飲む。&quot;, costs) under it" width="400">
 </picture>
 <br><em><strong>Sentence difficulty.</strong> Five characters plus three times the hardest kanji's cost of 3 makes 14.</em>
+<br><em><strong>文の難しさ。</strong> 5文字に、いちばん難しい漢字の点数3の3倍を足すと、14になります。</em>
 </td>
 </tr>
 </table>
 
-## Use it in your project
+## Use it in your project / プロジェクトで使う
 
-### Install
+### Install / インストール
 
 ```sh
 npm install @johnmorrisdotca/hikidashi
@@ -145,52 +174,25 @@ npm install @johnmorrisdotca/hikidashi
 # or: yarn add @johnmorrisdotca/hikidashi
 ```
 
-It is ES modules only, with its types included and `sideEffects: false`, and needs Node 22 or later outside a browser (on Node 22.12 or later it loads by `require` too). A page with no bundler imports a drawer from a CDN (`@1` is the major version).
+It is ES modules only, with its types included (the only module with side effects is `element/define`), and needs Node 22 or later outside a browser (on Node 22.12 or later it loads by `require` too). A page with no bundler imports a drawer from a CDN (`@1` is the major version).
 
-### Install under another name
+ES モジュール専用で、型定義を同梱しています（副作用があるモジュールは `element/define` だけです）。ブラウザー以外では Node 22 以降が必要です（Node 22.12 以降では `require` でも読み込めます）。バンドラーを使わないページでは、CDN から引き出しをインポートします（`@1` はメジャーバージョンです）。
 
-The package's name is Japanese. If your code reads better with the job in plain English, npm can install it under a name of your choosing, an alias, and your imports use that name:
+### Install under another name / 別の名前でインストールする
+
+The package's name is Japanese. With an npm alias, your imports can use a plain English name:
+
+パッケージ名は日本語です。npm の別名を使えば、分かりやすい英語の名前でインポートできます。
 
 ```sh
 npm install japanese-text@npm:@johnmorrisdotca/hikidashi
 ```
 
-```ts no-check
-import { parseEraYear } from "japanese-text/wareki";
-```
-
-pnpm and yarn take the same `<alias>@npm:<package>` form. The alias is only a name in your `package.json`: it is the same package, version and code.
-
-### 1. A drawer on a server or in an app
-
-```ts
-import { parseJapaneseNumber } from "@johnmorrisdotca/hikidashi/numerals";
-
-const form = { amount: "2万5千" };
-parseJapaneseNumber(form.amount);   // a number, or null when it is not one
-```
-
-Each drawer is an entry of its own (`/wareki`, `/numerals`, `/deinflect`, `/align`, `/extract`, `/difficulty`), so a bundler keeps only what is imported, and the main entry has them all. The package is ES modules with `sideEffects: false`; on Node 22.12 or later it loads by `require` too.
-
-### 2. In a page, with no bundler
-
-```html
-<script type="module">
-  import { eraYearsOf } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/hikidashi@1/dist/wareki.js";
-  console.log(eraYearsOf(2019).map((one) => `${one.era.kanji}${one.year}`));   // ["令和1", "平成31"]
-</script>
-```
-
-### What a developer gets
-
-- **Typed results**, with a doc comment on every export. Every function is pure: it returns new values and never changes what it was given.
-- **Refusal rather than a guess.** A text that is not a number, a year an era never had, a reading that does not fit its word: each gives `null` or an empty list, never a plausible wrong answer.
-- **No dependencies.** One entry for each drawer.
-- **Where it runs.** See [Browser and runtime support](#browser-and-runtime-support).
-
-### In a framework
+### In a framework / フレームワークで使う
 
 The drawers are plain functions, so a framework needs no adapter: call one where you would compute a value. Each of these is an era-year box that answers as you type.
+
+引き出しはふつうの関数なので、フレームワーク用のアダプターは要りません。値を計算する場所でそのまま呼び出せます。どの例も、元号の年を入力するとその場で答えが出る入力欄です。
 
 #### React
 
@@ -241,31 +243,11 @@ const year = computed(() => parseEraYear(text.value));
 <output>{year ? `西暦${year.westernYear}年` : "年号の年を入れてください"}</output>
 ```
 
-#### Angular
-
-```ts no-check
-import { Component } from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import { parseEraYear } from "@johnmorrisdotca/hikidashi/wareki";
-
-@Component({
-  selector: "era-year",
-  standalone: true,
-  imports: [FormsModule],
-  template: `<label>年 <input [(ngModel)]="text" lang="ja" /></label><output>{{ answer() }}</output>`,
-})
-export class EraYearComponent {
-  text = "令和6年";
-  answer() {
-    const year = parseEraYear(this.text);
-    return year ? `西暦${year.westernYear}年` : "年号の年を入れてください";
-  }
-}
-```
-
-### Embed builder
+### Embed builder / 埋め込みビルダー
 
 [Build a Japanese text embed](https://johnmorrisdotca.github.io/hikidashi/builder.html), preview furigana, an era year or numerals, and copy element, iframe, module, React 19, Vue, Svelte, Angular, HTML or URL code. Choices stay in the URL; embeds read no storage.
+
+[日本語テキストの埋め込みを作成](https://johnmorrisdotca.github.io/hikidashi/builder.html)して、ふりがな、元号の年、漢数字をプレビューし、カスタム要素、iframe、モジュール、React 19、Vue、Svelte、Angular、HTML、URL の形式でコードをコピーできます。設定は URL に残り、埋め込みはストレージを読み取りません。
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/hikidashi@1/dist/element-define.js"></script>
@@ -275,6 +257,8 @@ export class EraYearComponent {
 ```
 
 In Svelte, register the tags in the browser.
+
+Svelte ではブラウザーでタグを登録します。
 
 ```svelte
 <script>
@@ -286,36 +270,19 @@ In Svelte, register the tags in the browser.
 
 Every attribute is reflected as a property; `result` keeps the structured conversion result. `options` accepts host callbacks. Public events and frames send status metadata only; full results stay local. `size` is small (320px), medium (480px) or large (640px), with optional pixel `width`, auto/light/dark `theme` and a spoken `label`. See [the embed guide](docs/embeds.md).
 
-## Examples
+すべての属性がプロパティにも反映され、`result` に構造化された変換結果が入ります。`options` には埋め込み先のコールバックを渡せます。公開イベントやフレームが送るのは状態のメタデータだけで、結果全体はその場に残ります。`size` は small（320px）、medium（480px）、large（640px）から選べます。ピクセル単位の `width`、auto、light、dark を選ぶ `theme`、読み上げ用の `label` も指定できます。[埋め込みガイド](docs/embeds.md)をご覧ください。
+
+## Examples / 使用例
 
 Each example is a whole recipe: copy it and it works. They are run in CI against the built package (`pnpm test:readme`), so none of them is a guess, and the output shown is what they print.
 
-### A form that turns an era year into a Western one
+どの例も一通りそろっているので、そのままコピーして動かせます。CI ではビルド済みのパッケージに対して実行しており（`pnpm test:readme`）、どの例も推測で書いたものではありません。掲載しているのは実際の出力です。
 
-A page with no bundler: one drawer, from a CDN (`@1` is the major version), and a box that answers as you type. Save it as a file and open it.
-
-```html
-<!doctype html>
-<meta charset="utf-8">
-<title>和暦 to 西暦</title>
-<label>年 <input id="year" value="令和6年" lang="ja" autocomplete="off"></label>
-<p id="answer" role="status"></p>
-<script type="module">
-  import { parseEraYear } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/hikidashi@1/dist/wareki.js";
-
-  const input = document.getElementById("year");
-  const show = () => {
-    const year = parseEraYear(input.value);
-    document.getElementById("answer").textContent = year ? `西暦${year.westernYear}年` : "年号の年を入れてください";   // null when it is not an era year
-  };
-  input.addEventListener("input", show);
-  show();
-</script>
-```
-
-### Era years, both ways
+### Era years, both ways / 和暦と西暦の相互変換
 
 An era changes partway through a Western year, so a year may belong to two eras, and a day to one. A year an era never had is `null`, never a guess.
+
+西暦の年の途中で改元されると、その年には元号が二つあり、日付が決まっていれば一つに定まります。その元号になかった年には、推測せずに `null` を返します。
 
 ```ts
 import { eraOnDate, eraYearOf, eraYearsOf, formatEraYearJapanese, parseEraYear } from "@johnmorrisdotca/hikidashi/wareki";
@@ -333,9 +300,11 @@ console.log(formatEraYearJapanese(eraYearOf(2019)!, { gannen: true }));
 令和元年
 ```
 
-### Kanji numerals, both ways
+### Kanji numerals, both ways / 漢数字の読み書き
 
 A number written in kanji, in digits or in a mixture becomes a number, and a number becomes kanji, in the formal characters a contract uses, and in the reading aloud with its sound changes.
+
+漢数字、数字、または両方を混ぜて書いた数を数値に変換できます。数値からは、普通の漢数字、契約書に使う大字、音の変化を含めた読み方を出せます。
 
 ```ts
 import { parseEnglishNumber, parseJapaneseNumber, readJapaneseNumber, writeJapaneseNumber } from "@johnmorrisdotca/hikidashi/numerals";
@@ -351,9 +320,11 @@ console.log(readJapaneseNumber(300), readJapaneseNumber(800), parseEnglishNumber
 さんびゃく はっぴゃく 50000
 ```
 
-### Which verb is this?
+### Which verb is this? / 動詞の辞書形を探す
 
 A sentence writes 食べませんでした where a dictionary lists 食べる. `dictionaryForms` proposes every dictionary form it could come from, and the caller keeps only the ones its own dictionary confirms, with `wordClassesOf` to compare the kind of word.
+
+文では食べませんでしたと書くところを、辞書では食べるで引きます。`dictionaryForms` はもとになりうる辞書形をすべて挙げます。呼び出し側は `wordClassesOf` で語の種類を照らし合わせ、手元の辞書で確かめられた候補だけを残します。
 
 ```ts
 import { dictionaryForms, wordClassesOf } from "@johnmorrisdotca/hikidashi/deinflect";
@@ -374,190 +345,13 @@ console.log(confirmed);
 [ { base: '食べる', wordClass: 'ichidan' } ]
 ```
 
-### A reading divided over its kanji, and a test made from it
+## The drawers / 引き出しの中身
 
-`segmentWord` cuts a word and its reading into kanji, kana and okurigana, the way a school's かん字テスト writes them. `buildKanjiTest` makes the test from a list, the same test for the same seed.
+See [Drawer reference and recipes](docs/guides/drawer-recipes.md) for the first calls for each drawer, the modern era table, and recipes for reading alignment, text extraction and sentence difficulty.
 
-```ts
-import { buildKanjiTest, kanjiAsWord, segmentWord } from "@johnmorrisdotca/hikidashi/align";
+[引き出しのリファレンスと使用例](docs/guides/drawer-recipes.md)に、各引き出しの基本的な呼び出し方、明治以降の元号の表、読みの割り当て、文章からの抽出、文の難しさの使用例をまとめています。
 
-console.log(segmentWord("形が合う", "かたちがあう")?.map((part) => `${part.text}:${part.reading}:${part.kind}`));
-console.log(segmentWord("食べる", "たべる")?.map((part) => `${part.text}:${part.reading}`));
-console.log(segmentWord("食べる", "のむ"));                        // a reading that does not fit: null, never a wrong answer
-
-const words = ["食べる", "水", "学校", "形が合う"]
-  .map((word, at) => ({ word, reading: ["たべる", "みず", "がっこう", "かたちがあう"][at]! }));
-const test = buildKanjiTest(words, { seed: 7, count: 3 });
-console.log(Object.keys(test), test.writing.length, test.reading.length);
-console.log(kanjiAsWord("食", ["た.べる"], ["ショク"]));       // a kanji and its dictionary readings become a word to ask
-```
-
-```text
-[ '形:かたち:kanji', 'が:が:kana', '合:あ:kanji', 'う:う:okurigana' ]
-[ '食:た', 'べる:べる' ]
-null
-[ 'writing', 'reading' ] 3 3
-{ word: '食べる', reading: 'たべる' }
-```
-
-Without a dictionary, a run of kanji such as 日差 in 日差し stays together. Give `segmentWord` a function that looks up a kanji's readings, and it splits the run where the cuts are clear. In 日本陸軍, 日本 shares にほん while 陸 and 軍 get their own readings. For a run of kanji on its own, `segmentCompound` returns the same `WordSegment` objects, with one or more kanji in `text` and their reading in `reading`. A full split can use bare okurigana stems. For a partial split, `segmentWord` accepts a bare stem only on the last kanji and only if its okurigana follows, as in 梅雨明け. With KANJIDIC2 readings, both functions keep 明後日 (あさって) whole. Use `shareCompound` when you need one string per kanji and a unique full split.
-
-辞書がないときは、「日差し」の「日差」のような漢字の並びは一つのままです。漢字一字の読みを返す関数を渡すと、`segmentWord`は切れ目が決まるところで漢字の並びを分けます。「日本陸軍」では「日本（にほん）」「陸（りく）」「軍（ぐん）」になります。漢字だけの並びには`segmentCompound`が使えます。各部分の`text`に一字以上の漢字、`reading`にその読みが入ります。すべての漢字を一字ずつに分けるときは、送り仮名を除いた語幹も使えます。一部だけを分けるときに`segmentWord`が語幹を使うのは最後の漢字だけで、「梅雨明け」のように、そのすぐ後に対応する送り仮名がある場合に限ります。KANJIDIC2の読みを使うと、どちらの関数でも「明後日（あさって）」は一つにまとまります。`shareCompound`は、全体を一字ずつに分ける方法が一通りに決まるときに、読みの文字列を一字につき一つ返します。
-
-```ts
-import { segmentCompound, segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
-
-const table = new Map([
-  ["日", ["ニチ", "ひ", "-び"]], ["差", ["サ", "さ.す"]], ["今", ["コン", "いま"]],
-  ["本", ["ホン"]], ["陸", ["リク"]], ["軍", ["グン"]],
-]);
-const readingsOf = (kanji: string) => table.get(kanji);   // KANJIDIC2 style: on in katakana, kun with a dot, - for a prefix or suffix form
-console.log(segmentWord("日差し", "ひざし")?.map((part) => `${part.text}:${part.reading}`));
-console.log(segmentWord("日差し", "ひざし", readingsOf)?.map((part) => `${part.text}:${part.reading}`));
-// 日本 is read together. 「日本」はまとめて「にほん」と読みます。
-console.log(segmentCompound("日本陸軍", "にほんりくぐん", readingsOf)?.map((part) => `${part.text}:${part.reading}`));
-console.log(shareCompound("日差", "ひざ", readingsOf));
-console.log(shareCompound("今日", "きょう", readingsOf));        // the reading belongs to the whole word: null
-```
-
-```text
-[ '日差:ひざ', 'し:し' ]
-[ '日:ひ', '差:ざ', 'し:し' ]
-[ '日本:にほん', '陸:りく', '軍:ぐん' ]
-[ 'ひ', 'ざ' ]
-null
-```
-
-A few rare words are read as a whole by a kanji that also has that reading listed in full: 真正面 read まとも gives 真 (ま) and 正面 (とも), though 正面 is never read とも. No rule about single kanji can tell that from 義太夫 read ぎだゆう, which is rightly 義 (ぎ) and 太夫 (だゆう). So the caller can answer for a run of kanji too. Pass a function that gives the readings of a run (`RunReadings`) as the last argument of `segmentWord` or `segmentCompound`, and a partial split is made only when it confirms the group the split leaves: 太夫 as だゆう. A group it does not confirm stays with the rest, and the run stays whole. Without the argument every answer is what it was, and the package still carries no dictionary. A group is asked for with the sound change of its place: 相撲 as すもう also confirms the ずもう of 大相撲, and a group before another kanji may end in a small っ. A run before okurigana is asked for as written, so 巫山戯る asks about 巫山戯 and is answered ふざけ.
-
-まれに、一字の読みがそのまま語全体の読みに当たってしまう語があります。「真正面（まとも）」は「真（ま）」と「正面（とも）」に分かれますが、「正面」を「とも」と読むことはありません。一字ずつの規則では、これを「義太夫（ぎだゆう）」の「義（ぎ）」と「太夫（だゆう）」という正しい分け方と区別できません。そこで、漢字の並びの読みも呼び出し側が答えられるようにしました。`segmentWord`か`segmentCompound`の最後の引数に、並びの読みを返す関数（`RunReadings`）を渡すと、部分的に分けるのは、残るまとまりの読み（「太夫」の「だゆう」）が確かめられたときだけになります。確かめられなければ、並びは一つのままです。引数を渡さなければ、答えはこれまでと同じで、パッケージに辞書は入りません。まとまりの読みは、その場所での音の変化も含めて確かめます。「相撲（すもう）」は「大相撲」の「ずもう」も確かめ、別の漢字の前のまとまりは小さい「っ」で終わってもかまいません。送り仮名の前の並びは、書かれたとおりに（「巫山戯る」なら「巫山戯」）尋ね、「ふざけ」と答えます。
-
-```ts
-import { segmentWord, type KanjiReadings, type RunReadings } from "@johnmorrisdotca/hikidashi/align";
-
-const kanji = new Map([
-  ["真", ["シン", "ま", "まこと"]], ["正", ["セイ", "ショウ", "ただ.しい", "まさ"]], ["面", ["メン", "おも", "つら"]],
-  ["義", ["ギ"]], ["太", ["タイ", "ふと.い"]], ["夫", ["フ", "おっと"]],
-]);
-const runs = new Map([["太夫", ["だゆう"]], ["正面", ["しょうめん"]]]);
-const readingsOf: KanjiReadings = (one) => kanji.get(one);
-const runReadingsOf: RunReadings = (run) => runs.get(run);
-const parts = (word: string, reading: string, ...rest: [RunReadings?]) =>
-  segmentWord(word, reading, readingsOf, ...rest)?.map((part) => `${part.text}:${part.reading}`);
-console.log(parts("真正面", "まとも"));
-console.log(parts("真正面", "まとも", runReadingsOf));
-// 太夫 is known as だゆう, so it stays a group. 「太夫」は「だゆう」と分かっているので、まとまりのままです。
-console.log(parts("義太夫", "ぎだゆう", runReadingsOf));
-```
-
-```text
-[ '真:ま', '正面:とも' ]
-[ '真正面:まとも' ]
-[ '義:ぎ', '太夫:だゆう' ]
-```
-
-### Words and kanji out of pasted text
-
-Somebody pastes a page of a book. The text is cut to a length, stripped of control characters, matched longest first against a dictionary that the caller holds, and what comes back is words in dictionary form and the kanji.
-
-```ts
-import type { WordClass } from "@johnmorrisdotca/hikidashi/deinflect";
-import { extractFromText, wordCandidates } from "@johnmorrisdotca/hikidashi/extract";
-
-const known = new Map<string, WordClass[]>([["先生", []], ["学校", []], ["行く", ["godan"]]]);
-const found = extractFromText({ text: "先生と学校へ行きます", known });
-console.log(found.words, found.kanji.join(""));
-console.log(found.stats);
-console.log(wordCandidates("先生と学校").length > 5);   // every substring a dictionary might know: one question to the database
-```
-
-```text
-[ '先生', '学校', '行く' ] 先生学校行
-{ characters: 10, truncated: false, kanji: 5, words: 3 }
-true
-```
-
-### Put the easiest example sentence first
-
-A sentence is as hard as it is long, and as its hardest kanji. You give the costs, from the grades or frequencies you hold; the package gives the score.
-
-```ts
-import { kanjiCost, sentenceDifficulty } from "@johnmorrisdotca/hikidashi/difficulty";
-
-const costs = new Map([
-  ["水", kanjiCost({ grade: 1, frequencyRank: 223 })],
-  ["飲", kanjiCost({ grade: 3, frequencyRank: 969 })],
-  ["毎", kanjiCost({ grade: 2, frequencyRank: null })],
-  ["日", kanjiCost({ grade: 1, frequencyRank: null })],
-]);
-const sentences = ["水を飲む。", "みずをのむ。", "毎日、水を飲む。"];
-const ranked = sentences.map((sentence) => ({ sentence, score: sentenceDifficulty(sentence, costs) })).sort((a, b) => a.score - b.score);
-console.log(ranked);
-```
-
-```text
-[
-  { sentence: 'みずをのむ。', score: 6 },
-  { sentence: '水を飲む。', score: 14 },
-  { sentence: '毎日、水を飲む。', score: 17 }
-]
-```
-
-## The drawers
-
-Each drawer in a few lines, with its first calls. How each one decides its answers, and every case it refuses, is in [How each drawer works](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html) in the documentation, and every function has a page of its own in the [reference](https://johnmorrisdotca.github.io/hikidashi/docs/).
-
-### Era years: `/wareki`
-
-```ts
-import { eraOnDate, eraYearOf, eraYearsOf, formatEraYearJapanese, parseEraYear } from "@johnmorrisdotca/hikidashi/wareki";
-
-parseEraYear("Heisei 3")?.westernYear;                    // 1991
-parseEraYear("令和元年")?.westernYear;                     // 2019
-eraYearsOf(1989).map((one) => `${one.era.kanji}${one.year}`);   // ["平成1", "昭和64"]: both are right
-eraOnDate("1989-01-07");                                  // 昭和64
-eraOnDate("1989-01-08");                                  // 平成1
-formatEraYearJapanese(eraYearOf(2019)!, { gannen: true }); // "令和元年"
-```
-
-| Era | Reading | First day | Last day | Years |
-| --- | --- | --- | --- | --- |
-| 明治 Meiji | めいじ | 1868-10-23 | 1912-07-29 | 1 to 45 |
-| 大正 Taisho | たいしょう | 1912-07-30 | 1926-12-24 | 1 to 15 |
-| 昭和 Showa | しょうわ | 1926-12-25 | 1989-01-07 | 1 to 64 |
-| 平成 Heisei | へいせい | 1989-01-08 | 2019-04-30 | 1 to 31 |
-| 令和 Reiwa | れいわ | 2019-05-01 | still running | 1 to 99 |
-
-An era changes partway through a Western year, so the years 1912, 1926, 1989 and 2019 each belong to two eras: `eraYearsOf` answers with both, and `eraOnDate` says which one a day is in. A year an era never reached (昭和65), a day that is not on the calendar and anything before 明治 give `null`. More: [era years, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#era-years), and the [`/wareki` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/wareki/index.html).
-
-### Kanji numerals: `/numerals`
-
-```ts
-import { parseEnglishNumber, parseJapaneseNumber, readJapaneseNumber, writeJapaneseNumber } from "@johnmorrisdotca/hikidashi/numerals";
-
-parseJapaneseNumber("1億2000万");              // 120000000
-parseJapaneseNumber("2万5千");                 // 25000
-writeJapaneseNumber(120_000_000);              // "一億二千万"
-writeJapaneseNumber(10_000, { formal: true }); // "壱万"
-readJapaneseNumber(800);                       // "はっぴゃく"
-parseEnglishNumber("5 man");                   // 50000
-```
-
-Japanese counts in ten-thousands (万, 億, 兆), which is why 120 million is 一億二千万. The reader takes kanji, digits and any mixture, and refuses what is not a number (万億, 一二三, a bare 万) with `null`; whole numbers from 0 to 9,007,199,254,740,991 only. More: [kanji numerals, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#kanji-numerals), and the [`/numerals` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/numerals/index.html).
-
-### Dictionary forms: `/deinflect`
-
-```ts
-import { dictionaryForms, wordClassesOf } from "@johnmorrisdotca/hikidashi/deinflect";
-
-dictionaryForms("食べませんでした");
-// [{ base: "食べる", wordClass: "ichidan" }, { base: "食ぶ", wordClass: "godan" }, …]
-wordClassesOf("行く", ["v5k-s", "vi"]);       // ["godan"], from JMdict's tags
-```
-
-A sentence writes 行きます where a dictionary lists 行く. `dictionaryForms` *proposes* every dictionary form a written word could come from, likeliest first, each with the kind of word it would have to be, and your dictionary confirms which is real, through `wordClassesOf`. Not covered: the imperative, keigo verbs, and な adjectives. More: [dictionary forms, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#dictionary-forms), and the [`/deinflect` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/deinflect/index.html).
-
-### Reading alignment: `/align`
+### Reading alignment: `/align` / 読みの割り当て
 
 ```ts
 import { buildKanjiTest, segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
@@ -572,138 +366,133 @@ shareCompound("日差", "ひざ", (kanji) => ({ 日: ["ひ"], 差: ["ざ"] })[ka
 
 The kana in a word are anchors in its reading. For 形が合う read かたちがあう, the anchors が and う leave 形 (かたち) and 合 (あ). `segmentWord` is `null` when the reading does not fit, so a test leaves the word out. `buildKanjiTest` makes a seeded test from a list. With a dictionary, `segmentWord` divides each run of kanji and keeps any shared reading together. `shareCompound` returns the individual readings when the whole compound can be split exactly one way. See [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment) and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
 
-### Pasted text: `/extract`
+単語にあるかなを、読みの区切りの目印にします。形が合うの読みがかたちがあうなら、「が」と「う」を目印にして、形にかたち、合にあを割り当てます。単語に読みが合わないと `segmentWord` は `null` を返すので、その単語はテストから除かれます。`buildKanjiTest` は一覧からシードを使ってテストを作ります。辞書があれば、`segmentWord` は漢字の並びを分け、複数の漢字にまたがる読みは一つにまとめます。全体を一字ずつに分ける方法が一通りに決まれば、`shareCompound` が一字ずつの読みを返します。[読みの割り当ての仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment)と [`/align` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html)をご覧ください。
 
-```ts
-import type { WordClass } from "@johnmorrisdotca/hikidashi/deinflect";
-import { extractFromText, wordCandidates } from "@johnmorrisdotca/hikidashi/extract";
+## Guides / ガイド
 
-const known = new Map<string, WordClass[]>([["先生", []], ["学校", []], ["行く", ["godan"]]]);
-extractFromText({ text: "先生と学校へ行きます", known });
-// { words: ["先生", "学校", "行く"], kanji: ["先", "生", "学", "校", "行"], stats: { characters: 10, … } }
-```
+| Guide / ガイド | What it covers / 内容 |
+| --- | --- |
+| [Getting started / はじめに](docs/guides/getting-started.md) | Install and try all six drawers.<br>インストールして六つの引き出しを試します。 |
+| [Using Hikidashi / Hikidashi の使い方](docs/guides/using-hikidashi.md) | Install aliases, browser and framework examples, and project details.<br>別名でのインストール、ブラウザーやフレームワークでの例、プロジェクトの詳細です。 |
+| [Read era years / 元号の年を読む](docs/guides/read-era-years.md) | Read dates on a form and store the Western year.<br>フォームの日付を読み取り、西暦の年を保存します。 |
+| [Write numbers in kanji / 漢数字を書く](docs/guides/write-numbers-in-kanji.md) | Write amounts in kanji, in formal characters and as they are read.<br>金額を漢数字や大字、読み方で表します。 |
+| [Make a kanji test / かん字テストを作る](docs/guides/make-a-kanji-test.md) | Build writing and reading questions from a list.<br>一覧から書き取りと読みの問題を作ります。 |
+| [Extract words / 単語を取り出す](docs/guides/extract-words-from-a-paste.md) | Match words in pasted text against your own dictionary.<br>貼り付けた文章の単語を手元の辞書と照らし合わせます。 |
+| [Sort by difficulty / 文の難しさ順に並べる](docs/guides/sort-sentences-by-difficulty.md) | Score example sentences using your own kanji data.<br>手元の漢字のデータで例文に点数を付けます。 |
+| [Embed text tools / テキストツールを埋め込む](docs/guides/embed-text-tools.md) | Add furigana, era years or numerals with an element or iframe.<br>カスタム要素や iframe でふりがな、元号の年、漢数字を追加します。 |
+| [How each drawer works / 各引き出しの仕組み](docs/guides/how-it-works.md) | See how each drawer answers and when it cannot.<br>各引き出しの答えの出し方と、答えられない場合が分かります。 |
+| [Drawer reference and recipes / 引き出しのリファレンスと使用例](docs/guides/drawer-recipes.md) | First calls, the era table and longer recipes.<br>基本の呼び出し方、元号の表、詳しい使用例です。 |
+| [Design / 設計](docs/guides/design.md) | Why the drawers use pure functions and data you supply.<br>純粋な関数を使い、データを受け取る設計にした理由です。 |
+| [Troubleshooting / トラブルシューティング](docs/guides/troubleshooting.md) | Missing results and setup problems.<br>答えが出ないときやセットアップ時の問題を扱います。 |
+| [Upgrading / アップグレード](docs/guides/upgrading.md) | Changes between versions and differences from other libraries.<br>バージョン間の変更点やほかのライブラリーとの違いを紹介します。 |
 
-The text is never stored and never trusted for its length: it is cut to `EXTRACT_LIMITS.characters`, and what comes back is the words your dictionary (`known`) recognised, in dictionary form, and single kanji. `wordCandidates` lists what to ask your database, once per paste. More: [pasted text, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#pasted-text), the [how-to](https://johnmorrisdotca.github.io/hikidashi/docs/guides/extract-words-from-a-paste.html), and the [`/extract` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/extract/index.html).
-
-### Sentence difficulty: `/difficulty`
-
-```ts
-import { kanjiCost, sentenceDifficulty } from "@johnmorrisdotca/hikidashi/difficulty";
-
-const costs = new Map([["水", kanjiCost({ grade: 1, frequencyRank: 223 })], ["飲", kanjiCost({ grade: 3, frequencyRank: 969 })]]);
-sentenceDifficulty("水を飲む。", costs);   // 14: five characters and three times the hardest kanji's 3
-```
-
-The score is a sentence's length plus three times its hardest kanji's cost, so a kana-only sentence sorts first. `kanjiCost` turns a school grade or a frequency rank you hold into a cost from 1 to 20; none is shipped here. More: [sentence difficulty, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#sentence-difficulty), and the [`/difficulty` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/difficulty/index.html).
-
-## API
+## API / API リファレンス
 
 The [documentation](https://johnmorrisdotca.github.io/hikidashi/docs/) has a page for every export of every entry point: its signature, its parameters, what it returns and what `null` means, and examples that are run when the site is built, with what they print. It is made from the source and its doc comments by `pnpm docs:site`, so it cannot fall behind the code, and it is searchable. The one-page [API reference](https://johnmorrisdotca.github.io/hikidashi/api.html) lists every export and links to its page.
 
-| Entry | Exports |
+[ドキュメント](https://johnmorrisdotca.github.io/hikidashi/docs/)には、各エントリーポイントのすべてのエクスポートに個別のページがあります。シグネチャ、引数、戻り値、`null` の意味に加え、サイトのビルド時に実行する例とその出力を載せています。`pnpm docs:site` でソースとドキュメントコメントから作るので、コードとずれず、検索もできます。1ページにまとまった [API リファレンス](https://johnmorrisdotca.github.io/hikidashi/api.html)には、すべてのエクスポートと個別ページへのリンクがあります。
+
+| Entry / エントリーポイント | Exports / エクスポート |
 | --- | --- |
-| `@johnmorrisdotca/hikidashi/wareki` | `JAPANESE_ERAS`, `parseEraYear`, `westernYearFor`, `eraYearsOf`, `eraYearOf`, `eraOnDate`, `formatEraYearJapanese`, `formatEraYearRomaji`, and the types `JapaneseEra` and `EraYear` |
+| `@johnmorrisdotca/hikidashi/wareki` | `JAPANESE_ERAS`, `parseEraYear`, `westernYearFor`, `eraYearsOf`, `eraYearOf`, `eraOnDate`, `formatEraYearJapanese`, `formatEraYearRomaji`, and the types `JapaneseEra` and `EraYear`<br>末尾の2つは型です。 |
 | `@johnmorrisdotca/hikidashi/numerals` | `parseJapaneseNumber`, `writeJapaneseNumber`, `readJapaneseNumber`, `parseEnglishNumber`, `LARGEST_JAPANESE_NUMBER` |
-| `@johnmorrisdotca/hikidashi/deinflect` | `dictionaryForms`, `wordClassesOf`, `followsAsVerbStem`, `WORD_CLASSES`, `LONGEST_ENDING`, and the types `WordClass` and `Deinflection` |
-| `@johnmorrisdotca/hikidashi/align` | `segmentWord`, `segmentCompound`, `shareCompound`, `kanjiAsWord`, `buildKanjiTest`, `katakanaToHiragana`, `hiraganaToKatakana`, `SEGMENT_KINDS`, `ALIGN_LIMITS`, and the types `WordSegment`, `ReadWord`, `KanjiTest`, `KanjiTestQuestion`, `KanjiReadings` and `RunReadings` |
-| `@johnmorrisdotca/hikidashi/extract` | `extractFromText`, `wordCandidates`, `sanitizePastedText`, `EXTRACT_LIMITS`, and the types `KnownWords`, `ExtractInput` and `ExtractResult` |
-| `@johnmorrisdotca/hikidashi/difficulty` | `kanjiCost`, `kanjiIn`, `sentenceDifficulty`, `UNKNOWN_KANJI_COST`, and the type `KanjiDifficultySource` |
-| `@johnmorrisdotca/hikidashi/element` | `HikidashiFurigana`, `HikidashiEra`, `HikidashiNumerals`, `defineFurigana`, `defineEra`, `defineNumerals`, `HIKIDASHI_EMBED_OPTION_KEYS`, and the types `HikidashiResult`, `HikidashiElementOptions` |
-| `@johnmorrisdotca/hikidashi/element/define` | Registers the three default tags and reexports the element entry |
-| `@johnmorrisdotca/hikidashi` | all of the above, from one import |
+| `@johnmorrisdotca/hikidashi/deinflect` | `dictionaryForms`, `wordClassesOf`, `followsAsVerbStem`, `WORD_CLASSES`, `LONGEST_ENDING`, and the types `WordClass` and `Deinflection`<br>末尾の2つは型です。 |
+| `@johnmorrisdotca/hikidashi/align` | `segmentWord`, `segmentCompound`, `shareCompound`, `kanjiAsWord`, `buildKanjiTest`, `katakanaToHiragana`, `hiraganaToKatakana`, `SEGMENT_KINDS`, `ALIGN_LIMITS`, and the types `WordSegment`, `ReadWord`, `KanjiTest`, `KanjiTestQuestion`, `KanjiReadings` and `RunReadings`<br>末尾の6つは型です。 |
+| `@johnmorrisdotca/hikidashi/extract` | `extractFromText`, `wordCandidates`, `sanitizePastedText`, `EXTRACT_LIMITS`, and the types `KnownWords`, `ExtractInput` and `ExtractResult`<br>末尾の3つは型です。 |
+| `@johnmorrisdotca/hikidashi/difficulty` | `kanjiCost`, `kanjiIn`, `sentenceDifficulty`, `UNKNOWN_KANJI_COST`, and the type `KanjiDifficultySource`<br>末尾は型です。 |
+| `@johnmorrisdotca/hikidashi/element` | `HikidashiFurigana`, `HikidashiEra`, `HikidashiNumerals`, `defineFurigana`, `defineEra`, `defineNumerals`, `HIKIDASHI_EMBED_OPTION_KEYS`, and the types `HikidashiResult`, `HikidashiElementOptions`<br>末尾の2つは型です。 |
+| `@johnmorrisdotca/hikidashi/element/define` | Registers the three default tags and reexports the element entry<br>既定の三つのタグを登録し、カスタム要素のエントリーポイントを再エクスポートします。 |
+| `@johnmorrisdotca/hikidashi` | all of the above, from one import<br>上記すべてを一つのインポートで読み込めます。 |
 
 Every function is pure: it returns new values and never changes what it was given. Anything that is not text where text is expected is refused, not thrown at.
 
-## Theming
+どの関数も純粋で、新しい値を返し、受け取った値を変更しません。文字列が必要なところに別の値を渡すと、その値は受け付けず、例外も投げません。
 
-None, on purpose: Hikidashi makes no colours, no markup and no styles, so there is nothing of its own to theme, and a page built on it looks however the page looks. The demo is the worked example: its panels are drawn by [`demo/demo.js`](./demo/demo.js) and [`demo/hikidashi.css`](./demo/hikidashi.css), over the family's shared stylesheet.
+## Theming / 見た目の変更
 
-## Limits
+See [Theming](docs/guides/using-hikidashi.md#theming--見た目の変更) for how the demo supplies its own styles.
+
+デモがどのようにスタイルを付けているかは、[見た目の変更](docs/guides/using-hikidashi.md#theming--見た目の変更)をご覧ください。
+
+## Limits / 上限と範囲
 
 All of these are held by tests, and the ones with a name are exported.
 
-| Limit | Value | Where |
+どの上限や範囲もテストで確認しており、名前があるものはエクスポートしています。
+
+| Limit / 上限や範囲の対象 | Value / 値 | Where / 該当箇所 |
 | --- | --- | --- |
-| Eras | the five modern eras, 明治 (1868) to 令和; nothing before | `JAPANESE_ERAS` |
-| Years of the era still running | 1 to 99 | `eraYearsOf`, `westernYearFor` |
-| Numbers | whole numbers from 0 to 9,007,199,254,740,991 | `LARGEST_JAPANESE_NUMBER` |
-| A pasted text | read to 20,000 characters, then cut, and `stats.truncated` says so | `EXTRACT_LIMITS.characters` |
-| The longest word matched | 8 characters, and the ending a sentence can put on it | `EXTRACT_LIMITS.wordLength`, `LONGEST_ENDING` |
-| Candidates asked of a dictionary | 4,000 | `EXTRACT_LIMITS.candidates` |
-| A word to align | 64 characters; its reading 256 | `ALIGN_LIMITS` |
-| A conjugation chain | 5 endings deep | `dictionaryForms` |
+| Eras<br>元号 | the five modern eras, 明治 (1868) to 令和; nothing before<br>明治（1868年）から令和までの五つの元号です。それより前は対象外です。 | `JAPANESE_ERAS` |
+| Years of the era still running<br>いまも続いている元号の年 | 1 to 99 | `eraYearsOf`, `westernYearFor` |
+| Numbers<br>数値 | whole numbers from 0 to 9,007,199,254,740,991<br>0 から 9,007,199,254,740,991 までの整数です。 | `LARGEST_JAPANESE_NUMBER` |
+| A pasted text<br>貼り付けた文章 | read to 20,000 characters, then cut, and `stats.truncated` says so<br>20,000文字まで読み、それを超えると切り詰めて `stats.truncated` で知らせます。 | `EXTRACT_LIMITS.characters` |
+| The longest word matched<br>照合する最長の単語 | 8 characters, and the ending a sentence can put on it<br>8文字に、文の中で付く語尾を加えた長さです。 | `EXTRACT_LIMITS.wordLength`, `LONGEST_ENDING` |
+| Candidates asked of a dictionary<br>辞書に問い合わせる候補 | 4,000 | `EXTRACT_LIMITS.candidates` |
+| A word to align<br>読みを割り当てる単語 | 64 characters; its reading 256<br>単語は64文字、読みは256文字です。 | `ALIGN_LIMITS` |
+| A conjugation chain<br>活用語尾の連なり | 5 endings deep<br>語尾を5つまでさかのぼります。 | `dictionaryForms` |
 
 The matching is bounded, not exponential: a word of repeated kana that no reading fits is refused in no time, and a paste of the longest length is read in a moment.
 
-## Accessibility
+照合にかかる処理量には上限があり、指数的には増えません。同じかなが繰り返され、どの読みも合わない単語はすぐに除かれ、上限いっぱいに貼り付けた文章もすぐに読み取れます。
 
-Hikidashi draws nothing: its functions take text and give back text, numbers and lists, so what it can do for accessibility is give a page results a screen reader can say. The demo is the worked example of a page built on them.
+## Accessibility / アクセシビリティ
 
-- **Results that can be spoken.** `readJapaneseNumber` gives a number as hiragana with the sound changes (さんびゃく), `formatEraYearJapanese` gives an era year as written (令和元年), and `segmentWord` pairs each kanji or group of kanji with its reading, so a page can speak the reading of that part of the word.
-- **Nothing depends on colour or sound.** The package makes no colours and no sounds. A function that cannot answer says so with `null` or an empty list, never with a plausible wrong answer, so a page can say plainly that it could not read what was typed.
-- **In the demo, every panel is a labelled region.** Each is a `section` named by its heading, each box has a `label`, and the answer is an `aria-live="polite"` region, so what a person types is answered without moving focus. The boxes are marked `lang="ja"`, so a screen reader reads what is typed in Japanese.
-- **The examples are real buttons**, in a labelled group, with `aria-pressed` for the one in use; the language chooser and every button are at least 44 pixels square, with a visible focus ring, and the page fits a phone at 390 pixels.
-- **The keyboard.** The demo needs nothing but Tab, typing and Enter or Space on a button.
-- **Reduced motion.** Nothing in the package or the demo's panels moves.
-- **Not yet.** The demo's colours have not been measured against WCAG contrast ratios, and its Japanese has not been read by a native reader (see [Languages](#languages)).
+See [Accessibility](docs/guides/using-hikidashi.md#accessibility--アクセシビリティ) for screen reader and keyboard behaviour in the demo.
 
-## Browser and runtime support
+デモの読み上げやキーボードでの操作については、[アクセシビリティ](docs/guides/using-hikidashi.md#accessibility--アクセシビリティ)をご覧ください。
 
-Nothing here touches the DOM, the network or the file system, so the package runs anywhere JavaScript does: Node 22 or later (CI tests 22 and 24, on Linux, macOS and Windows), and any browser with ES2020 modules and Unicode property escapes in regular expressions (`\p{Script=Han}`): Chrome and Edge 80, Safari 13.1, Firefox 78, all from 2020 on. The demo is played in a real Chromium at a phone's width (with touch) and a desk's, and in WebKit, Safari's engine, at a phone's width; Firefox is not in that run. Deno and Bun are not tested.
+## Browser and runtime support / 対応ブラウザーと実行環境
 
-## Languages
+See [Browser and runtime support](docs/guides/using-hikidashi.md#browser-and-runtime-support--対応ブラウザーと実行環境) for supported versions and the demo test environments.
+
+対応するバージョンやデモのテスト環境は、[対応ブラウザーと実行環境](docs/guides/using-hikidashi.md#browser-and-runtime-support--対応ブラウザーと実行環境)をご覧ください。
+
+## Languages / 対応言語
 
 The functions answer in kanji, kana and numbers, so they have no words of their own to translate. The elements' one message, shown and sent when an input cannot be read, comes in English, Japanese and French, chosen by `lang` on the element or the page's `lang`. The [documentation](https://johnmorrisdotca.github.io/hikidashi/docs/) is in English and [Japanese](https://johnmorrisdotca.github.io/hikidashi/docs/ja/index.html): every guide in both, and the reference's descriptions and examples in English under Japanese headings. The demo is in English and Japanese, chosen by its own chooser, taking the browser's language on a first visit. **Japanese: included; not yet reviewed by a native reader. Corrections welcome.** Every line of the demo is listed beside its English in [docs/strings-ja.md](./docs/strings-ja.md), and there is an [issue template](https://github.com/johnmorrisdotca/hikidashi/issues/new?template=fix-a-translation.md) for fixing one.
 
-## Roadmap
+関数が返すのは漢字、かな、数値なので、翻訳する文言はありません。カスタム要素が入力を読めなかったときに表示して送るメッセージは一つで、要素またはページの `lang` に応じて英語、日本語、フランス語に切り替わります。[ドキュメント](https://johnmorrisdotca.github.io/hikidashi/docs/)は英語と[日本語](https://johnmorrisdotca.github.io/hikidashi/docs/ja/index.html)で読めます。すべてのガイドは両言語に対応し、リファレンスは見出しが日本語で、説明と例は英語です。デモは英語と日本語を選べます。初回はブラウザーの言語に合わせます。**日本語版があります。母語話者による確認はまだです。修正を歓迎します。** デモのすべての文言は [docs/strings-ja.md](./docs/strings-ja.md) に英語と並べてあり、修正を提案できる [Issue のテンプレート](https://github.com/johnmorrisdotca/hikidashi/issues/new?template=fix-a-translation.md)もあります。
 
-Not here yet, and each welcome as an [issue](https://github.com/johnmorrisdotca/hikidashi/issues):
+## Roadmap / 今後の予定
 
-- The imperative form, and keigo, in the dictionary forms.
-- Positional numerals with several non-zero digits (二〇二四), which kanji numerals use for years and which are refused today (二〇 and 一〇〇 are read).
-- Era names before 明治.
+See the [Roadmap](docs/guides/using-hikidashi.md#roadmap--今後の予定) for proposed features and what the package leaves to its callers.
 
-Left out on purpose: any dictionary, word list or grade table, which would need keeping up to date and has its own licence; and any network request.
+これから追加したい機能と、呼び出し側に任せることは、[今後の予定](docs/guides/using-hikidashi.md#roadmap--今後の予定)をご覧ください。
 
-## Architecture
+## Architecture / 構成
 
-Each drawer is a plain module with no DOM, and an entry of its own in `package.json`, so a bundler keeps only what a page imports. The drawers share nothing but the two kana converters, and `deinflect` is used by `extract`.
+See [Architecture](docs/guides/using-hikidashi.md#architecture--構成) for the module layout, source files and tests.
 
-```text
-src/
-├── element.ts                   # furigana, era and numeral elements
-├── element-define.ts            # default tag registration
-├── index.ts            the main entry: every drawer
-├── wareki.ts           era years and dates, both ways: the "/wareki" entry
-├── numerals.ts         kanji numerals, read, written and said aloud: the "/numerals" entry
-├── englishNumbers.ts   numbers in English words and romaji, read by "/numerals"
-├── deinflect.ts        the dictionary forms of a conjugated word: the "/deinflect" entry
-├── align.ts            a reading shared out over its kanji, and a kanji test: the "/align" entry
-├── extract.ts          words and kanji pulled out of pasted text: the "/extract" entry
-├── difficulty.ts       what a kanji costs and how hard a sentence is: the "/difficulty" entry
-├── kana.ts             hiragana and katakana into each other
-└── version.ts          the package's version
-```
+モジュールの構成、ソースファイル、テストは[構成](docs/guides/using-hikidashi.md#architecture--構成)をご覧ください。
 
-Tests sit beside the code they test (`*.test.ts`). `scripts/` builds the demo, its API reference page and the documentation site, takes the README's pictures and checks the package as npm packs it; `demo/` is the page, and `e2e/` its browser tests.
+<a name="the-name"></a>
 
-## The name
+## The name / 名前について
 
 *Hikidashi* (引き出し) is Japanese for a "drawer": the sliding box in a desk or a chest. It is the noun of the verb 引き出す (*hikidasu*), "to pull out", and the same word means a withdrawal from a bank. 引き出しが多い (*hikidashi ga ōi*), "to have many drawers", is the compliment for somebody with a deep store of knowledge, experience and things to say, all within reach to draw on. This package is that: a drawer of small tools, each one pulled out when wanted. ([Wiktionary: 引き出し](https://en.wiktionary.org/wiki/引き出し), which gives "drawer" and "withdrawal"; the idiom is explained by Japanese writers such as [ダイヤモンド・オンライン](https://diamond.jp/articles/-/318222), for whom it is a person's stock of experience they can bring out in conversation.)
 
+*Hikidashi*（引き出し）は、机やたんすから手前に引いて開ける箱のことです。動詞の「引き出す」（*hikidasu*）に由来する名詞で、銀行からお金を引き出すことも指します。「引き出しが多い」（*hikidashi ga ōi*）は、知識や経験、話題が豊富で、必要なときに取り出せる人をほめる言い方です。このパッケージも同じで、小さな道具をしまっておき、必要なものを一つずつ取り出します。（[Wiktionary: 引き出し](https://en.wiktionary.org/wiki/引き出し)には「たんすの引き出し」と「預金の引き出し」の意味が載っています。[ダイヤモンド・オンライン](https://diamond.jp/articles/-/318222)などでは、この言い回しを、会話で取り出せる経験の蓄えとして説明しています。）
+
 It is a supplement to a larger product, not the product, which is why it is named for a drawer.
 
-## Where it comes from, and where it is used
+より大きな製品を補うもので、製品そのものではないので、「引き出し」と名付けました。
+
+## Where it comes from, and where it is used / 成り立ちと利用例
 
 Hikidashi was built for UmaKuma, a Japanese study app by the same author, and its functions are the ones that app had written, tested and kept for itself: era years for dates on a form, kanji numerals for amounts in a headline, dictionary forms so that a pasted sentence gives 行く and not 行き, a reading shared out over its kanji for a worksheet, and the cost of a sentence so the easiest example comes first. They were pure, so they came out whole.
 
-### Used by
+Hikidashi は、同じ作者の日本語学習アプリ UmaKuma のために作られました。関数はもともと、そのアプリ向けに書いてテストしたものです。フォームの日付に使う元号の年、見出しの金額に使う漢数字、貼り付けた文から行きではなく行くを得るための辞書形、プリント用の読みの割り当て、やさしい例文を先に並べるための点数がそろっています。どれも純粋な関数だったので、そのまま取り出せました。
+
+### Used by / 使っているプロジェクト
 
 - UmaKuma, a Japanese study app by the same author.
+  UmaKuma は同じ作者の日本語学習アプリです。
 
 Using Hikidashi in something? Open an *Add my project* issue and we will add you.
 
-### The family
+Hikidashi を使っているプロジェクトがあれば、*Add my project* の Issue を作成してください。一覧に追加します。
+
+### The family / 関連パッケージ
 
 <!-- family:start (made by scripts/family-readme.mjs from scripts/family-template.mjs; change those, not this) -->
 Hikidashi is one of thirty-two packages, each made for the same site, each at
@@ -769,40 +558,30 @@ Hikidashi is one of thirty-two packages, each made for the same site, each at
 **This package is Hikidashi.** The demos of all thirty-two share one header and footer, so each links the rest.
 <!-- family:end -->
 
-## Development
+## Development / 開発
 
-```sh
-pnpm install --frozen-lockfile
-pnpm lint           # check code and formatting with Biome
-pnpm check          # Biome, strict types, build, Vitest coverage, package and size checks
-pnpm test:coverage  # run Vitest and enforce the coverage floors
-pnpm test:package   # pack, install and import it as somebody who installed it would
-pnpm test:demo      # Playwright behaviour tests, screenshot comparisons and axe checks
-pnpm site           # build the demo into site/, as the Pages workflow publishes it
-pnpm test:readme    # run every example in the README against the built package
-pnpm screenshots:readme   # take the README's pictures from the built demo, in light and dark
-pnpm docs:make      # rewrite docs/strings-ja.md after changing a word of the demo
-pnpm docs:check     # the docs' checks: a TSDoc summary, @param, @returns and @example on every export, guide links, every example run
-pnpm docs:site      # build the documentation into site/docs/ (after pnpm site), with its search index, llms.txt and llms-full.txt
-pnpm size           # each entry point, bundled, minified and gzipped (pnpm size --write records docs/bundle-size.json)
-```
+See [Development](docs/guides/using-hikidashi.md#development--開発) for the commands, coverage floors, screenshots and documentation.
 
-The Vitest coverage floors are in [`vitest.config.mjs`](./vitest.config.mjs) and may only rise. The Playwright screenshot baselines use the Linux ARM64 Playwright image named in [`AGENTS.md`](./AGENTS.md).
+コマンド、カバレッジの下限、スクリーンショット、ドキュメントについては、[開発](docs/guides/using-hikidashi.md#development--開発)をご覧ください。
 
-開発時は `pnpm check` で Biome、型、ビルド、Vitest のカバレッジ、パッケージを確認します。`pnpm test:demo` では Playwright のスクリーンショット比較と axe のアクセシビリティ検査も実行します。
+## Contributing / コントリビュート
 
-The documentation's guides are Markdown in [`docs/guides/`](./docs/guides/) (English) and [`docs/guides/ja/`](./docs/guides/ja/) (Japanese); the reference is made from the doc comments in `src/`. The generator, `scripts/docs-site.mjs`, is the same file in every package of the family; [docs/ROLLOUT.md](./docs/ROLLOUT.md) says how a package adopts it.
+See [CONTRIBUTING.md](./CONTRIBUTING.md). The commands are under [Development](docs/guides/using-hikidashi.md#development--開発).
 
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md). The commands are under [Development](#development).
+[CONTRIBUTING.md](./CONTRIBUTING.md) をご覧ください。コマンドは[開発](docs/guides/using-hikidashi.md#development--開発)にあります。
 
 Please follow the [code of conduct](./CODE_OF_CONDUCT.md). Text that makes a function run for a very long time is for the [security policy](./SECURITY.md), not a public issue.
 
-## Changes
+[行動規範](./CODE_OF_CONDUCT.md)を守ってください。関数の実行に非常に時間がかかる入力は、公開 Issue ではなく[セキュリティポリシー](./SECURITY.md)に沿って報告してください。
 
-See [CHANGELOG.md](./CHANGELOG.md). The latest release, 1.1.2, shows the element's error in Japanese on any `ja-*` page.
+## Changes / 変更履歴
 
-## Licence
+See [CHANGELOG.md](./CHANGELOG.md). Since 1.1.2, the element's error shows in Japanese on any `ja-*` page.
+
+[CHANGELOG.md](./CHANGELOG.md) をご覧ください。1.1.2以降は、ページの言語が `ja-*` ならカスタム要素のエラーを日本語で表示します。
+
+## Licence / ライセンス
 
 MIT, © John Morris. The package is code only and ships no data. The demo's one small table (the school grade of thirty-odd kanji, typed in to show `kanjiCost`) is credited in [NOTICE.md](./NOTICE.md), and is not part of the published package.
+
+MIT ライセンスです（© John Morris）。パッケージに含まれるのはコードだけで、データは同梱していません。デモ用の小さな表（`kanjiCost` の例として入力した、30字あまりの漢字の学年）は [NOTICE.md](./NOTICE.md) に出典があり、公開パッケージには含まれません。

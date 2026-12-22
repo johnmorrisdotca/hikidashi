@@ -6,6 +6,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The README is now in English and Japanese and fits npm's length limit; the longer detail moved to the guides. The package keywords are filled in. README を英語と日本語の二言語にし、npm の文字数の上限に収まる長さにしました。詳しい説明はガイドに移しました。パッケージのキーワードも整えました。
+
 ## [1.5.0] - 2026-12-15
 
 ### Added

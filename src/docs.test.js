@@ -18,7 +18,8 @@ const readme = readFileSync("README.md", "utf8");
 
 /** A README section's text, from its heading to the next heading of the same level. */
 const section = (heading, level = "##") => {
-  const from = readme.indexOf(`\n${level} ${heading}\n`);
+  const title = `\n${level} ${heading}`;
+  const from = Math.max(readme.indexOf(`${title}\n`), readme.indexOf(`${title} / `));
   if (from < 0) throw new Error(`no “${level} ${heading}” in the README`);
   const next = readme.indexOf(`\n${level} `, from + 5);
   return readme.slice(from, next < 0 ? undefined : next);
@@ -176,14 +177,15 @@ describe("the README's promises", () => {
   });
 
   it("gives every era with its reading, its first and last day and its years, as the code has them", () => {
-    const table = rows(section("The drawers")).filter((row) => /^[明大昭平令]/.test(row[0]));
+    const guide = readFileSync("docs/guides/drawer-recipes.md", "utf8");
+    const table = rows(guide).filter((row) => /^[明大昭平令]/.test(row[0]));
     expect(table).toHaveLength(JAPANESE_ERAS.length);
     for (const [index, era] of JAPANESE_ERAS.entries()) {
       const [name, reading, first, last, years] = table[index];
       expect(name).toBe(`${era.kanji} ${era.romaji}`);
       expect(reading).toBe(era.reading);
       expect(first).toBe(era.startDate);
-      expect(last).toBe(era.endDate ?? "still running");
+      expect(last.split("<br>", 1)[0]).toBe(era.endDate ?? "still running");
       expect(years).toBe(`1 to ${era.lastYear ?? 99}`);
     }
   });
