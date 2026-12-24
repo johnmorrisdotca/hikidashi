@@ -166,6 +166,10 @@ Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.g
 
 ## Use it in your project / プロジェクトで使う
 
+A script tag, an iframe, Vite, React, Vue, TypeScript and Node, each as a tested example to copy: [Use it in your project](docs/guides/use-in-your-project.md).
+
+script タグ、iframe、Vite、React、Vue、TypeScript、Node の使い方は、テスト済みのコピーできる例で紹介しています：[自分のプロジェクトで使う](docs/guides/ja/use-in-your-project.md)。
+
 ### Install / インストール
 
 ```sh
@@ -410,9 +414,9 @@ Every function is pure: it returns new values and never changes what it was give
 
 ## Theming / 見た目の変更
 
-See [Theming](docs/guides/using-hikidashi.md#theming--見た目の変更) for how the demo supplies its own styles.
+See [Theming](docs/guides/using-hikidashi.md#theming) for how the demo supplies its own styles.
 
-デモがどのようにスタイルを付けているかは、[見た目の変更](docs/guides/using-hikidashi.md#theming--見た目の変更)をご覧ください。
+デモがどのようにスタイルを付けているかは、[見た目の変更](docs/guides/ja/using-hikidashi.md#見た目の変更)をご覧ください。
 
 ## Limits / 上限と範囲
 
@@ -437,15 +441,15 @@ The matching is bounded, not exponential: a word of repeated kana that no readin
 
 ## Accessibility / アクセシビリティ
 
-See [Accessibility](docs/guides/using-hikidashi.md#accessibility--アクセシビリティ) for screen reader and keyboard behaviour in the demo.
+See [Accessibility](docs/guides/using-hikidashi.md#accessibility) for screen reader and keyboard behaviour in the demo.
 
-デモの読み上げやキーボードでの操作については、[アクセシビリティ](docs/guides/using-hikidashi.md#accessibility--アクセシビリティ)をご覧ください。
+デモの読み上げやキーボードでの操作については、[アクセシビリティ](docs/guides/ja/using-hikidashi.md#アクセシビリティ)をご覧ください。
 
 ## Browser and runtime support / 対応ブラウザーと実行環境
 
-See [Browser and runtime support](docs/guides/using-hikidashi.md#browser-and-runtime-support--対応ブラウザーと実行環境) for supported versions and the demo test environments.
+See [Browser and runtime support](docs/guides/using-hikidashi.md#browser-and-runtime-support) for supported versions and the demo test environments.
 
-対応するバージョンやデモのテスト環境は、[対応ブラウザーと実行環境](docs/guides/using-hikidashi.md#browser-and-runtime-support--対応ブラウザーと実行環境)をご覧ください。
+対応するバージョンやデモのテスト環境は、[対応ブラウザーと実行環境](docs/guides/ja/using-hikidashi.md#対応ブラウザーと実行環境)をご覧ください。
 
 ## Languages / 対応言語
 
@@ -455,15 +459,15 @@ The functions answer in kanji, kana and numbers, so they have no words of their 
 
 ## Roadmap / 今後の予定
 
-See the [Roadmap](docs/guides/using-hikidashi.md#roadmap--今後の予定) for proposed features and what the package leaves to its callers.
+See the [Roadmap](docs/guides/using-hikidashi.md#roadmap) for proposed features and what the package leaves to its callers.
 
-これから追加したい機能と、呼び出し側に任せることは、[今後の予定](docs/guides/using-hikidashi.md#roadmap--今後の予定)をご覧ください。
+これから追加したい機能と、呼び出し側に任せることは、[今後の予定](docs/guides/ja/using-hikidashi.md#今後の予定)をご覧ください。
 
 ## Architecture / 構成
 
-See [Architecture](docs/guides/using-hikidashi.md#architecture--構成) for the module layout, source files and tests.
+See [Architecture](docs/guides/using-hikidashi.md#architecture) for the module layout, source files and tests.
 
-モジュールの構成、ソースファイル、テストは[構成](docs/guides/using-hikidashi.md#architecture--構成)をご覧ください。
+モジュールの構成、ソースファイル、テストは[構成](docs/guides/ja/using-hikidashi.md#構成)をご覧ください。
 
 <a name="the-name"></a>
 
@@ -494,81 +498,160 @@ Hikidashi を使っているプロジェクトがあれば、*Add my project* �
 
 ### The family / 関連パッケージ
 
-<!-- family:start (made by scripts/family-readme.mjs from scripts/family-template.mjs; change those, not this) -->
-Hikidashi is one of thirty-two packages, each made for the same site, each at
-[github.com/johnmorrisdotca](https://github.com/johnmorrisdotca) or [github.com/spxis](https://github.com/spxis). The code of every one is MIT.
+<!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
+Hikidashi is one of forty-nine packages, all made for the same site. Each is at
+[github.com/johnmorrisdotca](https://github.com/johnmorrisdotca) or [github.com/spxis](https://github.com/spxis). Each is MIT unless it says otherwise.
 
-**Games — board**
+Hikidashi は、同じサイトのために作られた 49 個のパッケージの一つです。どのパッケージも上の2つのアカウントのどちらかにあります。特に書かれていなければ、ライセンスは MIT です。
 
-- [Domino](https://github.com/johnmorrisdotca/domino) (ドミノ): dominoes and Mexican Train. [Demo](https://johnmorrisdotca.github.io/domino/).
-- [Gunjin](https://github.com/johnmorrisdotca/gunjin) (軍人): five hidden-rank strategy games with pass-the-device play. [Demo](https://johnmorrisdotca.github.io/gunjin/).
-- [Narabe](https://github.com/johnmorrisdotca/narabe) (並べ): one rules engine for abstract board games, from gomoku and Reversi to Go and checkers. [Demo](https://johnmorrisdotca.github.io/narabe/).
-- [Sugoroku](https://github.com/johnmorrisdotca/sugoroku) (双六): backgammon and its variants, with the doubling cube and match play. [Demo](https://johnmorrisdotca.github.io/sugoroku/).
-- [Tenka](https://github.com/johnmorrisdotca/tenka) (天下): world conquest for two to six, on a map of the real world. [Demo](https://johnmorrisdotca.github.io/tenka/).
+**Games — board / ボードゲーム**
 
-**Games — cards & tiles**
+- [Domino](https://github.com/johnmorrisdotca/domino) (ドミノ), [demo](https://johnmorrisdotca.github.io/domino/): dominoes and Mexican Train.
+  ドミノとメキシカントレイン。
+- [Gunjin](https://github.com/johnmorrisdotca/gunjin) (軍人), [demo](https://johnmorrisdotca.github.io/gunjin/): hidden-rank strategy games.
+  駒の階級を隠して遊ぶ戦略ゲーム。
+- [Narabe](https://github.com/johnmorrisdotca/narabe) (並べ), [demo](https://johnmorrisdotca.github.io/narabe/): abstract board games on one engine.
+  一つのエンジンで動くアブストラクトゲーム。
+- [Sugoroku](https://github.com/johnmorrisdotca/sugoroku) (双六), [demo](https://johnmorrisdotca.github.io/sugoroku/): backgammon and its variants.
+  バックギャモンとその派生ルール。
+- [Tenka](https://github.com/johnmorrisdotca/tenka) (天下), [demo](https://johnmorrisdotca.github.io/tenka/): a conquest game on a real map.
+  実際の地図で遊ぶ征服ゲーム。
 
-- [Hitotsu](https://github.com/johnmorrisdotca/hitotsu) (一つ): a colour-card shedding game for two to eight, with the house rules people play. [Demo](https://johnmorrisdotca.github.io/hitotsu/).
-- [Jarajara](https://github.com/johnmorrisdotca/jarajara) (ジャラジャラ): mahjong tiles drawn as SVG, stacked layouts, and the matching solitaire Awase. [Demo](https://johnmorrisdotca.github.io/jarajara/).
-- [Kumimoji](https://github.com/johnmorrisdotca/kumimoji) (組み文字): a crossword tile race, in English and Japanese kana. [Demo](https://johnmorrisdotca.github.io/kumimoji/).
-- [Toranpu](https://github.com/johnmorrisdotca/toranpu) (トランプ): a deck of playing cards, card games with computer players, and solitaires. [Demo](https://johnmorrisdotca.github.io/toranpu/).
+**Games — cards & tiles / カードと牌のゲーム**
 
-**Games — puzzles**
+- [Fuda Cards](https://github.com/johnmorrisdotca/fuda-cards) (札), [demo](https://johnmorrisdotca.github.io/fuda-cards/): frames for collectible cards.
+  コレクション用のカード枠。
+- [Hitotsu](https://github.com/johnmorrisdotca/hitotsu) (一つ), [demo](https://johnmorrisdotca.github.io/hitotsu/): a coloured-card shedding game.
+  色つきのカードを出し切るゲーム。
+- [Jarajara](https://github.com/johnmorrisdotca/jarajara) (ジャラジャラ), [demo](https://johnmorrisdotca.github.io/jarajara/): mahjong tiles as SVG.
+  SVG の麻雀牌。
+- [Kumimoji](https://github.com/johnmorrisdotca/kumimoji) (組み文字), [demo](https://johnmorrisdotca.github.io/kumimoji/): a fast crossword tile game.
+  文字タイルをクロスワードのように並べて速さを競うゲーム。
+- [Toranpu](https://github.com/johnmorrisdotca/toranpu) (トランプ), [demo](https://johnmorrisdotca.github.io/toranpu/): playing cards and solitaire.
+  トランプとソリティア。
 
-- [Houseki](https://github.com/johnmorrisdotca/houseki) (宝石): gem and stone matching puzzles: falling triplets, stone collapse, colour chains and gem swap. [Demo](https://johnmorrisdotca.github.io/houseki/).
-- [Jirai](https://github.com/johnmorrisdotca/jirai) (地雷): minesweeper on shaped grids with verified no-guess boards. [Demo](https://johnmorrisdotca.github.io/jirai/).
-- [Karakuri](https://github.com/johnmorrisdotca/karakuri) (からくり): eight hyper-casual puzzle games, some of them physics: draw a shield, pull pins, cut ropes, slide blocks, pour tubes. [Demo](https://johnmorrisdotca.github.io/karakuri/).
-- [Kazu](https://github.com/johnmorrisdotca/kazu) (数): grid number puzzles: Sudoku and its variants, Futoshiki and Skyscrapers. [Demo](https://johnmorrisdotca.github.io/kazu/).
-- [Kyuubu](https://github.com/johnmorrisdotca/kyuubu) (キューブ): a turning cube for the browser, 2×2 to 7×7, with record solves to replay. [Demo](https://johnmorrisdotca.github.io/kyuubu/).
-- [Meikyuu](https://github.com/johnmorrisdotca/meikyuu) (迷宮): mazes on squares, hexagons, triangles and circles, made from a seed and drawn through with a finger or the mouse. [Demo](https://johnmorrisdotca.github.io/meikyuu/).
-- [Suido](https://github.com/johnmorrisdotca/suido) (水道): a pipe puzzle: turn the pieces until the water reaches every drain. [Demo](https://johnmorrisdotca.github.io/suido/).
-- [Tobiishi](https://github.com/johnmorrisdotca/tobiishi) (飛び石): peg solitaire with nine boards and seeded solvable challenges. [Demo](https://johnmorrisdotca.github.io/tobiishi/).
-- [Tsunagi](https://github.com/johnmorrisdotca/tsunagi) (繋ぎ): a line-joining logic puzzle whose every level has exactly one answer. [Demo](https://johnmorrisdotca.github.io/tsunagi/).
+**Games — puzzles / パズルゲーム**
 
-**Games — dice & random**
+- [Houseki](https://github.com/johnmorrisdotca/houseki) (宝石), [demo](https://johnmorrisdotca.github.io/houseki/): gem matching puzzles.
+  宝石をそろえるパズル。
+- [Jirai](https://github.com/johnmorrisdotca/jirai) (地雷), [demo](https://johnmorrisdotca.github.io/jirai/): minesweeper with no guessing.
+  当てずっぽうに頼らず解けるマインスイーパー。
+- [Karakuri](https://github.com/johnmorrisdotca/karakuri) (からくり), [demo](https://johnmorrisdotca.github.io/karakuri/): eight hyper-casual puzzles.
+  手軽に遊べる8種類のパズル。
+- [Kazu](https://github.com/johnmorrisdotca/kazu) (数), [demo](https://johnmorrisdotca.github.io/kazu/): Sudoku and other number puzzles.
+  ナンプレなどの数字パズル。
+- [Kyuubu](https://github.com/johnmorrisdotca/kyuubu) (キューブ), [demo](https://johnmorrisdotca.github.io/kyuubu/): a cube puzzle, 2×2 to 7×7.
+  回して遊ぶキューブパズル（2×2〜7×7）。
+- [Meikyuu](https://github.com/johnmorrisdotca/meikyuu) (迷宮), [demo](https://johnmorrisdotca.github.io/meikyuu/): mazes on grids of many shapes.
+  さまざまな形のマスで作る迷路。
+- [Suido](https://github.com/johnmorrisdotca/suido) (水道), [demo](https://johnmorrisdotca.github.io/suido/): a pipe puzzle.
+  パイプをつなぐパズル。
+- [Tobiishi](https://github.com/johnmorrisdotca/tobiishi) (飛び石), [demo](https://johnmorrisdotca.github.io/tobiishi/): peg solitaire.
+  ペグ・ソリティア。
+- [Tsunagi](https://github.com/johnmorrisdotca/tsunagi) (繋ぎ), [demo](https://johnmorrisdotca.github.io/tsunagi/): a connect-the-pairs puzzle.
+  線をつなぐ論理パズル。
 
-- [Korokoro](https://github.com/johnmorrisdotca/korokoro) (コロコロ): dice, with notation, exact odds, real sounds and the dice of many games. [Demo](https://johnmorrisdotca.github.io/korokoro/).
-- [Tane](https://github.com/johnmorrisdotca/tane) (種): seeded random numbers and daily seeds, the same in every browser and on every server. [Demo](https://johnmorrisdotca.github.io/tane/).
+**Games — dice & random / ダイスと乱数**
 
-**Language**
+- [Korokoro](https://github.com/johnmorrisdotca/korokoro) (コロコロ), [demo](https://johnmorrisdotca.github.io/korokoro/): dice and their odds.
+  ダイスと出目の確率。
+- [Tane](https://github.com/johnmorrisdotca/tane) (種), [demo](https://johnmorrisdotca.github.io/tane/): seeded random numbers.
+  シード値で再現できる乱数。
 
-- [Bushu](https://github.com/johnmorrisdotca/bushu) (部首): find a kanji by the parts it is made of. [Demo](https://johnmorrisdotca.github.io/bushu/).
-- [Hikidashi](https://github.com/johnmorrisdotca/hikidashi) (引き出し): a drawer of small Japanese text tools: era dates, kanji numerals, readings and sentence difficulty. [Demo](https://johnmorrisdotca.github.io/hikidashi/).
-- [Kotoba](https://github.com/johnmorrisdotca/kotoba) (言葉): word lists and word-game rules in English, French, German and Japanese. [Demo](https://johnmorrisdotca.github.io/kotoba/).
+**Language / ことばと文字**
 
-**Geography & data**
+- [Bushu](https://github.com/johnmorrisdotca/bushu) (部首), [demo](https://johnmorrisdotca.github.io/bushu/): find a kanji by its parts.
+  漢字を部品から探す。
+- [Hikidashi](https://github.com/johnmorrisdotca/hikidashi) (引き出し), [demo](https://johnmorrisdotca.github.io/hikidashi/): tools for Japanese text.
+  日本語の文章に使える小さなツール。
+- [Jisho](https://github.com/johnmorrisdotca/jisho) (辞書), [demo](https://johnmorrisdotca.github.io/jisho/): Japanese words and kanji.
+  日本語の単語と漢字。
+- [Kotoba](https://github.com/johnmorrisdotca/kotoba) (言葉), [demo](https://johnmorrisdotca.github.io/kotoba/): word lists and word-game rules.
+  単語リストとことば遊びのルール。
+- [Nanori](https://github.com/johnmorrisdotca/nanori) (名乗り), [demo](https://johnmorrisdotca.github.io/nanori/): Japanese names for test data.
+  テストデータ用の日本人の名前。
 
-- [address-plus](https://github.com/johnmorrisdotca/address-plus) (アドレスプラス): parse and format addresses in the United States, Canada, Japan, Australia, France, Germany and the United Kingdom. [Demo](https://johnmorrisdotca.github.io/address-plus/).
-- [Chizu](https://github.com/johnmorrisdotca/chizu) (地図): maps of the world and of countries' regions, in English and Japanese, with a quiz and callouts. [Demo](https://johnmorrisdotca.github.io/chizu/).
-- [Hata](https://github.com/johnmorrisdotca/hata) (旗): country and regional flags as SVG, at their true proportions and keyed by ISO code. [Demo](https://johnmorrisdotca.github.io/hata/).
-- [Kuni](https://github.com/johnmorrisdotca/kuni) (国): countries and their regions, with ISO codes and names in English and Japanese. [Demo](https://johnmorrisdotca.github.io/kuni/).
+**Space Program X**
 
-**Sports**
+- [Chikyu Earth](https://github.com/johnmorrisdotca/chikyu-earth) (地球), [demo](https://johnmorrisdotca.github.io/chikyu-earth/): a line-drawn globe.
+  線画の地球儀。
+- [Hoshi Stars](https://github.com/johnmorrisdotca/hoshi-stars) (星), [demo](https://johnmorrisdotca.github.io/hoshi-stars/): stars, constellations and sky maps.
+  恒星、星座、星図。
+- [Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) (宇宙船), [demo](https://johnmorrisdotca.github.io/uchusen-rockets/): rocket drawings and 3D views.
+  ロケットの図と3D表示。
+- [Wakusei Planets](https://github.com/johnmorrisdotca/wakusei-planets) (惑星), [demo](https://johnmorrisdotca.github.io/wakusei-planets/): the Sun, planets and moons.
+  太陽、惑星、衛星。
 
-- [Dougu Sports](https://github.com/johnmorrisdotca/dougu-sports) (道具): sports emblems as SVG: trophies, medals, crests, and the ball and gear of every sport, with optional 3D turning. [Demo](https://johnmorrisdotca.github.io/dougu-sports/).
-- [Kyogijo Stadiums](https://github.com/johnmorrisdotca/kyogijo-stadiums) (競技場): sports fields, rinks, courts and ballparks drawn to scale as SVG, with each team and the score on them. [Demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/).
-- [Senshu Jerseys](https://github.com/johnmorrisdotca/senshu-jerseys) (選手): sports jerseys, sweaters, kits, caps, helmets and retired-number banners as SVG, front and back, with optional 2.5D turning. [Demo](https://johnmorrisdotca.github.io/senshu-jerseys/).
-- [Taisen Brackets](https://github.com/johnmorrisdotca/taisen-brackets) (対戦): a sport-agnostic tournament bracket, drawn as SVG, from a list of ties. [Demo](https://johnmorrisdotca.github.io/taisen-brackets/).
+**Geography & data / 地理とデータ**
 
-**Developer tools**
+- [Address Plus](https://github.com/johnmorrisdotca/address-plus) (アドレスプラス), [demo](https://johnmorrisdotca.github.io/address-plus/): postal addresses of seven countries.
+  7か国の住所。
+- [Chizu](https://github.com/johnmorrisdotca/chizu) (地図), [demo](https://johnmorrisdotca.github.io/chizu/): maps of the world and its regions.
+  世界と各地域の地図。
+- [Hako Devices](https://github.com/johnmorrisdotca/hako-devices) (箱), [demo](https://johnmorrisdotca.github.io/hako-devices/): computer, phone and console drawings.
+  コンピューター、携帯電話、ゲーム機の図。
+- [Hata](https://github.com/johnmorrisdotca/hata) (旗), [demo](https://johnmorrisdotca.github.io/hata/): flags as SVG.
+  SVG の旗。
+- [Kinshu](https://github.com/johnmorrisdotca/kinshu) (金種), [demo](https://johnmorrisdotca.github.io/kinshu/): currencies, cash and exchange rates.
+  通貨、現金、為替レート。
+- [Koyomi Calendars](https://github.com/johnmorrisdotca/koyomi-calendars) (暦), [demo](https://johnmorrisdotca.github.io/koyomi-calendars/): calendar icons and calendars as SVG.
+  SVG のカレンダーアイコンと月間カレンダー。
+- [Kuni](https://github.com/johnmorrisdotca/kuni) (国), [demo](https://johnmorrisdotca.github.io/kuni/): countries and their regions.
+  世界の国と行政区画。
 
-- [REST in Pieces](https://github.com/spxis/rest-in-pieces) (レスト・イン・ピーシーズ): seeded test data and REST APIs for frontend development, with latency and error drills. [Demo](https://spxis.github.io/rest-in-pieces/).
+**Sports / スポーツ**
+
+- [Dougu Sports](https://github.com/johnmorrisdotca/dougu-sports) (道具), [demo](https://johnmorrisdotca.github.io/dougu-sports/): sports emblems and gear as SVG.
+  SVG のスポーツのエンブレムと用具。
+- [Kyogijo Stadiums](https://github.com/johnmorrisdotca/kyogijo-stadiums) (競技場), [demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/): sports venues drawn to scale.
+  縮尺どおりに描いた競技場。
+- [Meigen Sports](https://github.com/johnmorrisdotca/meigen-sports) (名言), [demo](https://johnmorrisdotca.github.io/meigen-sports/): sports quotations and history.
+  スポーツの名言と歴史。
+- [Senshu Jerseys](https://github.com/johnmorrisdotca/senshu-jerseys) (選手), [demo](https://johnmorrisdotca.github.io/senshu-jerseys/): sports jerseys and kits as SVG.
+  SVG のスポーツ用ジャージとユニフォーム。
+- [Taisen Brackets](https://github.com/johnmorrisdotca/taisen-brackets) (対戦), [demo](https://johnmorrisdotca.github.io/taisen-brackets/): tournament brackets as SVG.
+  SVG のトーナメント表。
+
+**Emblems & heraldry / 紋章と図案**
+
+- [Kamon Crests](https://github.com/johnmorrisdotca/kamon-crests) (家紋), [demo](https://johnmorrisdotca.github.io/kamon-crests/): Japanese family crests as SVG.
+  日本の家紋を SVG で。
+
+**Fonts / フォント**
+
+- [Asanova](https://github.com/johnmorrisdotca/asanova) (アサノヴァ), [demo](https://johnmorrisdotca.github.io/asanova/): a single-case Latin and kana display font.
+  欧文大文字とかなの見出し用書体。
+- [Kamon Font](https://github.com/johnmorrisdotca/kamon-font) (家紋フォント), [demo](https://johnmorrisdotca.github.io/kamon-font/): Japanese family crests as a font. Not on npm yet.
+  日本の家紋を収録したフォント。npm ではまだ公開していません。
+- [Microma JP](https://github.com/johnmorrisdotca/michroma-jp) (ミクロマ), [demo](https://johnmorrisdotca.github.io/michroma-jp/): a wide Latin and kana display font.
+  横長の欧文・かなの見出し用書体。
+- [Moji Editor](https://github.com/johnmorrisdotca/moji-editor) (文字エディター), [demo](https://johnmorrisdotca.github.io/moji-editor/): an open-source glyph editor.
+  フォントの字形を描くオープンソースのエディター。
+
+**Developer tools / 開発ツール**
+
+- [REST in Pieces](https://github.com/spxis/rest-in-pieces) (レスト・イン・ピーシーズ), [demo](https://spxis.github.io/rest-in-pieces/): seeded test data and REST APIs.
+  シード値で再現できるテストデータと REST API。
+- [SumiLabu Client](https://github.com/johnmorrisdotca/sumilabu-client) (スミラブ・クライアント), [demo](https://johnmorrisdotca.github.io/sumilabu-client/): a ticket and telemetry client.
+  チケットとテレメトリーのクライアント。
 
 
-**This package is Hikidashi.** The demos of all thirty-two share one header and footer, so each links the rest.
+**This package is Hikidashi.** All forty-nine demos share one header and footer and link to each other.
+
+**このパッケージは Hikidashi です。** 49 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
 <!-- family:end -->
 
 ## Development / 開発
 
-See [Development](docs/guides/using-hikidashi.md#development--開発) for the commands, coverage floors, screenshots and documentation.
+See [Development](docs/guides/using-hikidashi.md#development) for the commands, coverage floors, screenshots and documentation.
 
-コマンド、カバレッジの下限、スクリーンショット、ドキュメントについては、[開発](docs/guides/using-hikidashi.md#development--開発)をご覧ください。
+コマンド、カバレッジの下限、スクリーンショット、ドキュメントについては、[開発](docs/guides/ja/using-hikidashi.md#開発)をご覧ください。
 
 ## Contributing / コントリビュート
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). The commands are under [Development](docs/guides/using-hikidashi.md#development--開発).
+See [CONTRIBUTING.md](./CONTRIBUTING.md). The commands are under [Development](docs/guides/using-hikidashi.md#development).
 
-[CONTRIBUTING.md](./CONTRIBUTING.md) をご覧ください。コマンドは[開発](docs/guides/using-hikidashi.md#development--開発)にあります。
+[CONTRIBUTING.md](./CONTRIBUTING.md) をご覧ください。コマンドは[開発](docs/guides/ja/using-hikidashi.md#開発)にあります。
 
 Please follow the [code of conduct](./CODE_OF_CONDUCT.md). Text that makes a function run for a very long time is for the [security policy](./SECURITY.md), not a public issue.
 

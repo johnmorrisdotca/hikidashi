@@ -2,7 +2,7 @@
 title: Why it is built this way
 section: explanation
 order: 2
-description: The choices behind Hikidashi: no data of its own, a refusal rather than a guess, pure functions, one entry point per drawer.
+description: "The choices behind Hikidashi: no data of its own, a refusal rather than a guess, pure functions, one entry point per drawer."
 ---
 
 Hikidashi was taken out of UmaKuma, a Japanese study app by the same author, where each of these functions had been written, tested and kept. This page explains the choices they share, because they decide what you can expect from every function in the package.

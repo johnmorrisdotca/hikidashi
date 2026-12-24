@@ -1,10 +1,8 @@
 // The documents and the demo, held to the source. Plain JavaScript, so that reading files needs no Node types.
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { describe, expect, it } from "vitest";
 import { WORDS } from "../demo/words.js";
-import { FAMILY, familyRepo } from "../scripts/family-template.mjs";
 import { ALIGN_LIMITS } from "./align.ts";
 import { LONGEST_ENDING } from "./deinflect.ts";
 import { EXTRACT_LIMITS } from "./extract.ts";
@@ -69,18 +67,6 @@ describe("the documents", () => {
     for (const name of Object.keys(everything))
       if (name !== "VERSION") expect(all.has(name), `${name} is not in the API table`).toBe(true);
   });
-
-  it("keep the family's stylesheet byte for byte, as its first line's hash says", () => {
-    const [first, ...rest] = readFileSync("demo/family.css", "utf8").split("\n");
-    const hash = /sha256 of every line after this one: ([0-9a-f]{64})/.exec(first)?.[1];
-    expect(createHash("sha256").update(rest.join("\n")).digest("hex")).toBe(hash);
-  });
-
-  it("keep the family's template naming this package among the family, as the footer lists it", () => {
-    expect(readFileSync("scripts/family-template.mjs", "utf8")).toContain(
-      `{ id: "hikidashi", name: "Hikidashi", kana: "引き出し" }`,
-    );
-  });
 });
 
 describe("the README's promises", () => {
@@ -126,54 +112,6 @@ describe("the README's promises", () => {
   it("says Node 22 or later, as package.json's engines do", () => {
     expect(pkg.engines.node).toBe(">=22");
     expect(readme).toContain("Node 22 or later");
-  });
-
-  it("lists every package of the family, with its kana, as the demo's footer does", () => {
-    const family = FAMILY;
-    expect(family.length).toBeGreaterThanOrEqual(17);
-    const block = readme.slice(
-      readme.indexOf("### The family"),
-      readme.indexOf("\n## ", readme.indexOf("### The family")),
-    );
-    for (const { id, name, kana } of family) expect(block, id).toContain(`- [${name}](${familyRepo(id)}) (${kana}`);
-    const words = [
-      "zero",
-      "one",
-      "two",
-      "three",
-      "four",
-      "five",
-      "six",
-      "seven",
-      "eight",
-      "nine",
-      "ten",
-      "eleven",
-      "twelve",
-      "thirteen",
-      "fourteen",
-      "fifteen",
-      "sixteen",
-      "seventeen",
-      "eighteen",
-      "nineteen",
-      "twenty",
-      "twenty-one",
-      "twenty-two",
-      "twenty-three",
-      "twenty-four",
-      "twenty-five",
-      "twenty-six",
-      "twenty-seven",
-      "twenty-eight",
-      "twenty-nine",
-      "thirty",
-      "thirty-one",
-      "thirty-two",
-    ];
-    expect(block).toContain(`one of ${words[family.length]} packages`);
-    expect(block).toContain(`The demos of all ${words[family.length]} share`);
-    expect([...block.matchAll(/^- \[/gm)]).toHaveLength(family.length);
   });
 
   it("gives every era with its reading, its first and last day and its years, as the code has them", () => {
