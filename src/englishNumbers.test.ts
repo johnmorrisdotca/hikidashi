@@ -98,12 +98,32 @@ describe("mistakes found in review", () => {
     ["million million", 1_000_000_000_000],
     ["1 man 5 thousand", 15_000],
     ["twenty one hundred", 2_100],
-    ["100 five", 105],
+    ["100 and five", 105],
+    ["200 and 5", 205],
+    ["5 thousand 500", 5_500],
+    ["twelve hundred", 1_200],
     ["1000 and 500", 1_500],
     ["twenty 5", 25],
     ["1,234,567", 1_234_567],
     ["zero thousand", 0],
   ])("reads %s as %i", (text, value) => {
     expect(parseEnglishNumber(text)).toBe(value);
+  });
+});
+
+describe("numbers that only stand side by side", () => {
+  it.each([
+    "1000 500",
+    "100 50",
+    "200 5",
+    "100 five",
+    "20 5",
+    "one million two million",
+    "one thousand two hundred thousand",
+    "one million two thousand million",
+    "one hundred two hundred",
+    "and",
+  ])("refuses %s", (text) => {
+    expect(parseEnglishNumber(text)).toBeNull();
   });
 });

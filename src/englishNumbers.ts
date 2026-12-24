@@ -71,7 +71,7 @@ const own = (table: Record<string, number>, word: string): number | undefined =>
   Object.hasOwn(table, word) ? table[word] : undefined;
 
 /** Words that carry no value and are simply how the language joins numbers. */
-const FILLER = new Set(["and", "a"]);
+const FILLER = new Set(["a"]);
 
 /**
  * The value of a number written in words, or null when it is not one.
@@ -107,16 +107,25 @@ export function parseEnglishNumber(text: string): number | null {
     .split(/[\s-]+/)
     .filter((token) => token.length > 0 && !FILLER.has(token));
 
-  if (tokens.length === 0) return null;
+  if (tokens.every((token) => token === "and")) return null;
 
   /* The magnitudes closed so far, and the group being built below the next one. */
   const closed: { scale: number; value: number }[] = [];
   let group = 0;
   /* What the group can still take: after twenty only a unit, after five nothing but a magnitude. */
   let room = Number.POSITIVE_INFINITY;
+  /* What "and" may add to a round number in digits: 1000 and 500, never 1000 500. */
+  let joined = 0;
 
   for (const token of tokens) {
+    if (token === "and") {
+      if (joined > 0) room = joined;
+      continue;
+    }
+    joined = 0;
+
     if (token === "hundred") {
+      if (room !== Number.POSITIVE_INFINITY && group >= HUNDRED && group % HUNDRED !== 0) return null;
       /* "hundred" on its own is one hundred, the way "百" is. */
       group = room === Number.POSITIVE_INFINITY ? HUNDRED : group * HUNDRED;
       room = HUNDRED;
@@ -130,7 +139,9 @@ export function parseEnglishNumber(text: string): number | null {
       /* A larger magnitude multiplies the smaller ones before it: sen man is a thousand ten-thousands. */
       while (closed.length > 0) {
         const last = closed[closed.length - 1]!;
-        if (last.scale > scale || (last.scale === scale && !empty)) break;
+        if (last.scale > scale) break;
+        /* The same magnitude twice multiplies only when nothing stands between: million million. */
+        if (last.scale === scale && (!empty || count > 0)) return null;
         count += closed.pop()!.value;
       }
       closed.push({ scale, value: (empty && count === 0 ? 1 : count) * scale });
@@ -147,9 +158,9 @@ export function parseEnglishNumber(text: string): number | null {
       next = 10;
     } else if (/^\d+(?:\.\d+)?$/.test(token)) {
       value = Number(token);
-      if (value >= 1000 && value % 1000 === 0) next = 1000;
-      else if (value > 0 && value % HUNDRED === 0) next = HUNDRED;
-      else if (value >= 20 && value % 10 === 0) next = 10;
+      if (value >= 1000 && value % 1000 === 0) joined = 1000;
+      else if (value > 0 && value % HUNDRED === 0) joined = HUNDRED;
+      else if (value >= 20 && value % 10 === 0) joined = 10;
     }
     if (value === undefined || value >= room) return null;
     group += value;
