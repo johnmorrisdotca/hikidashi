@@ -212,3 +212,12 @@ describe("a noun before a word that only starts like a verb's ending", () => {
     expect(extractFromText({ text: "行きたいそうです", known: new Map([["行き", []]]) }).words).toEqual([]);
   });
 });
+
+describe("a kanji with a variation selector", () => {
+  it("is still part of its word", () => {
+    const text = "葛\u{E0100}城へ";
+    expect(extractFromText({ text, known: new Map([["葛城", []]]) }).words).toEqual(["葛城"]);
+    expect(wordCandidates(text)).toContain("葛城");
+    expect(extractFromText({ text }).kanji).toEqual(["葛", "城"]);
+  });
+});

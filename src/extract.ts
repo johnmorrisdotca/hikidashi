@@ -46,6 +46,9 @@ const HIRAGANA_END = /\p{Script=Hiragana}$/u;
 /* A word the dictionary lists, plus the longest ending a sentence can put on it. */
 const LONGEST_WRITTEN = EXTRACT_LIMITS.wordLength + LONGEST_ENDING;
 const JAPANESE_RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々]+/gu;
+/* A variation selector picks a kanji's shape and is no part of the spelling a dictionary lists. */
+const SELECTORS = /\p{Variation_Selector}/gu;
+const japaneseRuns = (text: string) => text.replace(SELECTORS, "").matchAll(JAPANESE_RUN);
 /* Anything a terminal or a parser might act on, and everything invisible. */
 const CONTROL = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
@@ -153,7 +156,7 @@ export function wordCandidates(text: string): string[] {
     candidates.add(candidate);
     return candidates.size >= EXTRACT_LIMITS.candidates;
   };
-  for (const [run] of sanitizePastedText(text).text.matchAll(JAPANESE_RUN)) {
+  for (const [run] of japaneseRuns(sanitizePastedText(text).text)) {
     const characters = Array.from(run);
     for (let start = 0; start < characters.length; start += 1) {
       for (let length = Math.min(LONGEST_WRITTEN, characters.length - start); length >= 2; length -= 1) {
@@ -226,7 +229,7 @@ export function extractFromText({ text, known = new Map() }: ExtractInput): Extr
   const words: string[] = [];
   const seenWords = new Set<string>();
 
-  for (const [run] of safe.matchAll(JAPANESE_RUN)) {
+  for (const [run] of japaneseRuns(safe)) {
     const characters = Array.from(run);
     let index = 0;
     while (index < characters.length) {
