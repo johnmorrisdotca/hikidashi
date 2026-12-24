@@ -239,3 +239,31 @@ describe("what is not a number", () => {
     expect(parseEnglishNumber("five man")).toBe(50_000);
   });
 });
+
+describe("mistakes found in review", () => {
+  it.each([
+    [11e12, "じゅういっちょう"],
+    [18e12, "じゅうはっちょう"],
+    [20e12, "にじゅっちょう"],
+    [1011e12, "せんじゅういっちょう"],
+    [100e12, "ひゃくちょう"],
+  ])("reads %i with the small tsu of 兆", (value, said) => {
+    expect(readJapaneseNumber(value)).toBe(said);
+  });
+
+  it.each(["1万20000", "1億12345万", "1兆20000億", "5百500", "5百500万", "十15", "千50百", "0百", "〇十"])(
+    "refuses units out of order in %s",
+    (text) => {
+      expect(parseJapaneseNumber(text)).toBeNull();
+    },
+  );
+
+  it.each([
+    ["1億20000", 100_020_000],
+    ["百20", 120],
+    ["12百", 1_200],
+    ["12345万", 123_450_000],
+  ])("still reads %s", (text, value) => {
+    expect(parseJapaneseNumber(text)).toBe(value);
+  });
+});

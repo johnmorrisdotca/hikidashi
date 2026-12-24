@@ -35,11 +35,9 @@ const SMALL_UNITS: Record<string, number> = { 十: 10, 百: 100, 千: 1_000 };
 /**
  * The myriad units, largest first.
  *
- * 京 is 10^16, past which JavaScript's integers stop being exact - a number
- * that cannot be represented is worse than one that is not offered.
+ * 兆 is the largest: the next, 京, is past the last number JavaScript counts exactly.
  */
 const MYRIADS: Array<{ kanji: string; value: number }> = [
-  { kanji: "京", value: 1e16 },
   { kanji: "兆", value: 1e12 },
   { kanji: "億", value: 1e8 },
   { kanji: "万", value: 1e4 },
@@ -110,18 +108,15 @@ export function parseJapaneseNumber(text: string): number | null {
   let current: number | null = null;
   let lastMyriad = Number.POSITIVE_INFINITY;
   let lastSmall = Number.POSITIVE_INFINITY;
-  let sawAnything = false;
 
   for (const char of cleaned) {
     if (ZEROES.has(char)) {
       current = (current ?? 0) * 10;
-      sawAnything = true;
       continue;
     }
 
     if (/\d/.test(char)) {
       current = (current ?? 0) * 10 + Number(char);
-      sawAnything = true;
       continue;
     }
 
@@ -130,39 +125,38 @@ export function parseJapaneseNumber(text: string): number | null {
       /* 二三 is not twenty-three: kanji digits do not sit side by side. */
       if (current !== null) return null;
       current = digit;
-      sawAnything = true;
       continue;
     }
 
     const small = SMALL_UNITS[char];
     if (small !== undefined) {
-      if (small >= lastSmall) return null;
-      group += (current ?? 1) * small;
+      const part = (current ?? 1) * small;
+      if (part === 0 || part >= lastSmall) return null;
+      group += part;
       current = null;
       lastSmall = small;
-      sawAnything = true;
       continue;
     }
 
     const myriad = MYRIADS.find((unit) => unit.kanji === char);
     if (myriad) {
       const section = group + (current ?? 0);
-      if (section === 0 || myriad.value >= lastMyriad) return null;
+      if (section === 0 || (current ?? 0) >= lastSmall || section * myriad.value >= lastMyriad) return null;
       total += section * myriad.value;
       group = 0;
       current = null;
       lastMyriad = myriad.value;
       lastSmall = Number.POSITIVE_INFINITY;
-      sawAnything = true;
       continue;
     }
 
     return null;
   }
 
-  if (!sawAnything) return null;
+  const tail = group + (current ?? 0);
+  if ((current ?? 0) >= lastSmall || tail >= lastMyriad) return null;
 
-  const value = total + group + (current ?? 0);
+  const value = total + tail;
   return Number.isSafeInteger(value) ? value : null;
 }
 
@@ -249,9 +243,7 @@ const UNIT_READINGS: Record<string, { base: string; irregular: Record<number, st
   千: { base: "せん", irregular: { 3: "さんぜん", 8: "はっせん" } },
   万: { base: "まん", irregular: {} },
   億: { base: "おく", irregular: {} },
-  /* 兆 takes the small tsu after 一 and 八, the way 百 and 千 take theirs. */
-  兆: { base: "ちょう", irregular: { 1: "いっちょう", 8: "はっちょう", 10: "じゅっちょう" } },
-  京: { base: "けい", irregular: {} },
+  兆: { base: "ちょう", irregular: {} },
 };
 
 /** One unit with the count in front of it, sound changes applied. */
@@ -261,7 +253,10 @@ function readUnit(count: number, kanji: string): string {
   if (irregular) return irregular;
   /* 十 and 百 and 千 leave their one unsaid; the myriads say it. */
   const implied = count === 1 && ["十", "百", "千"].includes(kanji);
-  return implied ? unit.base : `${readBelowMyriad(count)}${unit.base}`;
+  if (implied) return unit.base;
+  const said = readBelowMyriad(count);
+  /* 兆 takes a small tsu from a count that ends in いち, はち or じゅう: じゅういっちょう. */
+  return `${kanji === "兆" ? said.replace(/(いち|はち|じゅう)$/, (end) => `${end.slice(0, -1)}っ`) : said}${unit.base}`;
 }
 
 function readBelowMyriad(value: number): string {
