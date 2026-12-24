@@ -287,7 +287,7 @@ describe("forms a learner meets early", () => {
     expect(has(written, base, wordClass)).toBe(true);
   });
 
-  it.each(["強かった", "つよかった", "よく", "さい", "うるさい", "とうた"])(
+  it.each(["強かった", "つよかった", "よく", "さい", "うるさい", "とうた", "靴下さい", "天下さい"])(
     "offers no いい, 問う or くださる for %s",
     (text) => {
       const bases = dictionaryForms(text).map((form) => form.base);

@@ -245,7 +245,7 @@ function exceptionRules(): Rule[] {
     rules.push({ from: `うた${suffix}`, to: "う", gives: godan, accepts: [], after: asked });
   for (const ending of ["", ...STEM_ENDINGS.map((one) => one.ending)]) {
     const accepts = STEM_ENDINGS.find((one) => one.ending === ending)?.accepts ?? [];
-    rules.push({ from: `い${ending}`, to: "る", gives: godan, accepts, after: /(くだ|下)さ$/ });
+    rules.push({ from: `い${ending}`, to: "る", gives: godan, accepts, after: /(くだ|(^|[てでを])下)さ$/ });
   }
   return rules;
 }
