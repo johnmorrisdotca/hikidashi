@@ -14,6 +14,7 @@ All notable changes to this project are written here. The format follows
 ### Changed
 
 - The demo, the builder and the embed pages carry the family's page header and credit line, from Kazoku UI. デモ、埋め込みコードの作成ページ、埋め込みページに、関連パッケージ共通のヘッダーとクレジット行を付けました。
+- The site has a site map, so search engines can find every page. サイトマップを追加し、検索エンジンがすべてのページを見つけられるようにしました。
 - The README is now in English and Japanese and fits npm's length limit; the longer detail moved to the guides. The package keywords are filled in. README を英語と日本語の二言語にし、npm の文字数の上限に収まる長さにしました。詳しい説明はガイドに移しました。パッケージのキーワードも整えました。
 
 ### Fixed
