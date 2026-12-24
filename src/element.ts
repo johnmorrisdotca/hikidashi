@@ -64,6 +64,7 @@ class TextTool extends ElementBase {
   #widthOwned = false;
   #labelBefore: { role: string | null; label: string | null } | null = null;
   #upgrading = false;
+  #drawn = 0;
   protected kind: "furigana" | "era" | "numerals" = "furigana";
   /** The structured conversion result, or null for invalid input. */
   get result(): HikidashiResult {
@@ -168,6 +169,8 @@ class TextTool extends ElementBase {
     }
   }
   #render(): void {
+    /* A listener may change the element while it is drawing: only the newest drawing calls the host. */
+    const drawing = ++this.#drawn;
     this.#frame();
     const doc = this.ownerDocument;
     const output = doc.createElement("div");
@@ -235,14 +238,14 @@ class TextTool extends ElementBase {
       output.textContent = unreadable;
       this.replaceChildren(style, output);
       this.#emit("hikidashi-error", { message: unreadable });
-      this.#options.onError?.({ message: unreadable });
+      if (drawing === this.#drawn) this.#options.onError?.({ message: unreadable });
       return;
     }
     this.replaceChildren(style, output);
     this.#emit("hikidashi-change", { valid: true });
     this.#emit("hikidashi-load", { valid: true });
     /* The host's callbacks come last, so that one that throws leaves the element and its events whole. */
-    this.#options.onChange?.(result);
+    if (drawing === this.#drawn) this.#options.onChange?.(result);
   }
   #emit(type: string, detail: object): void {
     this.dispatchEvent(

@@ -202,3 +202,29 @@ describe("mistakes found in review", () => {
     expect(errors).not.toHaveBeenCalled();
   });
 });
+
+describe("a listener that changes the value", () => {
+  it("leaves the host's callback with the newest result only", () => {
+    const tool = new HikidashiEra();
+    document.body.append(tool);
+    const onChange = vi.fn();
+    tool.options = { onChange };
+    tool.addEventListener("hikidashi-change", () => {
+      if (tool.value !== "1989-01-07") tool.value = "1989-01-07";
+    });
+    tool.value = "2019-05-01";
+    expect(onChange.mock.calls.map(([result]) => result.year)).toEqual([64]);
+  });
+
+  it("does not report an input that has already been corrected", () => {
+    const tool = new HikidashiEra();
+    document.body.append(tool);
+    const onError = vi.fn();
+    tool.options = { onError };
+    tool.addEventListener("hikidashi-error", () => {
+      if (tool.value !== "1989") tool.value = "1989";
+    });
+    tool.value = "no";
+    expect(onError).not.toHaveBeenCalled();
+  });
+});
