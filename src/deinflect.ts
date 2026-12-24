@@ -21,6 +21,8 @@
  * (which do not conjugate onto themselves).
  */
 
+import { composeKana } from "./kana.ts";
+
 /**
  * The kinds of word a conjugated form can come from, each named by itself: `godan` and `ichidan` verbs, `iAdjective`,
  * and the two irregular verbs `suru` (する) and `kuru` (来る). Compare a `WordClass` with these rather than with a
@@ -112,6 +114,7 @@ const STEM_ENDINGS: { ending: string; accepts: readonly Tag[] }[] = [
 /* Endings on the a-row (godan) or the stem (ichidan): the negative, passive, causative. */
 const NEGATIVE_ENDINGS: { ending: string; accepts: readonly Tag[] }[] = [
   { ending: "ない", accepts: [iAdjective] },
+  { ending: "ないで", accepts: [] },
   { ending: "れる", accepts: [ichidan] },
   { ending: "せる", accepts: [ichidan] },
 ];
@@ -151,6 +154,7 @@ function ichidanRules(): Rule[] {
   const rules: Rule[] = [];
   for (const { ending, accepts } of STEM_ENDINGS) rules.push({ from: ending, to: "る", gives: ichidan, accepts });
   rules.push({ from: "ない", to: "る", gives: ichidan, accepts: [iAdjective] });
+  rules.push({ from: "ないで", to: "る", gives: ichidan, accepts: [] });
   rules.push({ from: "られる", to: "る", gives: ichidan, accepts: [ichidan] });
   rules.push({ from: "させる", to: "る", gives: ichidan, accepts: [ichidan] });
   rules.push({ from: "れば", to: "る", gives: ichidan, accepts: [] });
@@ -171,6 +175,8 @@ function adjectiveRules(): Rule[] {
     { from: "かったら", to: "い", gives: iAdjective, accepts: [] },
     { from: "くない", to: "い", gives: iAdjective, accepts: [iAdjective] },
     { from: "くて", to: "い", gives: iAdjective, accepts: [] },
+    { from: "くても", to: "い", gives: iAdjective, accepts: [] },
+    { from: "かったり", to: "い", gives: iAdjective, accepts: [] },
     { from: "く", to: "い", gives: iAdjective, accepts: [] },
     { from: "ければ", to: "い", gives: iAdjective, accepts: [] },
   ];
@@ -181,6 +187,7 @@ function irregularRules(): Rule[] {
   const forms: { ending: string; accepts: readonly Tag[] }[] = [
     ...STEM_ENDINGS,
     { ending: "ない", accepts: [iAdjective] },
+    { ending: "ないで", accepts: [] },
     { ending: "て", accepts: [TE] },
     { ending: "ても", accepts: [] },
     { ending: "た", accepts: [] },
@@ -200,10 +207,11 @@ function irregularRules(): Rule[] {
   rules.push({ from: "来られる", to: "来る", gives: kuru, accepts: [ichidan] });
   rules.push({ from: "来させる", to: "来る", gives: kuru, accepts: [ichidan] });
   /* 来る is often written in kana, and its stem changes with the ending: き, こ, く. Only after kana (持ってきた), or alone (きた): after a kanji, 行きました is 行く and never 行くる. */
-  for (const { ending, accepts } of forms.filter((form) => form.ending !== "ない" && form.ending !== "よう")) {
+  for (const { ending, accepts } of forms.filter((form) => !form.ending.startsWith("ない") && form.ending !== "よう")) {
     rules.push({ from: `き${ending}`, to: "くる", gives: kuru, accepts, afterKana: true });
   }
   rules.push({ from: "こない", to: "くる", gives: kuru, accepts: [iAdjective], afterKana: true });
+  rules.push({ from: "こないで", to: "くる", gives: kuru, accepts: [], afterKana: true });
   rules.push({ from: "こよう", to: "くる", gives: kuru, accepts: [], afterKana: true });
   rules.push({ from: "こられる", to: "くる", gives: kuru, accepts: [ichidan], afterKana: true });
   rules.push({ from: "こさせる", to: "くる", gives: kuru, accepts: [ichidan], afterKana: true });
@@ -221,8 +229,8 @@ for (const rule of RULES) {
 }
 
 /**
- * The longest ending, in characters, that any rule strips, so a caller matching words in running text knows how far
- * past a dictionary word to look for its conjugation.
+ * The longest ending, in characters, that any one rule strips. A caller matching words in running text looks at least
+ * this far past a dictionary word for its conjugation; a chain of endings (させられませんでした) is longer.
  *
  * @example
  * ```ts
@@ -259,8 +267,8 @@ export function followsAsVerbStem(following: string): boolean {
   return STEM_ONLY_ENDINGS.some((ending) => following.startsWith(ending));
 }
 
-/* Deep enough for 食べさせられませんでした; a chain never needs more. */
-const MAX_STEPS = 5;
+/* Deep enough for 食べさせられていたくなかった: past, negative, wanting, いる, te, passive, causative. */
+const MAX_STEPS = 8;
 
 type Step = { term: string; tag: Tag | null; outer: number };
 
@@ -288,7 +296,7 @@ type Step = { term: string; tag: Tag | null; outer: number };
  */
 export function dictionaryForms(written: string): Deinflection[] {
   const found = new Map<string, Deinflection & { outer: number; steps: number }>();
-  let frontier: Step[] = [{ term: written, tag: null, outer: 0 }];
+  let frontier: Step[] = [{ term: composeKana(String(written ?? "")), tag: null, outer: 0 }];
   for (let step = 0; step < MAX_STEPS && frontier.length > 0; step += 1) {
     const next: Step[] = [];
     for (const { term, tag, outer } of frontier) {
@@ -329,8 +337,9 @@ const LABELS: Record<WordClass, readonly RegExp[]> = {
  *
  * Reads plain labels (`"godan verb"`, `"ichidan verb"`, `"i-adjective"` or `"い adjective"`,
  * `"suru verb"` or `"する verb"`), and JMdict's tags (`v5k`, `v1`, `adj-i`, `vs-i`, `vk`), in any case.
- * A dictionary that lists 来る only as "an intransitive verb" is covered: a verb whose spelling
- * ends in 来る or くる is a 来る verb.
+ * A dictionary that lists 来る only as "an intransitive verb" is covered: a verb spelled with 来る at
+ * its end, or くる, てくる or でくる, is a 来る verb unless its parts of speech make it godan or ichidan
+ * (作る written つくる is not one).
  *
  * @param characters - The word as the dictionary spells it, such as 来る or 持ってくる.
  * @param partsOfSpeech - The parts of speech the dictionary lists for it, in its own wording or as JMdict tags.
@@ -350,7 +359,10 @@ export function wordClassesOf(characters: string, partsOfSpeech: readonly string
     parts.some((part) => LABELS[wordClass].some((label) => label.test(part))),
   );
   const spelledAsKuru =
-    /(来る|くる|來る)$/.test(characters) && parts.some((part) => /\bverb$/.test(part) || /^v(1|5|k)/.test(part));
+    /(来る|來る|^くる|[てで]くる)$/.test(characters) &&
+    !classes.includes(godan) &&
+    !classes.includes(ichidan) &&
+    parts.some((part) => /\bverb$/.test(part) || /^vk/.test(part));
   if (spelledAsKuru && !classes.includes(kuru)) classes.push(kuru);
   return classes;
 }

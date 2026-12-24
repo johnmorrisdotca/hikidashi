@@ -226,3 +226,32 @@ describe("reading a dictionary's tags", () => {
     expect(wordClassesOf("行く", [])).toEqual([]);
   });
 });
+
+describe("mistakes found in review", () => {
+  it.each([
+    ["書かないで", "書く", godan],
+    ["食べないで", "食べる", ichidan],
+    ["勉強しないで", "勉強する", suru],
+    ["来ないで", "来る", kuru],
+    ["こないで", "くる", kuru],
+    ["高くても", "高い", iAdjective],
+    ["食べなくても", "食べる", ichidan],
+    ["高かったり", "高い", iAdjective],
+    ["食べさせられていなかった", "食べる", ichidan],
+    ["食べさせられていたくなかった", "食べる", ichidan],
+    ["読んた\u3099", "読む", godan],
+  ])("%s is %s", (written, base, wordClass) => {
+    expect(has(written, base, wordClass)).toBe(true);
+  });
+
+  it("does not take a verb that only ends in くる for 来る", () => {
+    expect(wordClassesOf("つくる", ["v5r"])).toEqual([godan]);
+    expect(wordClassesOf("おくる", ["transitive verb"])).toEqual([]);
+    expect(wordClassesOf("くる", ["intransitive verb"])).toEqual([kuru]);
+    expect(wordClassesOf("飛んでくる", ["intransitive verb"])).toEqual([kuru]);
+  });
+
+  it("finds nothing, and does not throw, for what is not text", () => {
+    expect(dictionaryForms(undefined as unknown as string)).toEqual([]);
+  });
+});

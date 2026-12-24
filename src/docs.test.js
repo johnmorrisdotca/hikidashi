@@ -136,8 +136,8 @@ describe("the README's promises", () => {
     expect(limits).toContain(EXTRACT_LIMITS.candidates.toLocaleString("en-US"));
     expect(limits).toContain(`${ALIGN_LIMITS.word} characters; its reading ${ALIGN_LIMITS.reading}`);
     expect(LONGEST_ENDING).toBeGreaterThan(0);
-    expect(readFileSync("src/deinflect.ts", "utf8")).toContain("const MAX_STEPS = 5;");
-    expect(limits).toContain("5 endings deep");
+    expect(readFileSync("src/deinflect.ts", "utf8")).toContain("const MAX_STEPS = 8;");
+    expect(limits).toContain("8 endings deep");
     expect(readFileSync("src/wareki.ts", "utf8")).toContain("const OPEN_ERA_LIMIT = 99;");
     expect(limits).toContain("1 to 99");
   });

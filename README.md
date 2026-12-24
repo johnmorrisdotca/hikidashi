@@ -433,7 +433,7 @@ All of these are held by tests, and the ones with a name are exported.
 | The longest word matched<br>照合する最長の単語 | 8 characters, and the ending a sentence can put on it<br>8文字に、文の中で付く語尾を加えた長さです。 | `EXTRACT_LIMITS.wordLength`, `LONGEST_ENDING` |
 | Candidates asked of a dictionary<br>辞書に問い合わせる候補 | 4,000 | `EXTRACT_LIMITS.candidates` |
 | A word to align<br>読みを割り当てる単語 | 64 characters; its reading 256<br>単語は64文字、読みは256文字です。 | `ALIGN_LIMITS` |
-| A conjugation chain<br>活用語尾の連なり | 5 endings deep<br>語尾を5つまでさかのぼります。 | `dictionaryForms` |
+| A conjugation chain<br>活用語尾の連なり | 8 endings deep<br>語尾を8つまでさかのぼります。 | `dictionaryForms` |
 
 The matching is bounded, not exponential: a word of repeated kana that no reading fits is refused in no time, and a paste of the longest length is read in a moment.
 
