@@ -1,3 +1,10 @@
+/**
+ * カスタム要素: custom elements that show furigana, a Japanese era year or a numeral on a page.
+ *
+ * ふりがな、元号の年、漢数字の結果をページに表示するカスタム要素です。
+ *
+ * @packageDocumentation
+ */
 import { segmentWord, type WordSegment } from "./align.ts";
 import { parseEnglishNumber, parseJapaneseNumber, readJapaneseNumber, writeJapaneseNumber } from "./numerals.ts";
 import {
