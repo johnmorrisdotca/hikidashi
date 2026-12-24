@@ -309,3 +309,10 @@ describe("writing the first year", () => {
     expect(formatEraYearRomaji(first)).toBe("Reiwa 1");
   });
 });
+
+describe("a Date past the years that can be written", () => {
+  it("is not read by its first four digits", () => {
+    expect(eraOnDate(new Date(18690, 0, 1))).toBeNull();
+    expect(eraOnDate(new Date(20200, 0, 1))).toBeNull();
+  });
+});

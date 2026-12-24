@@ -8,8 +8,9 @@
  * (`formatEraYearJapanese`).
  *
  * Five eras, back to 明治. Not because the earlier ones do not exist, since there are two hundred and
- * more, but because 1868 is where the modern calendar begins, and a date before it is a history
- * question rather than a reading one. Every date here is in the Gregorian calendar.
+ * more, but because a date before 1868 is a history question rather than a reading one. Every date here
+ * is in the Gregorian calendar, which Japan adopted in 1873: a date written before then is in the old
+ * lunar calendar and has to be converted first.
  *
  * An era changes partway through a Western year, so a year can belong to two of them: 1989 is 昭和64
  * until 7 January and 平成1 from the 8th. `eraYearsOf` answers with both; `eraOnDate` says which one a
@@ -43,7 +44,7 @@ export type JapaneseEra = {
    * answer rather than a missing one.
    */
   lastYear: number | null;
-  /** The era's first day, as `YYYY-MM-DD`: the day the emperor's reign, or for 明治 the name itself, began. */
+  /** The era's first day, as `YYYY-MM-DD`: the day the era's name came into force. */
   startDate: string;
   /** The era's last day, as `YYYY-MM-DD`: the day before the next era began. Null while it is still running. */
   endDate: string | null;
@@ -68,8 +69,9 @@ const OPEN_ERA_LIMIT = 99;
  * The five modern eras, oldest first: 明治, 大正, 昭和, 平成 and 令和.
  *
  * 明治 is dated from 23 October 1868, when the name was proclaimed; its years are counted as if it
- * began with 1868, so 明治1 is 1868 and 明治45 is 1912. Each later era begins the day the emperor
- * before it died, which is also the day the year number starts again from 元年.
+ * began with 1868, so 明治1 is 1868 and 明治45 is 1912. 大正 and 昭和 began the day the emperor before
+ * died, 平成 the day after, and 令和 the day after an abdication. The year number starts again from
+ * 元年 on an era's first day.
  *
  * @example
  * ```ts
@@ -291,7 +293,7 @@ function isoDay(date: string | Date): string | null {
   let month: number;
   let day: number;
   if (date instanceof Date) {
-    if (Number.isNaN(date.getTime())) return null;
+    if (Number.isNaN(date.getTime()) || date.getFullYear() > 9999) return null;
     year = date.getFullYear();
     month = date.getMonth() + 1;
     day = date.getDate();
