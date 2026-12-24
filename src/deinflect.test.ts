@@ -291,7 +291,7 @@ describe("forms a learner meets early", () => {
     "offers no いい, 問う or くださる for %s",
     (text) => {
       const bases = dictionaryForms(text).map((form) => form.base);
-      expect(bases.filter((base) => /いい$|問う$|くださる$/.test(base))).toEqual([]);
+      expect(bases.filter((base) => /いい$|問う$|くださる$|下さる$/.test(base))).toEqual([]);
     },
   );
 });
