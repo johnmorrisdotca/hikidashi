@@ -255,3 +255,13 @@ describe("mistakes found in review", () => {
     expect(dictionaryForms(undefined as unknown as string)).toEqual([]);
   });
 });
+
+describe("kana くる after に or また", () => {
+  it.each(["会いにくる", "見にくる", "遊びにくる", "またくる"])("%s is a 来る verb", (word) => {
+    expect(wordClassesOf(word, ["intransitive verb"])).toEqual([kuru]);
+  });
+
+  it.each(["つくる", "おくる", "めくる", "まくる", "ひったくる"])("%s is not", (word) => {
+    expect(wordClassesOf(word, ["transitive verb"])).toEqual([]);
+  });
+});

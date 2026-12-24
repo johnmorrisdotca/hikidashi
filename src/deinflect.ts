@@ -338,7 +338,7 @@ const LABELS: Record<WordClass, readonly RegExp[]> = {
  * Reads plain labels (`"godan verb"`, `"ichidan verb"`, `"i-adjective"` or `"い adjective"`,
  * `"suru verb"` or `"する verb"`), and JMdict's tags (`v5k`, `v1`, `adj-i`, `vs-i`, `vk`), in any case.
  * A dictionary that lists 来る only as "an intransitive verb" is covered: a verb spelled with 来る at
- * its end, or くる, てくる or でくる, is a 来る verb unless its parts of speech make it godan or ichidan
+ * its end, or くる, またくる, てくる, でくる or にくる, is a 来る verb unless its parts of speech make it godan or ichidan
  * (作る written つくる is not one).
  *
  * @param characters - The word as the dictionary spells it, such as 来る or 持ってくる.
@@ -359,7 +359,7 @@ export function wordClassesOf(characters: string, partsOfSpeech: readonly string
     parts.some((part) => LABELS[wordClass].some((label) => label.test(part))),
   );
   const spelledAsKuru =
-    /(来る|來る|^くる|[てで]くる)$/.test(characters) &&
+    /(来る|來る|^くる|[てでに]くる|^またくる)$/.test(characters) &&
     !classes.includes(godan) &&
     !classes.includes(ichidan) &&
     parts.some((part) => /\bverb$/.test(part) || /^vk/.test(part));
