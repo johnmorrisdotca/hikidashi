@@ -21,7 +21,7 @@ The drawer is `/wareki`, from 和暦 (*wareki*, the Japanese calendar).
 
 An era changes partway through a Western year, so the years 1912, 1926, 1989 and 2019 each begin one era and end another. `eraYearsOf` answers with both, newest first; `eraYearOf` gives the newest, which is how the year is usually written; `eraOnDate` says which a day is in, from `YYYY-MM-DD` or a `Date`.
 
-An era starts on the day it changes, and its first year, 元年 (*gannen*, "first year"), runs to 31 December; the number goes up every 1 January. 明治 is dated from 23 October 1868, when the name was proclaimed, and its years are counted as if it began with 1868. All dates are in the Gregorian calendar. Japan adopted it in 1873, so a date written before then is in the old lunar calendar and has to be converted first.
+A new era starts on the day of the change, and its first year, 元年 (*gannen*, "first year"), runs to 31 December; the number goes up every 1 January. 明治 is dated from 23 October 1868, when the name was proclaimed, and its years are counted as if it began with 1868. All dates are in the Gregorian calendar. Japan adopted it in 1873, so a date written before then is in the old lunar calendar and has to be converted first.
 
 `parseEraYear` reads kanji or Latin names, in any romanization (Showa, Shouwa, Shōwa), with half-width or full-width digits, with or without 年, and 元 for 1.
 
