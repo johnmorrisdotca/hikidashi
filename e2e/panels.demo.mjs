@@ -1,7 +1,7 @@
 // The six panels: type in each and read the answer, press an example, and read it in Japanese.
 import { expect, test } from "@playwright/test";
 
-import { at, open, tap, type } from "./demo.mjs";
+import { at, open, speak, tap, type } from "./demo.mjs";
 
 const answer = (page, name) => page.locator(at(`${name}-answer`));
 const call = (page, name) => page.locator(at(`${name}-call`));
@@ -131,7 +131,7 @@ test("an example fills the box, is shown pressed, and the answer follows", async
   await expect(answer(page, "align").locator(".segment")).toHaveCount(1);
 });
 
-test("in Japanese the panels' words and answers are Japanese, and the choice is kept", async ({ page }) => {
+test("in Japanese the panels' words and answers are Japanese, and the choice is kept", async ({ page }, testInfo) => {
   const errors = await open(page, "?lang=ja");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.locator(at("wareki-panel"))).toContainText("元号の年");
@@ -140,7 +140,7 @@ test("in Japanese the panels' words and answers are Japanese, and the choice is 
   await expect(answer(page, "deinflect").locator("dd").first()).toHaveText("五段動詞");
   await expect(answer(page, "extract")).toContainText("25文字、単語6、漢字11");
   await expect(answer(page, "difficulty")).toContainText("点数");
-  await page.locator('[data-lang="en"]').click();
+  await speak(page, "en", testInfo);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(answer(page, "wareki")).toContainText("Reiwa");
   await expect(answer(page, "extract")).toContainText("Characters 25, words 6, kanji 11");

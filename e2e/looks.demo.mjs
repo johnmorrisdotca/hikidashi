@@ -28,16 +28,23 @@ for (const scheme of ["light", "dark"]) {
   }
 }
 
-test("every button and field is a finger tall", async ({ page }) => {
+test("every button and field is a finger tall", async ({ page }, info) => {
   await open(page);
-  const small = await page.evaluate(() =>
-    [...document.querySelectorAll("main button, main input, main textarea, nav a, nav button")]
-      .filter((one) => one.offsetParent !== null)
-      .map((one) => ({
-        name: one.textContent.trim() || one.id || one.dataset.lang,
-        ...one.getBoundingClientRect().toJSON(),
-      }))
-      .filter((one) => one.height < 43.5 || (one.width < 43.5 && one.name !== "")),
+  // A finger needs 44px; a mouse does not.
+  const finger = info.project.use.hasTouch === true ? 43.5 : 23.5;
+  const small = await page.evaluate(
+    (finger) =>
+      // The header's short links ("API") are as tall as a finger and at least 24px wide.
+      [...document.querySelectorAll("main button, main input, main textarea, nav a, nav button")]
+        .filter((one) => one.offsetParent !== null)
+        .map((one) => ({
+          name: one.textContent.trim() || one.id || one.dataset.lang,
+          least: one.matches("header nav a") ? 23.5 : finger,
+          finger,
+          ...one.getBoundingClientRect().toJSON(),
+        }))
+        .filter((one) => one.height < one.finger || (one.width < one.least && one.name !== "")),
+    finger,
   );
   expect(small).toEqual([]);
 });

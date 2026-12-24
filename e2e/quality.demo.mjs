@@ -20,7 +20,8 @@ for (const { name, url, ready } of pages) {
       await page.goto(url);
       await expect(page.locator(ready)).toBeVisible();
 
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      // The preview frame of "Put it in your page" is the embed page, checked by the embed tests.
+      const { violations } = await new AxeBuilder({ page }).options({ iframes: name !== "demo" }).analyze();
       expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
     });
   }
