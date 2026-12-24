@@ -111,3 +111,10 @@ describe("characters past the first block", () => {
     expect(sentenceDifficulty("がぎ".normalize("NFD"), new Map())).toBe(2);
   });
 });
+
+describe("Han signs that are not kanji", () => {
+  it.each(["々", "〇", "〻", "〡", "〩", "〸", "〺", "⺀", "⼀", "⿕"])("does not count %s", (sign) => {
+    expect(kanjiIn(sign)).toEqual([]);
+    expect(sentenceDifficulty(sign, new Map())).toBe(1);
+  });
+});

@@ -15,6 +15,9 @@
 
 import { KANJI } from "./kana.ts";
 
+/* Han by script and not kanji: 〻, the Suzhou numerals, the radicals and the marks past U+16FE0. */
+const SIGNS = /[〻〡-〩〸-〺⺀-⿟\u{16fe0}-\u{16fff}]/u;
+
 /**
  * What your dictionary knows about a kanji, which `kanjiCost` turns into a cost. KANJIDIC2 holds both fields.
  *
@@ -80,8 +83,8 @@ export function kanjiCost(entry: KanjiDifficultySource | null | undefined): numb
  * Every kanji in the text, once each, in the order they appear. Kana, punctuation and 々 are not kanji.
  *
  * @param text - Any text.
- * @returns The distinct kanji (every Han character but 々 and 〇, 𠮟 included), first appearance first; an empty list
- * when there are none.
+ * @returns The distinct kanji (Han characters, 𠮟 included, but not 々, 〇, 〻, the Suzhou numerals or the
+ * radicals), first appearance first; an empty list when there are none.
  * @example
  * ```ts
  * import { kanjiIn } from "@johnmorrisdotca/hikidashi/difficulty";
@@ -92,7 +95,7 @@ export function kanjiCost(entry: KanjiDifficultySource | null | undefined): numb
 export function kanjiIn(text: string): string[] {
   const seen = new Set<string>();
   for (const character of String(text ?? "")) {
-    if (KANJI.test(character)) seen.add(character);
+    if (KANJI.test(character) && !SIGNS.test(character)) seen.add(character);
   }
   return [...seen];
 }
