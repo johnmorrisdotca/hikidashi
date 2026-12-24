@@ -28,9 +28,9 @@ All notable changes to this project are written here. The format follows
 - Text that stores voicing marks as separate characters, as Mac file names do, is read like other text. A variation selector stays with its kanji. / 濁点や半濁点が別の文字になっている文章（Mac のファイル名など）も、ふつうの文章と同じように読めるようになりました。異体字セレクタは直前の漢字と切り離しません。
 - `kanjiIn` and `sentenceDifficulty` count 𠮟 and other kanji outside Unicode's basic range as kanji. / `kanjiIn` と `sentenceDifficulty` は、「𠮟」のような基本の範囲外の漢字も、漢字として数えるようになりました。
 - `eraOnDate` answers null for a Date past the year 9999. / `eraOnDate` は、9999年より後の `Date` に null を返すようになりました。
-- `parseJapaneseNumber` reads kanji digits written one by one, when there are four or more or a 〇 is among them: 一九八九 is 1989 and 二〇二六 is 2026. Two or three without 〇 stay unanswered, since 二三日 is "two or three days" and 一二三 can be a name. / `parseJapaneseNumber` は、四字以上か「〇」を含む漢数字の並びを一字ずつ読みます。「一九八九」は1989、「二〇二六」は2026です。「〇」のない二、三字は読みません。「二三日」は「2、3日」の意味で、「一二三」は名前のこともあるからです。
-- `dictionaryForms` also turns back よかった to いい (and かっこよかった to かっこいい), 問うた to 問う, and ください to くださる. / `dictionaryForms` は、「よかった」を「いい」に、「問うた」を「問う」に、「ください」を「くださる」に戻せるようになりました。
-- The elements keep properties set before they were registered. An error in your `onChange` is no longer shown as bad input. `onChange` and `onError` are now called after the events, and only for the newest value. / カスタム要素は、タグを登録する前に設定した値を残すようになりました。`onChange` の中でエラーが起きても、入力の間違いとして表示しなくなりました。`onChange` と `onError` はイベントのあとに呼び、一番新しい値の分だけ呼びます。
+- `parseJapaneseNumber` reads kanji digits written one by one, when there are four or more or a 〇 is among them: 一九八九 is 1989 and 二〇二六 is 2026. Two or three without 〇 stay unanswered, since 二三日 is "two or three days" and 一二三 can be a name. / `parseJapaneseNumber` は、漢数字が四字以上並ぶときや「〇」を含むときは、一字ずつ読むようになりました。「一九八九」は1989、「二〇二六」は2026です。「〇」のない二、三字は読みません。「二三日」は「2、3日」の意味で、「一二三」は名前のこともあるからです。
+- `dictionaryForms` also turns back よかった to いい (and かっこよかった to かっこいい), 問うた to 問う, and ください to くださる. / `dictionaryForms` は、「よかった」を「いい」に（「かっこよかった」は「かっこいい」に）、「問うた」を「問う」に、「ください」を「くださる」に戻せるようになりました。
+- The elements keep properties set before they were registered. An error in your `onChange` is no longer shown as bad input. `onChange` and `onError` are now called after the events, and only for the newest value. / カスタム要素は、タグを登録する前に設定した値を残すようになりました。`onChange` の中でエラーが起きても、入力の間違いとして表示しなくなりました。`onChange` と `onError` は、イベントのあとで、いちばん新しい値についてだけ呼ぶようになりました。
 
 ## [1.5.0] - 2026-12-15
 

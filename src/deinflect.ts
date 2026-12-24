@@ -17,7 +17,7 @@
  *
  * Covered: godan and ichidan verbs, い adjectives, and the two irregular verbs する and 来る, in the
  * polite, negative, past, te, conditional, volitional, passive, causative, potential and
- * "wanting" forms and chains of them. Not covered: the imperative, keigo verbs but for ください, and な
+ * "wanting" forms and chains of them. Not covered: the imperative, keigo verbs except ください, and な
  * adjectives (which do not conjugate onto themselves).
  */
 

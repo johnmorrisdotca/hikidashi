@@ -49,7 +49,7 @@ There is deliberately no rule that reads a bare stem as its verb: 東京行き i
 
 **Covered:** the polite, negative, past, te, conditional, volitional, passive, causative and potential forms and chains of them (食べさせられませんでした), the "wanting" form (行きたい), する and 来る, and 来る written in kana after kana (持ってきた).
 
-**Not covered:** the imperative, keigo verbs (but for ください), and な adjectives, which do not conjugate onto themselves.
+**Not covered:** the imperative, keigo verbs (except ください), and な adjectives, which do not conjugate onto themselves.
 
 ## Reading alignment
 

@@ -429,7 +429,7 @@ All of these are held by tests, and the ones with a name are exported.
 | Eras<br>元号 | the five modern eras, 明治 (1868) to 令和; nothing before<br>明治（1868年）から令和までの五つの元号です。それより前は対象外です。 | `JAPANESE_ERAS` |
 | Years of the era still running<br>いまも続いている元号の年 | 1 to 99 | `eraYearsOf`, `westernYearFor` |
 | Numbers<br>数値 | whole numbers from 0 to 9,007,199,254,740,991<br>0 から 9,007,199,254,740,991 までの整数です。 | `LARGEST_JAPANESE_NUMBER` |
-| Kanji digits side by side<br>並んだ漢数字 | read place by place when four or more, or with a 〇 (一九八九, 二〇二六); two or three are not, as 二三日 is "two or three days" and 一二三 can be a name<br>四字以上か「〇」を含めば一字ずつ読みます（一九八九、二〇二六）。二、三字は読みません。「二三日」は「2、3日」の意味で、「一二三」は名前のこともあるからです。 | `parseJapaneseNumber` |
+| Kanji digits side by side<br>並んだ漢数字 | read place by place when four or more, or with a 〇 (一九八九, 二〇二六); two or three are not, as 二三日 is "two or three days" and 一二三 can be a name<br>四字以上並ぶか「〇」を含むときは、一字ずつ読みます（一九八九、二〇二六）。「〇」のない二、三字は読みません。「二三日」は「2、3日」の意味で、「一二三」は名前のこともあるからです。 | `parseJapaneseNumber` |
 | A pasted text<br>貼り付けた文章 | read to 20,000 characters, then cut, and `stats.truncated` says so<br>20,000文字まで読み、それを超えると切り詰めて `stats.truncated` で知らせます。 | `EXTRACT_LIMITS.characters` |
 | The longest word matched<br>照合する最長の単語 | 8 characters, and the ending a sentence can put on it<br>8文字に、文の中で付く語尾を加えた長さです。 | `EXTRACT_LIMITS.wordLength`, `LONGEST_ENDING` |
 | Candidates asked of a dictionary<br>辞書に問い合わせる候補 | 4,000 | `EXTRACT_LIMITS.candidates` |
