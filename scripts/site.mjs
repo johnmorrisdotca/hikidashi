@@ -103,7 +103,6 @@ publishThumbnails(".", "site");
 // The API reference, made from the source: every export of every entry point.
 writeFileSync("site/api.css", API_CSS);
 writeFileSync("site/api.html", apiPage({ id, name: "Hikidashi", icon: ICON }));
-console.log("site/ is ready: serve it, or let the Pages workflow publish it.");
 
 writeFileSync(
   "site/family-embed-builder.js",
@@ -152,7 +151,6 @@ for (const tool of ["furigana", "era", "numerals"])
       ),
     }),
   );
-for (const file of ["builder.js", "builder.css"]) cpSync(`demo/${file}`, `site/${file}`);
 
 const bundle = (options) => build({ bundle: true, format: "esm", minify: true, logLevel: "silent", ...options });
 await bundle({

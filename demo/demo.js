@@ -5,7 +5,7 @@
 
 import { segmentWord } from "./dist/align.js";
 import { dictionaryForms } from "./dist/deinflect.js";
-import { kanjiCost, kanjiIn, sentenceDifficulty } from "./dist/difficulty.js";
+import { kanjiCost, kanjiIn, sentenceDifficulty, UNKNOWN_KANJI_COST } from "./dist/difficulty.js";
 import { extractFromText } from "./dist/extract.js";
 import { parseEnglishNumber, parseJapaneseNumber, readJapaneseNumber, writeJapaneseNumber } from "./dist/numerals.js";
 import { eraOnDate, eraYearsOf, formatEraYearJapanese, formatEraYearRomaji, parseEraYear } from "./dist/wareki.js";
@@ -274,9 +274,9 @@ function difficulty() {
   const out = $("difficulty-answer");
   const score = sentenceDifficulty(text, COSTS);
   const found = kanjiIn(text);
-  const length = Array.from(text).length;
+  const length = Array.from(text.replace(/\p{M}/gu, "")).length;
   const hardest = found.reduce(
-    (worst, one) => ((COSTS.get(one) ?? 20) > (COSTS.get(worst) ?? 20) ? one : worst),
+    (worst, one) => ((COSTS.get(one) ?? UNKNOWN_KANJI_COST) > (COSTS.get(worst) ?? UNKNOWN_KANJI_COST) ? one : worst),
     found[0] ?? "",
   );
   const pairs = [
