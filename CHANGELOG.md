@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25
+
 ### Added
 
 - The demo has "Put it in your page": choose a tool, a size and a theme, see the result and copy the code for HTML, an ES module, React, Vue or an iframe. デモに「自分のページに入れる」を追加しました。ツール、大きさ、配色を選んで結果を確かめ、HTML、ES モジュール、React、Vue、iframe 用のコードをコピーできます。
