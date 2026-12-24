@@ -1,9 +1,9 @@
-// The Help switch in the family header: see the top of scripts/family-template.mjs.
+// The Help switch in the family header: see Kazoku UI's family template.
 import { expect, test } from "@playwright/test";
 
 import { open } from "./demo.mjs";
 
-// The Help switch in the family header (scripts/family-template.mjs): off, the page is as it was; on, every
+// The Help switch in the family header (Kazoku UI's family template): off, the page is as it was; on, every
 // option row says in one line what it does, in the page's language, and every control in it has hover words.
 test("Help is off at first, and on it shows a line under each option row, in either language, without resizing an answer", async ({
   page,
