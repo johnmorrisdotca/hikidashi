@@ -1,8 +1,8 @@
 ---
-title: 引き出しの早見表と使用例
+title: 引き出しのリファレンスと使用例
 section: explanation
 order: 3
-description: それぞれの引き出しの基本的な呼び出しと、読みの割り当て、文章からの抽出、文の難しさの使用例です。
+description: それぞれの引き出しの基本的な呼び出し方と、読みの割り当て、文章からの抽出、文の難しさの使用例をまとめています。
 ---
 
 ## 使用例
@@ -33,7 +33,7 @@ null
 { word: '食べる', reading: 'たべる' }
 ```
 
-辞書がなければ、日差しの日差のように続いた漢字は分けずにまとめておきます。漢字の読みを調べる関数を `segmentWord` に渡すと、区切りがはっきりしているところで分けます。日本陸軍では、日本は「にほん」をまとめて受け持ち、陸と軍にはそれぞれの読みが付きます。漢字だけの並びには `segmentCompound` を使います。同じ `WordSegment` のオブジェクトを返し、`text` に一字以上の漢字、`reading` にその読みが入ります。全体を分けきれる場合は、送りがなを除いた訓の語幹も使います。一部だけを分ける場合、`segmentWord` が語幹だけの読みを認めるのは、最後の漢字にその送りがなが続くとき（梅雨明けなど）に限ります。KANJIDIC2 の読みを使うと、どちらの関数も明後日（あさって）は分けません。漢字一字ごとの文字列が必要で、分け方が一通りに決まる場合は `shareCompound` を使います。
+辞書がない場合、「日差し」の「日差」のように漢字が続く部分は、分けずにまとめたままになります。漢字の読みを調べる関数を `segmentWord` に渡すと、区切りがはっきりしているところで分けます。「日本陸軍」の場合、「日本」はまとめて「にほん」になり、「陸」と「軍」にはそれぞれの読みが付きます。漢字だけの並びには `segmentCompound` を使います。同じ形式の `WordSegment` オブジェクトを返し、`text` に一字以上の漢字、`reading` にその読みが入ります。全体を分けきれる場合は、送りがなを除いた訓の語幹も使えます。一部だけを分ける場合、`segmentWord` が語幹だけの読みを認めるのは、最後の漢字にその送りがなが続くとき（梅雨明けなど）に限ります。KANJIDIC2 の読みを使うと、どちらの関数も「明後日」（あさって）を分けずにまとめたままにします。漢字一字ごとの読みが必要で、分け方が一通りに決まる場合は `shareCompound` を使います。
 
 ```ts
 import { segmentCompound, segmentWord, shareCompound } from "@johnmorrisdotca/hikidashi/align";
@@ -59,7 +59,7 @@ console.log(shareCompound("今日", "きょう", readingsOf));        // the rea
 null
 ```
 
-まれに、全体でひとまとまりに読む単語を、漢字の一覧にある読みだけで分けてしまうことがあります。真正面を「まとも」と読むと、真（ま）と正面（とも）に分かれますが、正面を「とも」と読むことはありません。漢字一字ずつの決まりでは、これを義太夫（ぎだゆう）と区別できません。こちらは義（ぎ）と太夫（だゆう）に分けるのが正しい読み方です。そのため、漢字の並びの読みも呼び出し側から教えられます。並びの読みを返す関数（`RunReadings`）を `segmentWord` または `segmentCompound` の最後の引数に渡すと、分けた残りのまとまりを確認できたときだけ、一部を分けます（太夫は「だゆう」）。確認できないまとまりは残りと一緒のままで、全体を分けません。この引数を渡さなければ結果はこれまでと同じで、パッケージに辞書が入らないことも変わりません。まとまりは、その位置での音の変化も含めて問い合わせます。相撲の「すもう」は大相撲の「ずもう」も確認でき、ほかの漢字の前にあるまとまりは小さい「っ」で終わることがあります。送りがなの前の並びは書かれたとおりに問い合わせるので、巫山戯るでは巫山戯を調べ、「ふざけ」という答えになります。
+まれに、全体でひとまとまりに読むはずの単語が、漢字の読みの一覧だけをもとにすると分かれてしまうことがあります。「まとも」と読む「真正面」は、真（ま）と正面（とも）に分かれますが、正面を「とも」と読むことはありません。漢字一字ずつを見る決まりでは、これを「義太夫」（ぎだゆう）と区別できません。こちらは義（ぎ）と太夫（だゆう）に分けるのが正解です。そのため、漢字の並びの読みも、呼び出し側から指定できます。並びの読みを返す関数（`RunReadings`）を `segmentWord` または `segmentCompound` の最後の引数に渡すと、分けたあとに残るまとまりの読みが確認できた場合にだけ、一部を分けます（「太夫」が「だゆう」）。確認できないまとまりは残りの部分と切り離さず、並び全体を分けないままにします。この引数を渡さなければ結果はこれまでと同じで、パッケージに辞書が入らないことも変わりません。まとまりは、その位置での音の変化も含めて問い合わせます。「相撲」の読みとして「すもう」を返せば、「大相撲」の「ずもう」も確認できます。また、ほかの漢字の前にあるまとまりは、読みが小さい「っ」で終わることがあります。送りがなの前の並びは書かれたとおりに問い合わせるので、巫山戯るでは巫山戯を調べ、「ふざけ」という答えになります。
 
 ```ts
 import { segmentWord, type KanjiReadings, type RunReadings } from "@johnmorrisdotca/hikidashi/align";
@@ -87,7 +87,7 @@ console.log(parts("義太夫", "ぎだゆう", runReadingsOf));
 
 ### 貼り付けた文章から単語と漢字を取り出す
 
-本の1ページを貼り付けたとします。文章は決まった長さで切り、制御文字を取り除き、呼び出し側が持つ辞書と長いものから順に照らし合わせます。返るのは、辞書形の単語と漢字です。
+本の1ページを貼り付けたとします。文章は決まった長さで切り、制御文字を取り除き、呼び出し側が持つ辞書と、長い語から順に照らし合わせます。返ってくるのは、辞書形の単語と漢字です。
 
 ```ts
 import type { WordClass } from "@johnmorrisdotca/hikidashi/deinflect";
@@ -108,7 +108,7 @@ true
 
 ### やさしい例文を先に並べる
 
-文の難しさは、文の長さと、いちばん難しい漢字で決まります。漢字ごとの難しさは、手元の学年や使用頻度から呼び出し側が渡し、パッケージは点数を計算します。
+文の難しさは、文の長さと、いちばん難しい漢字で決まります。漢字ごとの難しさは、手元にある学年や使用頻度のデータをもとに呼び出し側が渡し、点数はパッケージが計算します。
 
 ```ts
 import { kanjiCost, sentenceDifficulty } from "@johnmorrisdotca/hikidashi/difficulty";
@@ -132,9 +132,9 @@ console.log(ranked);
 ]
 ```
 
-## 引き出し
+## 引き出しの中身
 
-それぞれの引き出しと、基本的な呼び出しです。答えの決め方と受け付けない場合は、ドキュメントの[各引き出しの仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html)にまとめています。関数ごとのページは[リファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/)にあります。
+各引き出しの基本的な呼び出し方を簡単に紹介します。答えの決め方と、受け付けないケースはすべて、ドキュメントの[それぞれの引き出しの仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html)にまとめています。関数ごとのページは[リファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/)にあります。
 
 ### 元号の年：`/wareki`
 
@@ -157,7 +157,7 @@ formatEraYearJapanese(eraYearOf(2019)!, { gannen: true }); // "令和元年"
 | 平成 | へいせい | 1989-01-08 | 2019-04-30 | 1〜31 |
 | 令和 | れいわ | 2019-05-01 | 継続中 | 1〜99 |
 
-元号は西暦の年の途中で変わるので、1912年、1926年、1989年、2019年は二つの元号にまたがります。`eraYearsOf` は両方を返し、`eraOnDate` はその日がどちらに入るかを返します。元号にない年（昭和65年）、暦にない日、明治より前は `null` です。詳しくは[リファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/wareki/index.html)をご覧ください。
+元号は西暦の年の途中で変わるので、1912年、1926年、1989年、2019年はそれぞれ二つの元号にまたがります。`eraYearsOf` は両方を返し、`eraOnDate` はその日がどちらに入るかを返します。その元号にない年（昭和65年）、暦にない日、明治より前は `null` になります。詳しくは[元号の年の仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html#元号の年)と[`/wareki` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/wareki/index.html)をご覧ください。
 
 ### 漢数字：`/numerals`
 
@@ -172,7 +172,7 @@ readJapaneseNumber(800);                       // "はっぴゃく"
 parseEnglishNumber("5 man");                   // 50000
 ```
 
-日本語では一万を単位に数える（万、億、兆）ので、120,000,000は一億二千万です。漢字、算用数字、その混ぜ書きを読み取り、数でないもの（万億、一二三、万だけ）には `null` を返します。対象は0から9,007,199,254,740,991までの整数です。詳しくは[リファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/numerals/index.html)をご覧ください。
+日本語では一万倍ごとに単位が変わる（万、億、兆）ので、120,000,000は一億二千万です。漢字、算用数字、その混ぜ書きを読み取り、数でないもの（万億、一二三、万だけ）には `null` を返します。扱えるのは0から9,007,199,254,740,991までの整数だけです。詳しくは[漢数字の仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html#漢数字)と[`/numerals` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/numerals/index.html)をご覧ください。
 
 ### 辞書形：`/deinflect`
 
@@ -184,11 +184,11 @@ dictionaryForms("食べませんでした");
 wordClassesOf("行く", ["v5k-s", "vi"]);       // ["godan"], from JMdict's tags
 ```
 
-文の中では「行きます」と書かれ、辞書には「行く」と載っています。`dictionaryForms` は、書かれた単語のもとになりうる辞書形を、可能性の高い順に、語の種類とともに挙げます。どれが実在するかは、`wordClassesOf` を通して手元の辞書で確かめます。命令形、敬語の動詞、な形容詞には対応していません。詳しくは[リファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/deinflect/index.html)をご覧ください。
+文章では「行きます」と書きますが、辞書には「行く」で載っています。`dictionaryForms` は、書かれた単語のもとになりうる辞書形を、可能性の高い順に、語の種類とともに挙げます。どれが実在するかは、`wordClassesOf` を通して手元の辞書で確かめます。命令形、敬語の動詞、な形容詞には対応していません。詳しくは[辞書形の仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html#辞書形)と[`/deinflect` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/deinflect/index.html)をご覧ください。
 
 ### 読みの割り当て：`/align`
 
-基本的な呼び出しと動きは、README の[読みの割り当て](../../../README.md#reading-alignment-align--読みの割り当て)をご覧ください。
+基本的な呼び出し方と動作は、README の[読みの割り当て](../../../README.md#reading-alignment-align--読みの割り当て)をご覧ください。
 
 ### 貼り付けた文章：`/extract`
 
@@ -201,7 +201,7 @@ extractFromText({ text: "先生と学校へ行きます", known });
 // { words: ["先生", "学校", "行く"], kanji: ["先", "生", "学", "校", "行"], stats: { characters: 10, … } }
 ```
 
-文章は保存しません。長さも信用せず、`EXTRACT_LIMITS.characters` で切ります。返るのは、手元の辞書（`known`）にあった単語の辞書形と、漢字一字ずつです。`wordCandidates` はデータベースに問い合わせる候補を挙げるので、貼り付け一回につき問い合わせは一回で済みます。詳しくは[手順](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/extract-words-from-a-paste.html)と[リファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/extract/index.html)をご覧ください。
+文章は保存しません。長さもそのまま信用せず、`EXTRACT_LIMITS.characters` の文字数で打ち切ります。返ってくるのは、手元の辞書（`known`）にあった単語の辞書形と、一字ずつの漢字です。`wordCandidates` はデータベースに問い合わせる候補を挙げるので、貼り付け一回につき問い合わせは一回で済みます。詳しくは[貼り付けた文の仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html#貼り付けた文)、[手順](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/extract-words-from-a-paste.html)、[`/extract` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/extract/index.html)をご覧ください。
 
 ### 文の難しさ：`/difficulty`
 
@@ -212,4 +212,4 @@ const costs = new Map([["水", kanjiCost({ grade: 1, frequencyRank: 223 })], ["�
 sentenceDifficulty("水を飲む。", costs);   // 14: five characters and three times the hardest kanji's 3
 ```
 
-点数は、文の長さに、いちばん難しい漢字の難しさの三倍を足したものです。そのため、かなだけの文が先に並びます。`kanjiCost` は、手元の学年や使用頻度の順位を1から20の難しさに変えます。表は同梱していません。詳しくは[リファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/difficulty/index.html)をご覧ください。
+点数は、文の長さに、いちばん難しい漢字の難しさの三倍を足したものです。そのため、かなだけの文が先に並びます。`kanjiCost` は、手元の学年や使用頻度の順位を1から20の難しさに変えます。学年や順位のデータは同梱していません。詳しくは[文の難しさの仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html#文の難しさ)と[`/difficulty` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/difficulty/index.html)をご覧ください。

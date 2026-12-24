@@ -168,7 +168,7 @@ Each picture is the real drawer, a panel of [the demo](https://johnmorrisdotca.g
 
 A script tag, an iframe, Vite, React, Vue, TypeScript and Node, each as a tested example to copy: [Use it in your project](docs/guides/use-in-your-project.md).
 
-script タグ、iframe、Vite、React、Vue、TypeScript、Node の使い方は、テスト済みのコピーできる例で紹介しています：[自分のプロジェクトで使う](docs/guides/ja/use-in-your-project.md)。
+script タグ、iframe、Vite、React、Vue、TypeScript、Node の使い方は、テスト済みで、そのままコピーして使える例で紹介しています：[自分のプロジェクトで使う](docs/guides/ja/use-in-your-project.md)。
 
 ### Install / インストール
 

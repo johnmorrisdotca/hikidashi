@@ -55,7 +55,7 @@ const credits = () =>
       en: [
         "The demo's kanji grades were checked against KANJIDIC2 (EDRDG, CC BY-SA 4.0). Its short dictionary was typed in by hand.",
       ],
-      ja: ["デモの漢字の学年は KANJIDIC2（EDRDG、CC BY-SA 4.0）で確認しました。短い辞書は手で書き込んだものです。"],
+      ja: ["デモの漢字の学年は KANJIDIC2（EDRDG、CC BY-SA 4.0）で確認しました。短い辞書は手作業で入力したものです。"],
     },
     { href: "https://github.com/johnmorrisdotca/hikidashi/blob/main/NOTICE.md" },
   );

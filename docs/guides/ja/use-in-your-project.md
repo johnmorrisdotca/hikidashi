@@ -2,14 +2,14 @@
 title: 自分のプロジェクトで使う
 section: how-to
 order: 6
-description: script タグ、iframe、Vite、React、Vue、TypeScript、Node の使い方を、テスト済みのコピーできる例で紹介します。
+description: script タグ、iframe、Vite、React、Vue、TypeScript、Node の使い方を、テスト済みで、そのままコピーして使える例で紹介します。
 ---
 
 下の例はどれもリポジトリにあるファイルです。変更を取り込む前に、配布用にまとめたパッケージで実際に動かして確かめているので、そのままコピーして使えます。
 
 ## script タグで使う
 
-CDN のモジュールを一つ読み込むと、どのページでもタグが使えます。`@1` はメジャーバージョンです。ほかに `<hikidashi-era>` と `<hikidashi-numerals>` があります。
+CDN のモジュールを一つ読み込むと、どのページでもタグが使えます。`@1` はメジャーバージョンです。タグはほかに `<hikidashi-era>` と `<hikidashi-numerals>` があります。
 
 ```html
 <!doctype html>
@@ -21,7 +21,7 @@ CDN のモジュールを一つ読み込むと、どのページでもタグが�
 
 ## iframe
 
-スクリプトを使えないページ向けです。枠の中では何も保存しません。高さは、ツールとクレジットの行が入る大きさです。
+スクリプトを使えないページ向けです。フレームは何も保存しません。高さは、ツールとその下のクレジット表示が収まる大きさです。
 
 ```html
 <!doctype html>
@@ -32,7 +32,7 @@ CDN のモジュールを一つ読み込むと、どのページでもタグが�
 
 ## Vite で使う
 
-パッケージをインストールし、この2つのファイルを同じ場所に置いて `vite` を実行します。
+パッケージをインストールし、次の2つのファイルを同じ場所に置いて `vite` を実行します。
 
 ```html
 <!doctype html>
@@ -57,7 +57,7 @@ document.querySelector("#tool")!.append(tool);
 
 ## React で使う
 
-コンポーネントと、それを配置するファイルです。ページには `<div id="tool"></div>` を置き、`main.tsx` を読み込みます。
+コンポーネントと、それをマウントするエントリーファイルです。ページには `<div id="tool"></div>` を置き、`main.tsx` を読み込みます。
 
 ```tsx
 import "@johnmorrisdotca/hikidashi/element/define";
@@ -98,7 +98,7 @@ createApp({
 
 ## TypeScript と Node で使う
 
-パッケージには型が付いています。文字列を扱う関数にはページは要りません。
+型定義はパッケージに含まれています。文字列を扱う関数は、ページがなくても使えます。
 
 ```ts no-run
 import { writeJapaneseNumber } from "@johnmorrisdotca/hikidashi/numerals";
