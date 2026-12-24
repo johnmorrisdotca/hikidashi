@@ -63,6 +63,7 @@ class TextTool extends ElementBase {
   #widthBefore: string | null = null;
   #widthOwned = false;
   #labelBefore: { role: string | null; label: string | null } | null = null;
+  #upgrading = false;
   protected kind: "furigana" | "era" | "numerals" = "furigana";
   /** The structured conversion result, or null for invalid input. */
   get result(): HikidashiResult {
@@ -108,10 +109,20 @@ class TextTool extends ElementBase {
     this.#write("label", value);
   }
   connectedCallback(): void {
+    /* A property set before the tag was defined hides the class's own: set it again through the class. */
+    this.#upgrading = true;
+    const tag = this.constructor as typeof HikidashiFurigana;
+    for (const name of [...tag.observedAttributes, "options"]) {
+      if (!Object.hasOwn(this, name)) continue;
+      const value: unknown = Reflect.get(this, name);
+      Reflect.deleteProperty(this, name);
+      Reflect.set(this, name, value);
+    }
+    this.#upgrading = false;
     this.#render();
   }
   attributeChangedCallback(): void {
-    if (this.isConnected) this.#render();
+    if (this.isConnected && !this.#upgrading) this.#render();
   }
   protected write(name: string, value: unknown): void {
     this.#write(name, value);
@@ -173,77 +184,70 @@ class TextTool extends ElementBase {
         ? "La saisie n'a pas pu être lue. Vérifiez la valeur."
         : "The input could not be read. Check the value.";
     let result: HikidashiResult = null;
-    try {
-      if (this.kind === "furigana") {
-        const text = this.getAttribute("text") ?? "食べる";
-        const reading = this.getAttribute("reading") ?? "たべる";
-        result = segmentWord(text, reading);
-        if (result !== null)
-          for (const part of result) {
-            if (part.kind !== "kanji") output.append(doc.createTextNode(part.text));
-            else {
-              const ruby = doc.createElement("ruby");
-              const rt = doc.createElement("rt");
-              const left = doc.createElement("rp");
-              const right = doc.createElement("rp");
-              ruby.append(doc.createTextNode(part.text));
-              left.textContent = "(";
-              right.textContent = ")";
-              rt.textContent = part.reading;
-              ruby.append(left, rt, right);
-              output.append(ruby);
-            }
+    if (this.kind === "furigana") {
+      const text = this.getAttribute("text") ?? "食べる";
+      const reading = this.getAttribute("reading") ?? "たべる";
+      result = segmentWord(text, reading);
+      if (result !== null)
+        for (const part of result) {
+          if (part.kind !== "kanji") output.append(doc.createTextNode(part.text));
+          else {
+            const ruby = doc.createElement("ruby");
+            const rt = doc.createElement("rt");
+            const left = doc.createElement("rp");
+            const right = doc.createElement("rp");
+            ruby.append(doc.createTextNode(part.text));
+            left.textContent = "(";
+            right.textContent = ")";
+            rt.textContent = part.reading;
+            ruby.append(left, rt, right);
+            output.append(ruby);
           }
-      } else if (this.kind === "era") {
-        const value = (this.getAttribute("value") ?? "2019-05-01").trim();
-        result = /^\d{4}-\d{2}-\d{2}$/.test(value)
-          ? eraOnDate(value)
-          : /^\d{4}$/.test(value)
-            ? eraYearOf(Number(value))
-            : parseEraYear(value);
-        if (result !== null)
-          output.textContent =
-            this.getAttribute("format") === "romaji"
-              ? formatEraYearRomaji(result)
-              : formatEraYearJapanese(result, { gannen: isOn(this.getAttribute("gannen"), true) });
-      } else {
-        const value = (this.getAttribute("value") ?? "12345").trim();
-        const mode = this.getAttribute("mode") ?? "write";
-        const number = parseJapaneseNumber(value) ?? parseEnglishNumber(value);
-        if (number !== null)
-          result =
-            mode === "parse"
-              ? number
-              : mode === "read"
-                ? readJapaneseNumber(number)
-                : writeJapaneseNumber(number, { formal: isOn(this.getAttribute("formal")) });
-        if (result !== null) output.textContent = String(result);
-      }
-      if (result === null) throw new RangeError(unreadable);
-      this.#result = result;
-      this.replaceChildren(style, output);
-      this.#options.onChange?.(result);
-      const detail = { kind: this.kind, valid: true };
-      this.dispatchEvent(new CustomEvent("hikidashi-change", { bubbles: true, composed: true, detail }));
-      this.dispatchEvent(new CustomEvent("hikidashi-load", { bubbles: true, composed: true, detail }));
-    } catch (error) {
-      this.#result = null;
-      const message = error instanceof Error ? error.message : String(error);
-      output.setAttribute("role", "status");
-      output.textContent = message;
-      this.replaceChildren(style, output);
-      this.#options.onError?.({ message });
-      this.dispatchEvent(
-        new CustomEvent("hikidashi-error", {
-          bubbles: true,
-          composed: true,
-          detail: {
-            kind: this.kind,
-            message: unreadable,
-          },
-        }),
-      );
+        }
+    } else if (this.kind === "era") {
+      const value = (this.getAttribute("value") ?? "2019-05-01").trim();
+      result = /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? eraOnDate(value)
+        : /^\d{4}$/.test(value)
+          ? eraYearOf(Number(value))
+          : parseEraYear(value);
+      if (result !== null)
+        output.textContent =
+          this.getAttribute("format") === "romaji"
+            ? formatEraYearRomaji(result)
+            : formatEraYearJapanese(result, { gannen: isOn(this.getAttribute("gannen"), true) });
+    } else {
+      const value = (this.getAttribute("value") ?? "12345").trim();
+      const mode = this.getAttribute("mode") ?? "write";
+      const number = parseJapaneseNumber(value) ?? parseEnglishNumber(value);
+      if (number !== null)
+        result =
+          mode === "parse"
+            ? number
+            : mode === "read"
+              ? readJapaneseNumber(number)
+              : writeJapaneseNumber(number, { formal: isOn(this.getAttribute("formal")) });
+      if (result !== null) output.textContent = String(result);
     }
+    this.#result = result;
+    if (result === null) {
+      output.setAttribute("role", "status");
+      output.textContent = unreadable;
+      this.replaceChildren(style, output);
+      this.#emit("hikidashi-error", { message: unreadable });
+      this.#options.onError?.({ message: unreadable });
+      return;
+    }
+    this.replaceChildren(style, output);
+    this.#emit("hikidashi-change", { valid: true });
+    this.#emit("hikidashi-load", { valid: true });
+    /* The host's callbacks come last, so that one that throws leaves the element and its events whole. */
+    this.#options.onChange?.(result);
+  }
+  #emit(type: string, detail: object): void {
+    this.dispatchEvent(
+      new CustomEvent(type, { bubbles: true, composed: true, detail: { kind: this.kind, ...detail } }),
+    );
   }
 }
 /**

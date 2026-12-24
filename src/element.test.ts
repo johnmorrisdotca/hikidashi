@@ -169,3 +169,36 @@ describe("using the text-tool elements", () => {
     expect(tool.hasAttribute("aria-label")).toBe(false);
   });
 });
+
+describe("mistakes found in review", () => {
+  it("keeps properties set before the element was registered", () => {
+    const early = document.createElement("late-era") as HikidashiEra;
+    const onChange = vi.fn();
+    early.options = { onChange };
+    early.value = "1989-01-07";
+    early.gannen = false;
+    document.body.append(early);
+    defineEra("late-era");
+    customElements.upgrade(early);
+
+    expect(early.getAttribute("value")).toBe("1989-01-07");
+    expect(early.querySelector(".hk-result")?.textContent).toBe("昭和64年");
+    expect(onChange).toHaveBeenLastCalledWith(early.result);
+  });
+
+  it("does not take a mistake in the host's callback for input it cannot read", () => {
+    const tool = new HikidashiEra();
+    const errors = vi.fn();
+    tool.addEventListener("hikidashi-error", errors);
+    document.body.append(tool);
+    tool.options = {
+      onChange: () => {
+        throw new Error("host");
+      },
+    };
+    expect(() => tool.connectedCallback()).toThrow("host");
+    expect(tool.result).toMatchObject({ year: 1 });
+    expect(tool.querySelector(".hk-result")?.textContent).toBe("令和元年");
+    expect(errors).not.toHaveBeenCalled();
+  });
+});
