@@ -15,7 +15,7 @@ const VALUES = {
 
 /** The frame's width and height at each size, in pixels: room for the tool and the credit line under it. */
 export const WIDTHS = { small: 320, medium: 480, large: 640 };
-export const HEIGHTS = { small: 120, medium: 140, large: 160 };
+export const HEIGHTS = { small: 140, medium: 140, large: 150 };
 
 export const USUAL = { tool: "furigana", size: "medium", theme: "auto", lang: "en" };
 
