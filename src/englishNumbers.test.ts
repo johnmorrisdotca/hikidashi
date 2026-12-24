@@ -99,6 +99,7 @@ describe("mistakes found in review", () => {
     ["1 man 5 thousand", 15_000],
     ["twenty one hundred", 2_100],
     ["100 five", 105],
+    ["1000 and 500", 1_500],
     ["twenty 5", 25],
     ["1,234,567", 1_234_567],
     ["zero thousand", 0],

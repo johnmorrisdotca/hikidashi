@@ -36,5 +36,6 @@ export const KANJI = /(?![々〇])\p{Script=Han}/u;
 
 /** Kana with a voicing mark written after it (か + ゙, as a macOS file name has it) as the one letter が. */
 export function composeKana(value: string): string {
+  if (!value.includes("\u3099") && !value.includes("\u309a")) return value;
   return value.replace(/[ぁ-ヿ][\u3099\u309a]/g, (pair) => pair.normalize("NFC"));
 }

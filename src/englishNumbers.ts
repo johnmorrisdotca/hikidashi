@@ -98,11 +98,12 @@ export function parseEnglishNumber(text: string): number | null {
   const written = String(text ?? "").trim();
   /* A sign, not the hyphen of twenty-five. */
   if (/^[-−–]/.test(written)) return null;
-  const tokens = written
+  /* A comma between digits is a thousands comma or a mistake; any other separates words. */
+  const spaced = written.includes(",")
+    ? written.replace(/(\d),(?=\d{3}(?!\d))/g, "$1").replace(/(?<!\d),|,(?!\d)/g, " ")
+    : written;
+  const tokens = spaced
     .toLowerCase()
-    /* A comma between digits is a thousands comma or a mistake; any other separates words. */
-    .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
-    .replace(/(?<!\d),|,(?!\d)/g, " ")
     .split(/[\s-]+/)
     .filter((token) => token.length > 0 && !FILLER.has(token));
 
@@ -146,7 +147,8 @@ export function parseEnglishNumber(text: string): number | null {
       next = 10;
     } else if (/^\d+(?:\.\d+)?$/.test(token)) {
       value = Number(token);
-      if (value > 0 && value % HUNDRED === 0) next = HUNDRED;
+      if (value >= 1000 && value % 1000 === 0) next = 1000;
+      else if (value > 0 && value % HUNDRED === 0) next = HUNDRED;
       else if (value >= 20 && value % 10 === 0) next = 10;
     }
     if (value === undefined || value >= room) return null;

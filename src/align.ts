@@ -176,8 +176,8 @@ function runsOf(word: string): { text: string; han: boolean }[] {
   const runs: { text: string; han: boolean }[] = [];
   for (const character of word) {
     const last = runs[runs.length - 1];
-    /* A variation selector or a mark stays with the character it follows. */
-    const han = last && /\p{M}/u.test(character) ? last.han : HAN.test(character);
+    /* A variation selector or a mark stays with the character it follows. None comes before U+0300. */
+    const han = last && character >= "\u3099" && /\p{M}/u.test(character) ? last.han : HAN.test(character);
     if (last && last.han === han) last.text += character;
     else runs.push({ text: character, han });
   }

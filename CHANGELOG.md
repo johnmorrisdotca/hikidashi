@@ -19,7 +19,7 @@ All notable changes to this project are written here. The format follows
 ### Fixed
 
 - Bold text in four Japanese guides no longer shows as literal asterisks. 日本語のガイド4ページで、太字の記号がそのまま表示される箇所を直しました。
-- `readJapaneseNumber` reads 兆 with its small っ after a number ending in one, eight or ten: 11兆 is じゅういっちょう. / `readJapaneseNumber` は、一、八、十で終わる数の兆を小さい「っ」で読みます。11兆は「じゅういっちょう」です。
+- `readJapaneseNumber` reads 兆 with its small っ after a number ending in one, eight or ten: 11兆 is じゅういっちょう. / `readJapaneseNumber` は、兆の前の数が一、八、十で終わるとき、小さい「っ」を使います。11兆は「じゅういっちょう」です。
 - `parseJapaneseNumber` answers null for units in the wrong order, such as 1万20000 or 十15, and no longer adds them. / `parseJapaneseNumber` は、1万20000 や 十15 のように単位の順がおかしい数を足しません。null を返します。
 - `parseEnglishNumber` multiplies large units: "five sen man" is 50,000,000. It refuses a minus sign, two numbers side by side ("nineteen eighty-four") and a comma that does not mark thousands. / `parseEnglishNumber` は、大きい単位が続くと掛けます。"five sen man" は5000万です。マイナスの記号、並んだ二つの数、桁区切りではないコンマは受け付けません。
 - `dictionaryForms` also turns back ないで, くても, かったり and long forms such as 食べさせられていなかった. / `dictionaryForms` は、「ないで」「くても」「かったり」も辞書形に戻します。「食べさせられていなかった」のような長い形も戻します。
