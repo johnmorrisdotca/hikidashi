@@ -609,7 +609,8 @@ export function segmentWord(
   readingsOf?: KanjiReadings,
   runReadingsOf?: RunReadings,
 ): WordSegment[] | null {
-  const text = composeKana(String(word ?? ""));
+  const given = String(word ?? "");
+  const text = composeKana(given);
   const said = katakanaToHiragana(composeKana(String(reading ?? "").trim()));
   if (Array.from(text).length > ALIGN_LIMITS.word || Array.from(said).length > ALIGN_LIMITS.reading) return null;
   if (/[\s\p{Cc}]/u.test(said)) return null;
@@ -617,7 +618,7 @@ export function segmentWord(
   if (!runs.some((run) => run.han)) return null;
   const shares = share(runs, Array.from(said));
   if (shares === null) return null;
-  return runs.flatMap((run, index) => {
+  const parts = runs.flatMap((run, index) => {
     const own = shares[index]!;
     const kind = run.han
       ? SEGMENT_KINDS.kanji
@@ -627,6 +628,15 @@ export function segmentWord(
     const segments =
       run.han && readingsOf ? segmentKanjiRun(run.text, own, readingsOf, shares[index + 1] ?? "", runReadingsOf) : null;
     return segments ?? [{ text: run.text, reading: own, kind }];
+  });
+  if (text === given) return parts;
+  /* The word was matched with its marks joined: give each piece the letters the word was written with. */
+  const written = Array.from(given);
+  let at = 0;
+  return parts.map((part) => {
+    let taken = "";
+    while (composeKana(taken) !== part.text && at < written.length) taken += written[at++];
+    return { ...part, text: taken };
   });
 }
 

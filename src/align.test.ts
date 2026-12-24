@@ -888,7 +888,7 @@ describe("marks written after their character", () => {
     expect(segmentWord("亜か亜", "あか\u3099あ")).toBeNull();
     expect(segmentWord("長が長".normalize("NFD"), "ながながなが".normalize("NFD"))?.map((part) => part.text)).toEqual([
       "長",
-      "が",
+      "が".normalize("NFD"),
       "長",
     ]);
   });
@@ -897,5 +897,21 @@ describe("marks written after their character", () => {
     expect(segmentWord("葛\u{E0100}城", "かつらぎ")).toEqual([
       { text: "葛\u{E0100}城", kind: KINDS.kanji, reading: "かつらぎ" },
     ]);
+  });
+});
+
+describe("a word with its voicing marks written apart", () => {
+  const word = "お祭りが好きだ".normalize("NFD");
+  const reading = "おまつりがすきだ";
+
+  it("is cut into pieces that join to the word as given", () => {
+    const parts = segmentWord(word, reading)!;
+    expect(parts.map((part) => part.text).join("")).toBe(word);
+    expect(parts.map((part) => part.reading).join("")).toBe(reading);
+  });
+
+  it("is so in a test too", () => {
+    const [question] = buildKanjiTest([{ word, reading }], { seed: 1, count: 1 }).writing;
+    expect(question?.segments.map((part) => part.text).join("")).toBe(question?.word);
   });
 });
