@@ -169,3 +169,46 @@ describe("mistakes found in review", () => {
     expect(listed("がっこうへ".normalize("NFD"), "がっこう")).toEqual(["がっこう"]);
   });
 });
+
+describe("a noun before a word that only starts like a verb's ending", () => {
+  const nouns = ["勢い", "違い", "思い", "匂い", "願い", "お祭り", "手続き", "値上げ", "付き合い"];
+  const after = [
+    "ますます",
+    "たいてい",
+    "たいへん",
+    "たいした",
+    "たいして",
+    "たいそう",
+    "たいせつ",
+    "たいはん",
+    "たいりょう",
+    "たいふう",
+    "まして",
+    "ましてや",
+  ];
+
+  it.each(nouns)("keeps %s", (noun) => {
+    for (const next of after) {
+      const { words } = extractFromText({ text: `${noun}${next}`, known: new Map([[noun, []]]) });
+      expect(words, `${noun}${next}`).toEqual([noun]);
+    }
+  });
+
+  it.each([
+    ["行きたいそうです", "行く"],
+    ["話したいした", "話す"],
+    ["行きまして", "行く"],
+  ])("still reads the verb in %s", (text, verb) => {
+    const known = new Map([
+      ["行き", []],
+      ["話し", []],
+      ["行く", [WORD_CLASSES.godan]],
+      ["話す", [WORD_CLASSES.godan]],
+    ]);
+    expect(extractFromText({ text, known }).words[0]).toBe(verb);
+  });
+
+  it("still leaves out a stem before たいそうです, with no verb listed", () => {
+    expect(extractFromText({ text: "行きたいそうです", known: new Map([["行き", []]]) }).words).toEqual([]);
+  });
+});

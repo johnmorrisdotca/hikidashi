@@ -168,9 +168,13 @@ export function wordCandidates(text: string): string[] {
   return [...candidates];
 }
 
+/* Words that open like an ending and are not one: ますます, まして, and the たい of 大変, 大抵 and their like. */
+const NOT_AN_ENDING = /^(ますます|まして|たい(てい|へん|した|して|そう(?![でだ])|せつ|はん|りょう|ふう))/;
+
 /* The few characters after a word, to see whether they make it a verb's stem. */
 function followedByStemEnding(characters: string[], end: number): boolean {
-  return followsAsVerbStem(characters.slice(end, end + 4).join(""));
+  const next = characters.slice(end, end + 5).join("");
+  return followsAsVerbStem(next) && !NOT_AN_ENDING.test(next);
 }
 
 /**
