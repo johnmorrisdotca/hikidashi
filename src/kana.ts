@@ -30,3 +30,11 @@ export function hiraganaToKatakana(value: string): string {
 export function katakanaToHiragana(value: string): string {
   return value.replace(/[ァ-ヶ]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
 }
+
+/** A kanji: 々 and 〇 are Han by script and are not ones. */
+export const KANJI = /(?![々〇])\p{Script=Han}/u;
+
+/** Kana with a voicing mark written after it (か + ゙, as a macOS file name has it) as the one letter が. */
+export function composeKana(value: string): string {
+  return value.replace(/[ぁ-ヿ][\u3099\u309a]/g, (pair) => pair.normalize("NFC"));
+}

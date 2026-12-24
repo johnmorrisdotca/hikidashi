@@ -13,6 +13,8 @@
  * both). The package carries no table of its own.
  */
 
+import { KANJI } from "./kana.ts";
+
 /**
  * What your dictionary knows about a kanji, which `kanjiCost` turns into a cost. KANJIDIC2 holds both fields.
  *
@@ -78,8 +80,8 @@ export function kanjiCost(entry: KanjiDifficultySource | null | undefined): numb
  * Every kanji in the text, once each, in the order they appear. Kana, punctuation and 々 are not kanji.
  *
  * @param text - Any text.
- * @returns The distinct kanji (CJK Unified Ideographs and Extension A), first appearance first; an empty list when
- * there are none.
+ * @returns The distinct kanji (every Han character but 々 and 〇, 𠮟 included), first appearance first; an empty list
+ * when there are none.
  * @example
  * ```ts
  * import { kanjiIn } from "@johnmorrisdotca/hikidashi/difficulty";
@@ -90,7 +92,7 @@ export function kanjiCost(entry: KanjiDifficultySource | null | undefined): numb
 export function kanjiIn(text: string): string[] {
   const seen = new Set<string>();
   for (const character of String(text ?? "")) {
-    if (/[一-鿿㐀-䶿]/.test(character)) seen.add(character);
+    if (KANJI.test(character)) seen.add(character);
   }
   return [...seen];
 }
@@ -103,7 +105,7 @@ export function kanjiIn(text: string): string[] {
  *
  * @param text - The sentence.
  * @param costs - Each kanji's cost, from `kanjiCost`, as a Map; a kanji not in it costs `UNKNOWN_KANJI_COST`.
- * @returns The score: the number of characters plus three times the cost of the hardest kanji. Lower is easier.
+ * @returns The score: the number of characters (a mark written after its letter not counted) plus three times the cost of the hardest kanji. Lower is easier.
  * @example
  * ```ts
  * import { kanjiCost, sentenceDifficulty } from "@johnmorrisdotca/hikidashi/difficulty";
@@ -118,5 +120,5 @@ export function sentenceDifficulty(text: string, costs: ReadonlyMap<string, numb
     (worst, character) => Math.max(worst, costs.get(character) ?? UNKNOWN_KANJI_COST),
     0,
   );
-  return [...String(text ?? "")].length + hardest * HARDEST_WEIGHT;
+  return [...String(text ?? "").replace(/\p{M}/gu, "")].length + hardest * HARDEST_WEIGHT;
 }

@@ -149,3 +149,23 @@ describe("empty and odd input", () => {
     expect(Date.now() - started).toBeLessThan(5_000);
   });
 });
+
+describe("mistakes found in review", () => {
+  const listed = (text: string, word: string) => extractFromText({ text, known: new Map([[word, []]]) }).words;
+
+  it.each([
+    ["人口ますます増える", "人口"],
+    ["毎日たいてい", "毎日"],
+    ["先生ましてや", "先生"],
+  ])("keeps the noun in %s", (text, word) => {
+    expect(listed(text, word)).toEqual([word]);
+  });
+
+  it("still leaves out a stem before ましょう", () => {
+    expect(listed("学校へ行きましょう", "行き")).toEqual([]);
+  });
+
+  it("finds a word whose voicing marks are written separately", () => {
+    expect(listed("がっこうへ".normalize("NFD"), "がっこう")).toEqual(["がっこう"]);
+  });
+});

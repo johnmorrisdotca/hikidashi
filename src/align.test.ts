@@ -882,3 +882,20 @@ describe("what the answers were before groups existed", () => {
     }
   });
 });
+
+describe("marks written after their character", () => {
+  it("reads a voicing mark with its kana, in the word and in the reading", () => {
+    expect(segmentWord("亜か亜", "あか\u3099あ")).toBeNull();
+    expect(segmentWord("長が長".normalize("NFD"), "ながながなが".normalize("NFD"))?.map((part) => part.text)).toEqual([
+      "長",
+      "が",
+      "長",
+    ]);
+  });
+
+  it("keeps a variation selector with its kanji", () => {
+    expect(segmentWord("葛\u{E0100}城", "かつらぎ")).toEqual([
+      { text: "葛\u{E0100}城", kind: KINDS.kanji, reading: "かつらぎ" },
+    ]);
+  });
+});

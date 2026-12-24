@@ -17,6 +17,7 @@
  * is a Map from each word to the kinds of word it is, from yours.
  */
 import { dictionaryForms, followsAsVerbStem, LONGEST_ENDING, type WordClass } from "./deinflect.ts";
+import { composeKana, KANJI } from "./kana.ts";
 
 /**
  * What a paste is held to: read to 20,000 characters and then cut, words of up to 8 characters, and at most 4,000
@@ -39,9 +40,8 @@ export const EXTRACT_LIMITS = {
   candidates: 4_000,
 } as const;
 
-const HAN = /\p{Script=Han}/u;
-/* 々 and 〇 are Han by script and are not kanji: a list of kanji to learn does not hold them. */
-const NOT_KANJI = /[々〇]/u;
+/* A verb's stem ends in a kana of the i or e row; a noun such as 人口 before ますます does not. */
+const STEM_KANA_END = /[いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ]$/;
 const HIRAGANA_END = /\p{Script=Hiragana}$/u;
 /* A word the dictionary lists, plus the longest ending a sentence can put on it. */
 const LONGEST_WRITTEN = EXTRACT_LIMITS.wordLength + LONGEST_ENDING;
@@ -106,7 +106,7 @@ export type ExtractResult = {
 
 /**
  * The text as it will be read: control and invisible characters (and line and paragraph separators) turned into
- * spaces, then cut to `EXTRACT_LIMITS.characters`.
+ * spaces, a voicing mark written after its kana joined to it, then cut to `EXTRACT_LIMITS.characters`.
  *
  * @param raw - The pasted text, of any length.
  * @returns The cleaned text, and whether it was cut.
@@ -118,7 +118,7 @@ export type ExtractResult = {
  * ```
  */
 export function sanitizePastedText(raw: string): { text: string; truncated: boolean } {
-  const cleaned = String(raw ?? "").replace(CONTROL, " ");
+  const cleaned = composeKana(String(raw ?? "").replace(CONTROL, " "));
   const characters = Array.from(cleaned);
   const truncated = characters.length > EXTRACT_LIMITS.characters;
   return { text: truncated ? characters.slice(0, EXTRACT_LIMITS.characters).join("") : cleaned, truncated };
@@ -170,7 +170,7 @@ export function wordCandidates(text: string): string[] {
 
 /* The few characters after a word, to see whether they make it a verb's stem. */
 function followedByStemEnding(characters: string[], end: number): boolean {
-  return followsAsVerbStem(characters.slice(end, end + 3).join(""));
+  return followsAsVerbStem(characters.slice(end, end + 4).join(""));
 }
 
 /**
@@ -185,7 +185,7 @@ function wordAt(characters: string[], index: number, known: KnownWords): { lengt
     if (
       length <= EXTRACT_LIMITS.wordLength &&
       known.has(written) &&
-      !followedByStemEnding(characters, index + length)
+      !(STEM_KANA_END.test(written) && followedByStemEnding(characters, index + length))
     ) {
       return { length, word: written };
     }
@@ -238,7 +238,7 @@ export function extractFromText({ text, known = new Map() }: ExtractInput): Extr
   const kanji: string[] = [];
   const seenKanji = new Set<string>();
   for (const character of Array.from(safe)) {
-    if (!HAN.test(character) || NOT_KANJI.test(character) || seenKanji.has(character)) continue;
+    if (!KANJI.test(character) || seenKanji.has(character)) continue;
     seenKanji.add(character);
     kanji.push(character);
   }

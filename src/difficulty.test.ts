@@ -100,3 +100,14 @@ describe("the edges", () => {
     expect(sentenceDifficulty(null as unknown as string, new Map())).toBe(0);
   });
 });
+
+describe("characters past the first block", () => {
+  it("counts 𠮟 as a kanji", () => {
+    expect(kanjiIn("𠮟る。人々")).toEqual(["𠮟", "人"]);
+    expect(sentenceDifficulty("𠮟る", new Map())).toBe(2 + 3 * UNKNOWN_KANJI_COST);
+  });
+
+  it("does not count a mark written after its letter", () => {
+    expect(sentenceDifficulty("がぎ".normalize("NFD"), new Map())).toBe(2);
+  });
+});

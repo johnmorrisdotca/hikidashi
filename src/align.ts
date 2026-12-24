@@ -11,7 +11,7 @@
  * the reading), drawn from the same words. `buildKanjiTest` makes both from a list, the same test for
  * the same seed.
  */
-import { katakanaToHiragana } from "./kana.ts";
+import { composeKana, katakanaToHiragana } from "./kana.ts";
 
 export { hiraganaToKatakana, katakanaToHiragana } from "./kana.ts";
 
@@ -175,8 +175,9 @@ export const ALIGN_LIMITS = { word: 64, reading: 256 } as const;
 function runsOf(word: string): { text: string; han: boolean }[] {
   const runs: { text: string; han: boolean }[] = [];
   for (const character of word) {
-    const han = HAN.test(character);
     const last = runs[runs.length - 1];
+    /* A variation selector or a mark stays with the character it follows. */
+    const han = last && /\p{M}/u.test(character) ? last.han : HAN.test(character);
     if (last && last.han === han) last.text += character;
     else runs.push({ text: character, han });
   }
@@ -330,7 +331,7 @@ function compoundReadings(
   followingKana?: string,
 ): { characters: string[]; said: string; options: string[][]; partialOptions: string[][] } | null {
   const characters = Array.from(String(kanji ?? ""));
-  const said = katakanaToHiragana(String(reading ?? ""));
+  const said = katakanaToHiragana(composeKana(String(reading ?? "")));
   const count = characters.length;
   if (count < 2 || count > ALIGN_LIMITS.word || said.length > ALIGN_LIMITS.reading) return null;
   const first = characters[0]!;
@@ -608,8 +609,8 @@ export function segmentWord(
   readingsOf?: KanjiReadings,
   runReadingsOf?: RunReadings,
 ): WordSegment[] | null {
-  const text = String(word ?? "");
-  const said = katakanaToHiragana(String(reading ?? "").trim());
+  const text = composeKana(String(word ?? ""));
+  const said = katakanaToHiragana(composeKana(String(reading ?? "").trim()));
   if (Array.from(text).length > ALIGN_LIMITS.word || Array.from(said).length > ALIGN_LIMITS.reading) return null;
   if (/[\s\p{Cc}]/u.test(said)) return null;
   const runs = runsOf(text);
