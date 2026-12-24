@@ -15,9 +15,6 @@
 
 import { KANJI } from "./kana.ts";
 
-/* Han by script and not kanji: 〻, the Suzhou numerals, the radicals and the marks past U+16FE0. */
-const SIGNS = /[〻〡-〩〸-〺⺀-⿟\u{16fe0}-\u{16fff}]/u;
-
 /**
  * What your dictionary knows about a kanji, which `kanjiCost` turns into a cost. KANJIDIC2 holds both fields.
  *
@@ -95,7 +92,9 @@ export function kanjiCost(entry: KanjiDifficultySource | null | undefined): numb
 export function kanjiIn(text: string): string[] {
   const seen = new Set<string>();
   for (const character of String(text ?? "")) {
-    if (KANJI.test(character) && !SIGNS.test(character)) seen.add(character);
+    /* Below U+3400 Han by script are only signs (々, 〇, 〻, the Suzhou numerals, the radicals), and past U+16FE0 marks. */
+    if (character >= "㐀" && !(character >= "\u{16fe0}" && character <= "\u{16fff}") && KANJI.test(character))
+      seen.add(character);
   }
   return [...seen];
 }

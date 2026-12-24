@@ -98,11 +98,12 @@ function withoutThousandsCommas(text: string): string {
  * ```
  */
 export function parseJapaneseNumber(text: string): number | null {
-  const cleaned = withoutThousandsCommas(toHalfWidthDigits(String(text ?? "").trim()))
+  let cleaned = withoutThousandsCommas(toHalfWidthDigits(String(text ?? "").trim()))
     .replace(/\s+/g, "")
-    .replace(/[壱弐参拾萬]/g, (char) => PLAIN_OF_FORMAL[char]!)
-    /* A run with a 〇 in it is written place by place, 二〇二六; without one, 二三 is "two or three". */
-    .replace(/[〇零一二三四五六七八九]{2,}/g, (run) =>
+    .replace(/[壱弐参拾萬]/g, (char) => PLAIN_OF_FORMAL[char]!);
+  /* A run with a 〇 in it is written place by place, 二〇二六; without one, 二三 is "two or three". */
+  if (cleaned.includes("〇") || cleaned.includes("零"))
+    cleaned = cleaned.replace(/[〇零一二三四五六七八九]{2,}/g, (run) =>
       /[〇零]/.test(run) ? run.replace(/./g, (char) => String(char === "零" ? 0 : DIGITS.indexOf(char as "〇"))) : run,
     );
   if (!cleaned) return null;
