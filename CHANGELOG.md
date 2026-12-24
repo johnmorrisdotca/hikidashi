@@ -19,6 +19,16 @@ All notable changes to this project are written here. The format follows
 ### Fixed
 
 - Bold text in four Japanese guides no longer shows as literal asterisks. 日本語のガイド4ページで、太字の記号がそのまま表示される箇所を直しました。
+- `readJapaneseNumber` reads 兆 with its small っ after a number ending in one, eight or ten: 11兆 is じゅういっちょう. / `readJapaneseNumber` は、一、八、十で終わる数の兆を小さい「っ」で読みます。11兆は「じゅういっちょう」です。
+- `parseJapaneseNumber` answers null for units in the wrong order, such as 1万20000 or 十15, and no longer adds them. / `parseJapaneseNumber` は、1万20000 や 十15 のように単位の順がおかしい数を足しません。null を返します。
+- `parseEnglishNumber` multiplies large units: "five sen man" is 50,000,000. It refuses a minus sign, two numbers side by side ("nineteen eighty-four") and a comma that does not mark thousands. / `parseEnglishNumber` は、大きい単位が続くと掛けます。"five sen man" は5000万です。マイナスの記号、並んだ二つの数、桁区切りではないコンマは受け付けません。
+- `dictionaryForms` also turns back ないで, くても, かったり and long forms such as 食べさせられていなかった. / `dictionaryForms` は、「ないで」「くても」「かったり」も辞書形に戻します。「食べさせられていなかった」のような長い形も戻します。
+- `wordClassesOf` no longer treats つくる or おくる as 来る. / `wordClassesOf` は、「つくる」「おくる」を「来る」として扱わなくなりました。
+- `extractFromText` keeps a noun before ますます, たいてい or ましてや. / `extractFromText` は、「ますます」「たいてい」「ましてや」の前の名詞を残します。
+- Text that stores voicing marks as separate characters, as Mac file names do, is read like other text. A variation selector stays with its kanji. / 濁点が別の文字になっている文章（Mac のファイル名など）も、ふつうに読めます。異体字の記号は漢字から切り離しません。
+- `kanjiIn` and `sentenceDifficulty` count 𠮟 and other less common characters as kanji. / `kanjiIn` と `sentenceDifficulty` は、「𠮟」などの珍しい漢字も漢字として数えます。
+- `eraOnDate` answers null for a Date past the year 9999. / `eraOnDate` は、9999年より後の日付に null を返します。
+- The elements keep properties set before they were registered. An error in your `onChange` is no longer shown as bad input. / カスタム要素は、登録の前に設定した値を残します。`onChange` の中のエラーは、入力の間違いとして表示しません。
 
 ## [1.5.0] - 2026-12-15
 
