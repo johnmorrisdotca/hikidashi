@@ -112,8 +112,8 @@ class TextTool extends ElementBase {
   connectedCallback(): void {
     /* A property set before the tag was defined hides the class's own: set it again through the class. */
     this.#upgrading = true;
-    const tag = this.constructor as typeof HikidashiFurigana;
-    for (const name of [...tag.observedAttributes, "options"]) {
+    const elementClass = this.constructor as typeof HikidashiFurigana;
+    for (const name of [...elementClass.observedAttributes, "options"]) {
       if (!Object.hasOwn(this, name)) continue;
       const value: unknown = Reflect.get(this, name);
       Reflect.deleteProperty(this, name);
