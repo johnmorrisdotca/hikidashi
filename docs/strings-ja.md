@@ -32,7 +32,7 @@ open a *Fix a translation* issue with the string's name. `{name}` and the other 
 | `call` | The call | 呼び出し |
 | `moreTitle` | Using it | 使い方 |
 | `moreText` | Each panel above is the package itself. Every drawer is an entry of its own, so a page imports only the one it needs. Each line below is all it takes. | 上の各パネルは、このパッケージそのものです。引き出しごとに入口が別なので、必要なものだけを読み込めます。下の各行がそれぞれ必要なコードのすべてです。 |
-| `foot` | Everything is worked out in your browser by the package's own code. Nothing leaves this page. | すべて、パッケージ自身のコードがあなたのブラウザーで計算します。このページの外には何も送られません。 |
+| `foot` | Everything is worked out in your browser by the package's own code. Nothing leaves this page. | すべて、パッケージ自身のコードがお使いのブラウザーで計算します。このページの外には何も送られません。 |
 | `wareki_title` | Era years | 元号の年 |
 | `wareki_blurb` | Type an era year (令和6年, Heisei 3, 昭和元年), a Western year (1989) or a date (2019-05-01). The five modern eras, 明治 to 令和, are covered. | 元号の年（令和6年、Heisei 3、昭和元年）、西暦（1989）、日付（2019-05-01）のどれかを入力します。対象は明治から令和までの五つです。 |
 | `wareki_year` | Western year | 西暦 |
@@ -76,7 +76,7 @@ open a *Fix a translation* issue with the string's name. `{name}` and the other 
 | `extract_cut` | , cut at the limit | 、上限で切りました |
 | `extract_dictionary` | The demo's dictionary | デモの辞書 |
 | `difficulty_title` | Sentence difficulty | 文の難しさ |
-| `difficulty_blurb` | Type a sentence. Its score is its length plus three times its hardest kanji, so the easiest sentences sort first. The grades are a short table typed in for the demo; any other kanji counts as unknown, the hardest kind. | 文を入力します。点数は、文の長さに、いちばん難しい漢字の三倍を足したものです。やさしい文ほど先に並びます。学年はデモ用に書き込んだ短い表で、ほかの漢字は不明（いちばん難しい扱い）です。 |
+| `difficulty_blurb` | Type a sentence. Its score is its length plus three times its hardest kanji, so the easiest sentences sort first. The grades are a short table typed in for the demo; any other kanji counts as unknown, the hardest kind. | 文を入力します。点数は、文の長さに、いちばん難しい漢字の難しさの三倍を足したものです。やさしい文ほど先に並びます。学年はデモ用に書き込んだ短い表で、ほかの漢字は不明（いちばん難しい扱い）です。 |
 | `difficulty_score` | Score | 点数 |
 | `difficulty_length` | Length | 長さ |
 | `difficulty_hardest` | Hardest kanji | いちばん難しい漢字 |

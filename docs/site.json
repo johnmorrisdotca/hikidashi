@@ -2,7 +2,7 @@
   "job": "Japanese text tools for JavaScript",
   "pitch": {
     "en": "Era dates (和暦) and kanji numerals both ways, the dictionary forms of a conjugated word, a reading shared out over its kanji, words pulled from pasted text, and how hard a sentence is to read.",
-    "ja": "和暦と漢数字の相互変換、活用した語の辞書形、漢字への読みの割り当て、貼り付けた文からの単語の抽出、文の難しさ。日本語のテキストを扱う小さな道具を集めた引き出しです。"
+    "ja": "和暦と漢数字の相互変換、活用した語の辞書形、漢字への読みの割り当て、貼り付けた文章からの単語の抽出、文の難しさ。日本語のテキストを扱う小さな道具を集めた引き出しです。"
   },
   "name": {
     "en": "Hikidashi (引き出し) is a drawer: each tool is pulled out when it is wanted.",
@@ -32,7 +32,7 @@
     },
     "./extract": {
       "en": "Pasted text",
-      "ja": "貼り付けた文"
+      "ja": "貼り付けた文章"
     },
     "./difficulty": {
       "en": "Sentence difficulty",

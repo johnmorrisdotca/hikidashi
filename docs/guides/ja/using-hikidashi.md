@@ -67,7 +67,7 @@ export class EraYearComponent {
   text = "令和6年";
   answer() {
     const year = parseEraYear(this.text);
-    return year ? `西暦${year.westernYear}年` : "年号の年を入れてください";
+    return year ? `西暦${year.westernYear}年` : "元号の年を入力してください";
   }
 }
 ```
@@ -90,7 +90,7 @@ export class EraYearComponent {
   const input = document.getElementById("year");
   const show = () => {
     const year = parseEraYear(input.value);
-    document.getElementById("answer").textContent = year ? `西暦${year.westernYear}年` : "年号の年を入れてください";   // null when it is not an era year
+    document.getElementById("answer").textContent = year ? `西暦${year.westernYear}年` : "元号の年を入力してください";   // null when it is not an era year
   };
   input.addEventListener("input", show);
   show();
@@ -121,14 +121,18 @@ src/
 
 ## 見た目の変更
 
-見た目を変える機能は、あえて設けていません。Hikidashi は色やマークアップ、スタイルを作らないので、パッケージ側で変えるものはなく、使う側のページの見た目は、そのページしだいです。デモはその実例です。関連パッケージ共通のスタイルシートの上に、[`demo/demo.js`](../../../demo/demo.js) と [`demo/hikidashi.css`](../../../demo/hikidashi.css) でパネルを描いています。
+関数そのものには見た目がありません。色もマークアップもスタイルも作らないので、関数を使ったページの見た目は、そのページしだいです。デモはその実例です。関連パッケージ共通のスタイルシートの上に、[`demo/demo.js`](../../../demo/demo.js) と [`demo/hikidashi.css`](../../../demo/hikidashi.css) でパネルを描いています。
+
+[カスタム要素](embed-text-tools.md)は違います。結果を画面に表示し、自分のスタイルを持っています。文字は端末の標準フォントで、色は明るい配色用（`#1f2320`）と暗い配色用（`#ece8dc`）があり、背景色はありません。`theme` 属性で `light`（明るい）か `dark`（暗い）を選べます。指定しなければ、読む人の端末の設定に合わせます。`size` 属性では `small`、`medium`、`large` を選べます。色を変える属性はありません。色を変えるには、`hikidashi-era[data-hikidashi-embed] > .hk-result` のような、より詳細度の高いセレクターでスタイルを指定してください。
 
 ## アクセシビリティ
 
-Hikidashi は何も描画しません。関数は文字列を受け取り、文字列や数値、一覧を返します。アクセシビリティの面でできるのは、スクリーンリーダーで読み上げられる結果をページに渡すことです。デモは、これらの関数を使ったページの実例です。
+関数は何も描画しません。文字列を受け取り、文字列や数値、一覧を返します。アクセシビリティの面で関数ができるのは、スクリーンリーダーで読み上げられる結果をページに渡すことです。デモは、これらの関数を使ったページの実例です。
+
+カスタム要素は結果を文字で表示します。ふりがなにはブラウザー標準の `ruby` タグを使い、対応していない場合は括弧で表示します。結果は `aria-live="polite"` で読み上げ、入力を読み取れないときのメッセージは状態（`status`）として示します。`label` 属性を指定すると、要素はその名前の付いたグループになります。
 
 - **読み上げられる結果。** `readJapaneseNumber` は「さんびゃく」のような音の変化を含めて数値をひらがなにし、`formatEraYearJapanese` は「令和元年」のように元号の年を書き表します。`segmentWord` は漢字一字または漢字のまとまりにその読みを対応させるので、ページで単語のその部分の読みを読み上げられます。
-- **色や音に頼りません。** パッケージは色も音も出しません。関数が答えられないときは、それらしい誤答を出さずに `null` または空の一覧を返すので、ページは入力を読み取れなかったことをはっきり伝えられます。
+- **答えは色や音に頼りません。** 関数は色も音も出しません。カスタム要素が色を使うのは文字そのものだけで、音は出しません。関数が答えられないときは、それらしい誤答を出さずに `null` または空の一覧を返すので、ページは入力を読み取れなかったことをはっきり伝えられます。
 - **デモのどのパネルも、名前の付いた領域です。** 各パネルは見出しで名前を付けた `section` で、入力欄には `label` があります。答えは `aria-live="polite"` の領域に表示され、入力してもフォーカスは移りません。入力欄には `lang="ja"` を指定しているので、スクリーンリーダーは入力内容を日本語で読み上げます。
 - **例にはボタンを使っています。** 名前の付いたグループにまとめ、選んだボタンには `aria-pressed` が付きます。言語の切り替えと各ボタンは縦横ともに44ピクセル以上で、フォーカス時には枠がはっきり表示されます。ページは幅390ピクセルのスマートフォンに収まります。
 - **キーボード。** デモは、Tab キーでの移動、文字の入力、ボタン上の Enter または Space キーだけで操作できます。
@@ -169,4 +173,4 @@ pnpm size           # each entry point, bundled, minified and gzipped (pnpm size
 
 カバレッジの下限は [`vitest.config.mjs`](../../../vitest.config.mjs) にあり、引き上げることだけができます。Playwright の比較用スクリーンショットには、[`AGENTS.md`](../../../AGENTS.md) に記載した Linux ARM64 版の Playwright イメージを使います。
 
-ドキュメントのガイドは、英語版が [`docs/guides/`](../)、日本語版が [`docs/guides/ja/`](./) に Markdown で置かれています。リファレンスは `src/` のドキュメントコメントから作ります。生成スクリプトの `scripts/docs-site.mjs` は関連パッケージで共通です。各パッケージへの導入方法は [docs/ROLLOUT.md](../../ROLLOUT.md) にあります。
+ドキュメントのガイドは、英語版が [`docs/guides/`](../)、日本語版が [`docs/guides/ja/`](./) に Markdown で置かれています。リファレンスは `src/` のドキュメントコメントから作ります。生成には、関連パッケージ共通の [`@johnmorrisdotca/kazoku-ui`](https://github.com/johnmorrisdotca/kazoku-ui) にある `kazoku-docs-site` コマンドを使います。

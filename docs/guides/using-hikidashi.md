@@ -67,7 +67,7 @@ export class EraYearComponent {
   text = "令和6年";
   answer() {
     const year = parseEraYear(this.text);
-    return year ? `西暦${year.westernYear}年` : "年号の年を入れてください";
+    return year ? `西暦${year.westernYear}年` : "元号の年を入力してください";
   }
 }
 ```
@@ -90,7 +90,7 @@ A page with no bundler: one drawer, from a CDN (`@1` is the major version), and 
   const input = document.getElementById("year");
   const show = () => {
     const year = parseEraYear(input.value);
-    document.getElementById("answer").textContent = year ? `西暦${year.westernYear}年` : "年号の年を入れてください";   // null when it is not an era year
+    document.getElementById("answer").textContent = year ? `西暦${year.westernYear}年` : "元号の年を入力してください";   // null when it is not an era year
   };
   input.addEventListener("input", show);
   show();
@@ -121,14 +121,18 @@ Tests sit beside the code they test (`*.test.ts`). `scripts/` builds the demo, i
 
 ## Theming
 
-None, on purpose: Hikidashi makes no colours, no markup and no styles, so there is nothing of its own to theme, and a page built on it looks however the page looks. The demo is the worked example: its panels are drawn by [`demo/demo.js`](../../demo/demo.js) and [`demo/hikidashi.css`](../../demo/hikidashi.css), over the family's shared stylesheet.
+The functions have no looks of their own: they make no colours, no markup and no styles, so a page built on them looks however the page looks. The demo is the worked example: its panels are drawn by [`demo/demo.js`](../../demo/demo.js) and [`demo/hikidashi.css`](../../demo/hikidashi.css), over the family's shared stylesheet.
+
+The [custom elements](embed-text-tools.md) are different: they draw their result and carry their own style, with a system font, a text colour for light and for dark (`#1f2320` and `#ece8dc`) and no background. The `theme` attribute chooses `light`, `dark` or, by default, the reader's own setting, and `size` chooses `small`, `medium` or `large`. No attribute changes the colours; a page can restyle the result with a more specific selector, such as `hikidashi-era[data-hikidashi-embed] > .hk-result`.
 
 ## Accessibility
 
-Hikidashi draws nothing: its functions take text and give back text, numbers and lists, so what it can do for accessibility is give a page results a screen reader can say. The demo is the worked example of a page built on them.
+The functions draw nothing: they take text and give back text, numbers and lists, so what they can do for accessibility is give a page results a screen reader can say. The demo is the worked example of a page built on them.
+
+The custom elements do draw: they show their result as text, with furigana as native `ruby` markup and parentheses as a fallback. A result is announced politely, the message for input that cannot be read is shown as a status, and the `label` attribute names the element as a group.
 
 - **Results that can be spoken.** `readJapaneseNumber` gives a number as hiragana with the sound changes (さんびゃく), `formatEraYearJapanese` gives an era year as written (令和元年), and `segmentWord` pairs each kanji or group of kanji with its reading, so a page can speak the reading of that part of the word.
-- **Nothing depends on colour or sound.** The package makes no colours and no sounds. A function that cannot answer says so with `null` or an empty list, never with a plausible wrong answer, so a page can say plainly that it could not read what was typed.
+- **No answer depends on colour or sound.** The functions make neither, and the elements use colour only for their plain text and make no sound. A function that cannot answer says so with `null` or an empty list, never with a plausible wrong answer, so a page can say plainly that it could not read what was typed.
 - **In the demo, every panel is a labelled region.** Each is a `section` named by its heading, each box has a `label`, and the answer is an `aria-live="polite"` region, so what a person types is answered without moving focus. The boxes are marked `lang="ja"`, so a screen reader reads what is typed in Japanese.
 - **The examples are real buttons**, in a labelled group, with `aria-pressed` for the one in use; the language chooser and every button are at least 44 pixels square, with a visible focus ring, and the page fits a phone at 390 pixels.
 - **The keyboard.** The demo needs nothing but Tab, typing and Enter or Space on a button.
@@ -169,4 +173,4 @@ pnpm size           # each entry point, bundled, minified and gzipped (pnpm size
 
 The Vitest coverage floors are in [`vitest.config.mjs`](../../vitest.config.mjs) and may only rise. The Playwright screenshot baselines use the Linux ARM64 Playwright image named in [`AGENTS.md`](../../AGENTS.md).
 
-The documentation's guides are Markdown in [`docs/guides/`](./) (English) and [`docs/guides/ja/`](./ja/) (Japanese); the reference is made from the doc comments in `src/`. The generator, `scripts/docs-site.mjs`, is the same file in every package of the family; [docs/ROLLOUT.md](../ROLLOUT.md) says how a package adopts it.
+The documentation's guides are Markdown in [`docs/guides/`](./) (English) and [`docs/guides/ja/`](./ja/) (Japanese); the reference is made from the doc comments in `src/`. The generator is `kazoku-docs-site`, a command of [`@johnmorrisdotca/kazoku-ui`](https://github.com/johnmorrisdotca/kazoku-ui), which the family's packages share.

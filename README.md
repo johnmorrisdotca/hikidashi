@@ -210,7 +210,7 @@ export function EraYear() {
   return (
     <label>
       年 <input value={text} lang="ja" onChange={(event) => setText(event.target.value)} />
-      <output>{year ? `西暦${year.westernYear}年` : "年号の年を入れてください"}</output>
+      <output>{year ? `西暦${year.westernYear}年` : "元号の年を入力してください"}</output>
     </label>
   );
 }
@@ -229,7 +229,7 @@ const year = computed(() => parseEraYear(text.value));
 
 <template>
   <label>年 <input v-model="text" lang="ja" /></label>
-  <output>{{ year ? `西暦${year.westernYear}年` : "年号の年を入れてください" }}</output>
+  <output>{{ year ? `西暦${year.westernYear}年` : "元号の年を入力してください" }}</output>
 </template>
 ```
 
@@ -244,7 +244,7 @@ const year = computed(() => parseEraYear(text.value));
 </script>
 
 <label>年 <input bind:value={text} lang="ja" /></label>
-<output>{year ? `西暦${year.westernYear}年` : "年号の年を入れてください"}</output>
+<output>{year ? `西暦${year.westernYear}年` : "元号の年を入力してください"}</output>
 ```
 
 ### Embed builder / 埋め込みビルダー
@@ -274,7 +274,7 @@ Svelte ではブラウザーでタグを登録します。
 
 Every attribute is reflected as a property; `result` keeps the structured conversion result. `options` accepts host callbacks. Public events and frames send status metadata only; full results stay local. `size` is small (320px), medium (480px) or large (640px), with optional pixel `width`, auto/light/dark `theme` and a spoken `label`. See [the embed guide](docs/embeds.md).
 
-すべての属性がプロパティにも反映され、`result` に構造化された変換結果が入ります。`options` には埋め込み先のコールバックを渡せます。公開イベントやフレームが送るのは状態のメタデータだけで、結果全体はその場に残ります。`size` は small（320px）、medium（480px）、large（640px）から選べます。ピクセル単位の `width`、auto、light、dark を選ぶ `theme`、読み上げ用の `label` も指定できます。[埋め込みガイド](docs/embeds.md)をご覧ください。
+すべての属性がプロパティにも反映され、`result` に構造化された変換結果が入ります。`options` には埋め込み先のコールバックを渡せます。公開イベントやフレームが送るのは状態のメタデータだけで、結果全体はその場に残ります。`size` は small（320px）、medium（480px）、large（640px）から選べます。ピクセル単位の `width`、auto、light、dark を選ぶ `theme`、読み上げ用の `label` も指定できます。[埋め込みガイド](docs/guides/ja/embed-text-tools.md)をご覧ください。
 
 ## Examples / 使用例
 
@@ -353,7 +353,7 @@ console.log(confirmed);
 
 See [Drawer reference and recipes](docs/guides/drawer-recipes.md) for the first calls for each drawer, the modern era table, and recipes for reading alignment, text extraction and sentence difficulty.
 
-[引き出しのリファレンスと使用例](docs/guides/drawer-recipes.md)に、各引き出しの基本的な呼び出し方、明治以降の元号の表、読みの割り当て、文章からの抽出、文の難しさの使用例をまとめています。
+[引き出しのリファレンスと使用例](docs/guides/ja/drawer-recipes.md)に、各引き出しの基本的な呼び出し方、明治以降の元号の表、読みの割り当て、文章からの抽出、文の難しさの使用例をまとめています。
 
 ### Reading alignment: `/align` / 読みの割り当て
 
@@ -370,25 +370,25 @@ shareCompound("日差", "ひざ", (kanji) => ({ 日: ["ひ"], 差: ["ざ"] })[ka
 
 The kana in a word are anchors in its reading. For 形が合う read かたちがあう, the anchors が and う leave 形 (かたち) and 合 (あ). `segmentWord` is `null` when the reading does not fit, so a test leaves the word out. `buildKanjiTest` makes a seeded test from a list. With a dictionary, `segmentWord` divides each run of kanji and keeps any shared reading together. `shareCompound` returns the individual readings when the whole compound can be split exactly one way. See [reading alignment, explained](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment) and the [`/align` reference](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html).
 
-単語にあるかなを、読みの区切りの目印にします。形が合うの読みがかたちがあうなら、「が」と「う」を目印にして、形にかたち、合にあを割り当てます。単語に読みが合わないと `segmentWord` は `null` を返すので、その単語はテストから除かれます。`buildKanjiTest` は一覧からシードを使ってテストを作ります。辞書があれば、`segmentWord` は漢字の並びを分け、複数の漢字にまたがる読みは一つにまとめます。全体を一字ずつに分ける方法が一通りに決まれば、`shareCompound` が一字ずつの読みを返します。[読みの割り当ての仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/guides/how-it-works.html#reading-alignment)と [`/align` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/api/align/index.html)をご覧ください。
+単語にあるかなを、読みの区切りの目印にします。形が合うの読みがかたちがあうなら、「が」と「う」を目印にして、形にかたち、合にあを割り当てます。単語に読みが合わないと `segmentWord` は `null` を返すので、その単語はテストから除かれます。`buildKanjiTest` は一覧からシードを使ってテストを作ります。辞書があれば、`segmentWord` は漢字の並びを分け、複数の漢字にまたがる読みは一つにまとめます。全体を一字ずつに分ける方法が一通りに決まれば、`shareCompound` が一字ずつの読みを返します。[読みの割り当ての仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html#読みの割り当て)と [`/align` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/align/index.html)をご覧ください。
 
 ## Guides / ガイド
 
 | Guide / ガイド | What it covers / 内容 |
 | --- | --- |
-| [Getting started / はじめに](docs/guides/getting-started.md) | Install and try all six drawers.<br>インストールして六つの引き出しを試します。 |
-| [Using Hikidashi / Hikidashi の使い方](docs/guides/using-hikidashi.md) | Install aliases, browser and framework examples, and project details.<br>別名でのインストール、ブラウザーやフレームワークでの例、プロジェクトの詳細です。 |
-| [Read era years / 元号の年を読む](docs/guides/read-era-years.md) | Read dates on a form and store the Western year.<br>フォームの日付を読み取り、西暦の年を保存します。 |
-| [Write numbers in kanji / 漢数字を書く](docs/guides/write-numbers-in-kanji.md) | Write amounts in kanji, in formal characters and as they are read.<br>金額を漢数字や大字、読み方で表します。 |
-| [Make a kanji test / かん字テストを作る](docs/guides/make-a-kanji-test.md) | Build writing and reading questions from a list.<br>一覧から書き取りと読みの問題を作ります。 |
-| [Extract words / 単語を取り出す](docs/guides/extract-words-from-a-paste.md) | Match words in pasted text against your own dictionary.<br>貼り付けた文章の単語を手元の辞書と照らし合わせます。 |
-| [Sort by difficulty / 文の難しさ順に並べる](docs/guides/sort-sentences-by-difficulty.md) | Score example sentences using your own kanji data.<br>手元の漢字のデータで例文に点数を付けます。 |
-| [Embed text tools / テキストツールを埋め込む](docs/guides/embed-text-tools.md) | Add furigana, era years or numerals with an element or iframe.<br>カスタム要素や iframe でふりがな、元号の年、漢数字を追加します。 |
-| [How each drawer works / 各引き出しの仕組み](docs/guides/how-it-works.md) | See how each drawer answers and when it cannot.<br>各引き出しの答えの出し方と、答えられない場合が分かります。 |
-| [Drawer reference and recipes / 引き出しのリファレンスと使用例](docs/guides/drawer-recipes.md) | First calls, the era table and longer recipes.<br>基本の呼び出し方、元号の表、詳しい使用例です。 |
-| [Design / 設計](docs/guides/design.md) | Why the drawers use pure functions and data you supply.<br>純粋な関数を使い、データを受け取る設計にした理由です。 |
-| [Troubleshooting / トラブルシューティング](docs/guides/troubleshooting.md) | Missing results and setup problems.<br>答えが出ないときやセットアップ時の問題を扱います。 |
-| [Upgrading / アップグレード](docs/guides/upgrading.md) | Changes between versions and differences from other libraries.<br>バージョン間の変更点やほかのライブラリーとの違いを紹介します。 |
+| [Getting started](docs/guides/getting-started.md) / [はじめに](docs/guides/ja/getting-started.md) | Install and try all six drawers.<br>インストールして六つの引き出しを試します。 |
+| [Using Hikidashi](docs/guides/using-hikidashi.md) / [Hikidashi の使い方](docs/guides/ja/using-hikidashi.md) | Install aliases, browser and framework examples, and project details.<br>別名でのインストール、ブラウザーやフレームワークでの例、プロジェクトの詳細です。 |
+| [Read era years](docs/guides/read-era-years.md) / [元号の年を読む](docs/guides/ja/read-era-years.md) | Read dates on a form and store the Western year.<br>フォームの日付を読み取り、西暦の年を保存します。 |
+| [Write numbers in kanji](docs/guides/write-numbers-in-kanji.md) / [漢数字を書く](docs/guides/ja/write-numbers-in-kanji.md) | Write amounts in kanji, in formal characters and as they are read.<br>金額を漢数字や大字、読み方で表します。 |
+| [Make a kanji test](docs/guides/make-a-kanji-test.md) / [かん字テストを作る](docs/guides/ja/make-a-kanji-test.md) | Build writing and reading questions from a list.<br>一覧から書き取りと読みの問題を作ります。 |
+| [Extract words](docs/guides/extract-words-from-a-paste.md) / [単語を取り出す](docs/guides/ja/extract-words-from-a-paste.md) | Match words in pasted text against your own dictionary.<br>貼り付けた文章の単語を手元の辞書と照らし合わせます。 |
+| [Sort by difficulty](docs/guides/sort-sentences-by-difficulty.md) / [文の難しさ順に並べる](docs/guides/ja/sort-sentences-by-difficulty.md) | Score example sentences using your own kanji data.<br>手元の漢字のデータで例文に点数を付けます。 |
+| [Embed text tools](docs/guides/embed-text-tools.md) / [テキストツールを埋め込む](docs/guides/ja/embed-text-tools.md) | Add furigana, era years or numerals with an element or iframe.<br>カスタム要素や iframe でふりがな、元号の年、漢数字を追加します。 |
+| [How each drawer works](docs/guides/how-it-works.md) / [各引き出しの仕組み](docs/guides/ja/how-it-works.md) | See how each drawer answers and when it cannot.<br>各引き出しの答えの出し方と、答えられない場合が分かります。 |
+| [Drawer reference and recipes](docs/guides/drawer-recipes.md) / [引き出しのリファレンスと使用例](docs/guides/ja/drawer-recipes.md) | First calls, the era table and longer recipes.<br>基本の呼び出し方、元号の表、詳しい使用例です。 |
+| [Design](docs/guides/design.md) / [設計](docs/guides/ja/design.md) | Why the drawers use pure functions and data you supply.<br>純粋な関数を使い、データを受け取る設計にした理由です。 |
+| [Troubleshooting](docs/guides/troubleshooting.md) / [トラブルシューティング](docs/guides/ja/troubleshooting.md) | Missing results and setup problems.<br>答えが出ないときやセットアップ時の問題を扱います。 |
+| [Upgrading](docs/guides/upgrading.md) / [アップグレード](docs/guides/ja/upgrading.md) | Changes between versions and differences from other libraries.<br>バージョン間の変更点やほかのライブラリーとの違いを紹介します。 |
 
 ## API / API リファレンス
 
@@ -485,7 +485,7 @@ It is a supplement to a larger product, not the product, which is why it is name
 
 Hikidashi was built for UmaKuma, a Japanese study app by the same author, and its functions are the ones that app had written, tested and kept for itself: era years for dates on a form, kanji numerals for amounts in a headline, dictionary forms so that a pasted sentence gives 行く and not 行き, a reading shared out over its kanji for a worksheet, and the cost of a sentence so the easiest example comes first. They were pure, so they came out whole.
 
-Hikidashi は、同じ作者の日本語学習アプリ UmaKuma のために作られました。関数はもともと、そのアプリ向けに書いてテストしたものです。フォームの日付に使う元号の年、見出しの金額に使う漢数字、貼り付けた文から行きではなく行くを得るための辞書形、プリント用の読みの割り当て、やさしい例文を先に並べるための点数がそろっています。どれも純粋な関数だったので、そのまま取り出せました。
+Hikidashi は、同じ作者の日本語学習アプリ UmaKuma のために作られました。関数はもともと、そのアプリ向けに書いてテストしたものです。フォームの日付に使う元号の年、見出しの金額に使う漢数字、貼り付けた文章から行きではなく行くを得るための辞書形、プリント用の読みの割り当て、やさしい例文を先に並べるための点数がそろっています。どれも純粋な関数だったので、そのまま取り出せました。
 
 ### Used by / 使っているプロジェクト
 

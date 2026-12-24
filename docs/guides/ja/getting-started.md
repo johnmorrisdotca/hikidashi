@@ -81,7 +81,7 @@ import { dictionaryForms } from "@johnmorrisdotca/hikidashi";
 console.log(dictionaryForms("食べませんでした")[0]);    // { base: "食べる", wordClass: "ichidan" }
 ```
 
-挙げるだけで、決めはしません。「食べませんでした」の二つ目の候補は、実在しない動詞「食ぶ」です。どれが本当の単語かは、手元の辞書で確かめます。その方法は[貼り付けた文から単語を取り出すやり方](extract-words-from-a-paste.md)で説明しています。
+挙げるだけで、決めはしません。「食べませんでした」の二つ目の候補は、実在しない動詞「食ぶ」です。どれが本当の単語かは、手元の辞書で確かめます。その方法は[貼り付けた文章から単語を取り出すやり方](extract-words-from-a-paste.md)で説明しています。
 
 ## 読みを漢字に割り当てる
 
@@ -95,7 +95,7 @@ for (const part of segmentWord("食べる", "たべる") ?? []) console.log(part
 // べる べる okurigana
 ```
 
-## 貼り付けた文から単語を取り出す
+## 貼り付けた文章から単語を取り出す
 
 `extractFromText`は、貼り付けられた文を長さに関係なく読み、手元の辞書にある単語を辞書形で、そして文中のすべての漢字を返します。Hikidashi自身は辞書を持たないので、辞書は`Map`として渡します。
 
@@ -129,10 +129,10 @@ import { parseEraYear } from "@johnmorrisdotca/hikidashi/wareki";
 console.log(parseEraYear("平成31年")?.westernYear);    // 2019
 ```
 
-エントリーポイントは`/wareki`（元号の年）、`/numerals`（漢数字）、`/deinflect`（辞書形）、`/align`（読み）、`/extract`（貼り付けた文）、`/difficulty`（難しさ）の六つです。[`/wareki`](entry:wareki)をはじめ、リファレンスの各ページに、すべての関数とその例が載っています。
+エントリーポイントは`/wareki`（元号の年）、`/numerals`（漢数字）、`/deinflect`（辞書形）、`/align`（読み）、`/extract`（貼り付けた文章）、`/difficulty`（難しさ）の六つです。[`/wareki`](entry:wareki)をはじめ、リファレンスの各ページに、すべての関数とその例が載っています。
 
 ## 次に読むもの
 
-- やり方のガイドは、実際の作業の手順です。[フォームで元号の年を読む](read-era-years.md)、[手元の辞書で貼り付けた文から単語を取り出す](extract-words-from-a-paste.md)、[かん字テストを作る](make-a-kanji-test.md)、[例文をやさしい順に並べる](sort-sentences-by-difficulty.md)、[金額を漢数字で書く](write-numbers-in-kanji.md)。
+- やり方のガイドは、実際の作業の手順です。[フォームで元号の年を読む](read-era-years.md)、[手元の辞書で貼り付けた文章から単語を取り出す](extract-words-from-a-paste.md)、[かん字テストを作る](make-a-kanji-test.md)、[例文をやさしい順に並べる](sort-sentences-by-difficulty.md)、[金額を漢数字で書く](write-numbers-in-kanji.md)。
 - [それぞれの引き出しの仕組み](how-it-works.md)では答えの背後にある決まりを、[この作りにした理由](design.md)ではパッケージの設計の考え方を説明しています。
 - [困ったとき・よくある質問](troubleshooting.md)には、最初によく出る質問への答えがあります。そのほとんどは`null`についてです。

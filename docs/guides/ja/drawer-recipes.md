@@ -59,7 +59,7 @@ console.log(shareCompound("今日", "きょう", readingsOf));        // the rea
 null
 ```
 
-まれに、全体でひとまとまりに読むはずの単語が、漢字の読みの一覧だけをもとにすると分かれてしまうことがあります。「まとも」と読む「真正面」は、真（ま）と正面（とも）に分かれますが、正面を「とも」と読むことはありません。漢字一字ずつを見る決まりでは、これを「義太夫」（ぎだゆう）と区別できません。こちらは義（ぎ）と太夫（だゆう）に分けるのが正解です。そのため、漢字の並びの読みも、呼び出し側から指定できます。並びの読みを返す関数（`RunReadings`）を `segmentWord` または `segmentCompound` の最後の引数に渡すと、分けたあとに残るまとまりの読みが確認できた場合にだけ、一部を分けます（「太夫」が「だゆう」）。確認できないまとまりは残りの部分と切り離さず、並び全体を分けないままにします。この引数を渡さなければ結果はこれまでと同じで、パッケージに辞書が入らないことも変わりません。まとまりは、その位置での音の変化も含めて問い合わせます。「相撲」の読みとして「すもう」を返せば、「大相撲」の「ずもう」も確認できます。また、ほかの漢字の前にあるまとまりは、読みが小さい「っ」で終わることがあります。送りがなの前の並びは書かれたとおりに問い合わせるので、巫山戯るでは巫山戯を調べ、「ふざけ」という答えになります。
+漢字一字ずつの読みだけでは、分けてはいけない単語がいくつか分かれてしまいます。すべての漢字には読みを割り当てられない場合、割り当てられる漢字だけを切り離し、残りの漢字はまとめて、読みの残りを割り当てます。「ぎだゆう」と読む「義太夫」では、これで正しくなります。「義」が「ぎ」で、残った「太夫」が「だゆう」です。一方、「まとも」と読む「真正面」では誤りになります。「真」に「ま」を割り当てると「正面」に「とも」が残りますが、「正面」を「とも」と読むことはありません。一字ずつの読みではこの二つを区別できないので、漢字のまとまりの読みも指定できるようにしています。並びの読みを返す関数（`RunReadings`）を `segmentWord` または `segmentCompound` の最後の引数に渡すと、分けたあとに残るまとまりの読みが確認できた場合にだけ、一部を分けます（「太夫」が「だゆう」）。確認できないまとまりは残りの部分と切り離さず、並び全体を分けないままにします。この引数を渡さなければ結果はこれまでと同じで、パッケージに辞書が入らないことも変わりません。まとまりは、その位置での音の変化も含めて問い合わせます。「相撲」の読みとして「すもう」を返せば、「大相撲」の「ずもう」も確認できます。また、ほかの漢字の前にあるまとまりは、読みが小さい「っ」で終わることがあります。送りがなの前の並びは書かれたとおりに問い合わせるので、巫山戯るでは巫山戯を調べ、「ふざけ」という答えになります。
 
 ```ts
 import { segmentWord, type KanjiReadings, type RunReadings } from "@johnmorrisdotca/hikidashi/align";
@@ -201,7 +201,7 @@ extractFromText({ text: "先生と学校へ行きます", known });
 // { words: ["先生", "学校", "行く"], kanji: ["先", "生", "学", "校", "行"], stats: { characters: 10, … } }
 ```
 
-文章は保存しません。長さもそのまま信用せず、`EXTRACT_LIMITS.characters` の文字数で打ち切ります。返ってくるのは、手元の辞書（`known`）にあった単語の辞書形と、一字ずつの漢字です。`wordCandidates` はデータベースに問い合わせる候補を挙げるので、貼り付け一回につき問い合わせは一回で済みます。詳しくは[貼り付けた文の仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html#貼り付けた文)、[手順](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/extract-words-from-a-paste.html)、[`/extract` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/extract/index.html)をご覧ください。
+文章は保存しません。長さもそのまま信用せず、`EXTRACT_LIMITS.characters` の文字数で打ち切ります。返ってくるのは、手元の辞書（`known`）にあった単語の辞書形と、一字ずつの漢字です。`wordCandidates` はデータベースに問い合わせる候補を挙げるので、貼り付け一回につき問い合わせは一回で済みます。詳しくは[貼り付けた文章の仕組み](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/how-it-works.html#貼り付けた文章)、[手順](https://johnmorrisdotca.github.io/hikidashi/docs/ja/guides/extract-words-from-a-paste.html)、[`/extract` のリファレンス](https://johnmorrisdotca.github.io/hikidashi/docs/ja/api/extract/index.html)をご覧ください。
 
 ### 文の難しさ：`/difficulty`
 
