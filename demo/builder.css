@@ -1,7 +1,9 @@
-main {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 24px;
+:root {
+  --intro-room: 8rem;
+  --intro-room-wide: 5.25rem;
+}
+kazoku-page-header {
+  margin-bottom: 12px;
 }
 .family-bld-layout {
   display: grid;
@@ -42,7 +44,8 @@ main {
   align-items: center;
 }
 .family-bld-number input[type="number"] {
-  max-width: 100px;
+  width: 104px;
+  flex: none;
 }
 .family-bld-number input[type="range"] {
   flex: 1;
@@ -60,9 +63,6 @@ main {
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
-  main {
-    padding: 16px;
-  }
   .family-bld-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -81,9 +81,30 @@ main {
   padding: 12px;
 }
 
-/* Keep navigation width stable across languages. */
-header nav a[data-say="pageDocs"] {
-  inline-size: 8rem;
-  justify-content: center;
-  flex: none;
+/* The header keeps the same rows and height in both languages. */
+header .intro {
+  flex: 1 1 0;
+}
+header .name a {
+  white-space: nowrap;
+}
+@media (max-width: 1099px) {
+  header .intro {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 480px) {
+  header nav {
+    column-gap: 0;
+  }
+  header nav a {
+    min-width: 24px;
+    padding: 0 2px;
+  }
+}
+@media (max-width: 599px) {
+  kazoku-page-header {
+    display: block;
+    min-height: 5.75rem;
+  }
 }

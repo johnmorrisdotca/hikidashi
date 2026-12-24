@@ -9,6 +9,7 @@ import { kanjiCost, kanjiIn, sentenceDifficulty } from "./dist/difficulty.js";
 import { extractFromText } from "./dist/extract.js";
 import { parseEnglishNumber, parseJapaneseNumber, readJapaneseNumber, writeJapaneseNumber } from "./dist/numerals.js";
 import { eraOnDate, eraYearsOf, formatEraYearJapanese, formatEraYearRomaji, parseEraYear } from "./dist/wareki.js";
+import { mountPanel } from "./embed-panel.js";
 import { WORDS } from "./words.js";
 
 // The grades of a few elementary-school kanji (the Ministry of Education's list), typed in for the demo. The package
@@ -402,4 +403,5 @@ for (const panel of Object.values(PANELS)) {
 fillExamples();
 dictionaryList();
 render();
+mountPanel();
 document.querySelector("main").dataset.ready = "true";

@@ -24,7 +24,7 @@ const words = {
   ja: {
     ...FAMILY_EMBED_BUILDER_WORDS.ja,
     pageDocs: "ドキュメント",
-    pageApi: "API（英語）",
+    pageApi: "API",
     pitch: "ふりがな、和暦、漢数字を選び、プレビューを確認して、ページに埋め込むコードをコピーできます。",
     name: "「引き出し」は英語のdrawerに当たる日本語です。",
     nameLink: "名前について",
