@@ -59,3 +59,17 @@ export async function tap(page, selector, testInfo) {
   if (testInfo.project.use.hasTouch === true) await target.tap();
   else await target.click();
 }
+
+/** Choose the page's language with the header's button. */
+export async function speak(page, lang, testInfo) {
+  await tap(page, "header kazoku-language-picker button.opener", testInfo);
+  await tap(page, `kazoku-language-picker button[data-v="${lang}"]`, testInfo);
+  await page.keyboard.press("Escape");
+}
+
+/** Press something in the header's Menu (a cloth, Help), then close it. */
+export async function inMenu(page, selector, testInfo) {
+  await tap(page, "header kazoku-menu.fam-menu button.opener", testInfo);
+  await tap(page, `header kazoku-menu.fam-menu ${selector}`, testInfo);
+  await page.keyboard.press("Escape");
+}

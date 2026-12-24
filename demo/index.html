@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--family:head-->
+    <!-- family:thumbnail -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f5d4a'/%3E%3Crect x='22' y='24' width='56' height='22' rx='4' fill='none' stroke='%23f3efe4' stroke-width='5'/%3E%3Crect x='22' y='54' width='56' height='22' rx='4' fill='none' stroke='%23f3efe4' stroke-width='5'/%3E%3Ccircle cx='50' cy='35' r='4' fill='%23f3efe4'/%3E%3Ccircle cx='50' cy='65' r='4' fill='%23f3efe4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="hikidashi.css" />
+  </head>
+  <body>
+    <main>
+      <!-- family:header -->
+      <!--frame:header-->
+      <div class="drawers">
+      <section class="fam-panels drawer" id="wareki" aria-labelledby="wareki-title" data-testid="wareki-panel">
+        <div class="fam-panel">
+          <h2 id="wareki-title"><span data-say="wareki_title"></span> <code>/wareki</code></h2>
+          <p class="blurb" data-say="wareki_blurb"></p>
+          <div class="fam-row" data-help-en="Type an era year, a Western year or a date. An era year gives the Western year; a year or a date gives the era year." data-help-ja="元号の年、西暦、日付のどれかを入力します。元号の年からは西暦が、西暦や日付からは元号の年が出ます。"><label class="fam-label" for="wareki-input" data-say="input"></label><input id="wareki-input" class="fam-field" data-testid="wareki-input" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="令和6年" /></div>
+          <div class="fam-seg" role="group" data-say-label="examples" id="wareki-examples" data-testid="wareki-examples" data-help-en="Fill the box with an example: an era year, a changeover year, a date." data-help-ja="入力欄に例を入れます：元号の年、改元の年、日付。"></div>
+          <div class="answer" id="wareki-answer" data-testid="wareki-answer" aria-live="polite"></div>
+          <pre class="call" id="wareki-call" data-testid="wareki-call" aria-label="the call"></pre>
+        </div>
+      </section>
+      <section class="fam-panels drawer" id="numerals" aria-labelledby="numerals-title" data-testid="numerals-panel">
+        <div class="fam-panel">
+          <h2 id="numerals-title"><span data-say="numerals_title"></span> <code>/numerals</code></h2>
+          <p class="blurb" data-say="numerals_blurb"></p>
+          <div class="fam-row" data-help-en="Type a number in kanji, in digits, mixed, or in English words. It is read, then written and said back." data-help-ja="漢数字、算用数字、その混ぜ書き、英語のどれかで数を入力します。読み取った数を、漢数字と読み方で表示します。"><label class="fam-label" for="numerals-input" data-say="input"></label><input id="numerals-input" class="fam-field" data-testid="numerals-input" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="2万5千" /></div>
+          <div class="fam-seg" role="group" data-say-label="examples" id="numerals-examples" data-testid="numerals-examples" data-help-en="Fill the box with an example: kanji, a headline's mix of digits and kanji, digits, English words, a formal numeral." data-help-ja="入力欄に例を入れます：漢数字、見出しのような混ぜ書き、算用数字、英語、大字。"></div>
+          <div class="answer" id="numerals-answer" data-testid="numerals-answer" aria-live="polite"></div>
+          <pre class="call" id="numerals-call" data-testid="numerals-call" aria-label="the call"></pre>
+        </div>
+      </section>
+      <section class="fam-panels drawer" id="deinflect" aria-labelledby="deinflect-title" data-testid="deinflect-panel">
+        <div class="fam-panel">
+          <h2 id="deinflect-title"><span data-say="deinflect_title"></span> <code>/deinflect</code></h2>
+          <p class="blurb" data-say="deinflect_blurb"></p>
+          <div class="fam-row" data-help-en="Type a verb or adjective as it is written in a sentence. Each dictionary form it could come from is listed." data-help-ja="動詞や形容詞を、文に書かれているままの形で入力します。もとになりうる辞書形を並べます。"><label class="fam-label" for="deinflect-input" data-say="input"></label><input id="deinflect-input" class="fam-field" data-testid="deinflect-input" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="行きました" /></div>
+          <div class="fam-seg" role="group" data-say-label="examples" id="deinflect-examples" data-testid="deinflect-examples" data-help-en="Fill the box with an example: a godan verb, a long chain of endings, the irregular 来る and する, an adjective, 来る in kana." data-help-ja="入力欄に例を入れます：五段動詞、語尾がいくつも重なった形、不規則活用の「来る」と「する」、形容詞、かな書きの「来る」。"></div>
+          <div class="answer" id="deinflect-answer" data-testid="deinflect-answer" aria-live="polite"></div>
+          <pre class="call" id="deinflect-call" data-testid="deinflect-call" aria-label="the call"></pre>
+        </div>
+      </section>
+      <section class="fam-panels drawer" id="align" aria-labelledby="align-title" data-testid="align-panel">
+        <div class="fam-panel">
+          <h2 id="align-title"><span data-say="align_title"></span> <code>/align</code></h2>
+          <p class="blurb" data-say="align_blurb"></p>
+          <div class="fam-row" data-help-en="Type a word and its reading. The reading is shared out over the kanji; the kana are anchors." data-help-ja="単語とその読みを入力します。読みは漢字に割り当てられ、かなは目印になります。"><span class="pair"><label class="fam-label" for="align-word" data-say="align_word"></label><input id="align-word" class="fam-field" data-testid="align-word" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="食べる" /></span><span class="pair"><label class="fam-label" for="align-reading" data-say="align_reading"></label><input id="align-reading" class="fam-field" data-testid="align-reading" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="たべる" /></span></div>
+          <div class="fam-seg" role="group" data-say-label="examples" id="align-examples" data-testid="align-examples" data-help-en="Fill both boxes with an example. The last one has a reading that does not fit, so it is left out." data-help-ja="二つの欄に例を入れます。最後の例は読みが合わないので、除かれます。"></div>
+          <div class="answer" id="align-answer" data-testid="align-answer" aria-live="polite"></div>
+          <pre class="call" id="align-call" data-testid="align-call" aria-label="the call"></pre>
+        </div>
+      </section>
+      <section class="fam-panels drawer" id="extract" aria-labelledby="extract-title" data-testid="extract-panel">
+        <div class="fam-panel">
+          <h2 id="extract-title"><span data-say="extract_title"></span> <code>/extract</code></h2>
+          <p class="blurb" data-say="extract_blurb"></p>
+          <div class="fam-row" data-help-en="Paste or type Japanese. Words from the demo's short dictionary come out in dictionary form, then every kanji." data-help-ja="日本語を貼り付けるか入力します。デモの短い辞書にある単語が辞書形で、続いてすべての漢字が出ます。"><label class="fam-label" for="extract-input" data-say="input"></label><textarea id="extract-input" class="fam-field" data-testid="extract-input" lang="ja" spellcheck="false" autocomplete="off" rows="3">先生と学校へ行きます。毎日日本語を勉強しています。</textarea></div>
+          <div class="fam-seg" role="group" data-say-label="examples" id="extract-examples" data-testid="extract-examples" data-help-en="Fill the box with an example: conjugated verbs, a noun that is also a verb's stem, another sentence." data-help-ja="入力欄に例を入れます：活用した動詞、動詞の語幹と同じ形の名詞、別の文。"></div>
+          <div class="answer" id="extract-answer" data-testid="extract-answer" aria-live="polite"></div>
+          <pre class="call" id="extract-call" data-testid="extract-call" aria-label="the call"></pre>
+          <details class="fam-fold dictionary" data-testid="dictionary">
+            <summary data-say="extract_dictionary"></summary>
+            <p id="dictionary-list" class="fam-notation"></p>
+          </details>
+        </div>
+      </section>
+      <section class="fam-panels drawer" id="difficulty" aria-labelledby="difficulty-title" data-testid="difficulty-panel">
+        <div class="fam-panel">
+          <h2 id="difficulty-title"><span data-say="difficulty_title"></span> <code>/difficulty</code></h2>
+          <p class="blurb" data-say="difficulty_blurb"></p>
+          <div class="fam-row" data-help-en="Type a sentence. Its score is its length plus three times its hardest kanji; a kanji not in the demo's table counts as unknown." data-help-ja="文を入力します。点数は文の長さに、いちばん難しい漢字の難しさの三倍を足したものです。デモの表にない漢字は不明として扱います。"><label class="fam-label" for="difficulty-input" data-say="input"></label><input id="difficulty-input" class="fam-field" data-testid="difficulty-input" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="水を飲む。" /></div>
+          <div class="fam-seg" role="group" data-say-label="examples" id="difficulty-examples" data-testid="difficulty-examples" data-help-en="Fill the box with an example: all kana, a few kanji, a longer sentence, and two kanji the table does not know." data-help-ja="入力欄に例を入れます：かなだけの文、漢字が少ない文、長い文、表にない漢字二字。"></div>
+          <div class="answer" id="difficulty-answer" data-testid="difficulty-answer" aria-live="polite"></div>
+          <pre class="call" id="difficulty-call" data-testid="difficulty-call" aria-label="the call"></pre>
+        </div>
+      </section>
+      </div>
+      <!-- family:unreviewed -->
+      <section class="fam-panel embed-own" aria-labelledby="embed-title" id="embed">
+        <h2 id="embed-title" data-say="embedTitle"></h2>
+        <p data-say="embedText"></p>
+        <kazoku-embed-panel id="embed-panel" data-testid="embed-panel" no-size kinds="html module react vue iframe" size="480" aspect="0.29" open-href="embed/furigana/" docs-href="docs/index.html">
+          <div slot="options" class="embed-options">
+            <div class="fam-row" data-help-en="Which text tool to put in your page." data-help-ja="ページに入れるテキストツールを選びます。">
+              <span class="fam-label" id="embed-tool-label" data-say="displayTool"></span>
+              <div class="fam-seg" id="embed-tool" role="group" aria-labelledby="embed-tool-label" data-testid="embed-tool">
+                <button type="button" data-value="furigana" data-say="toolFurigana"></button>
+                <button type="button" data-value="era" data-say="toolEra"></button>
+                <button type="button" data-value="numerals" data-say="toolNumerals"></button>
+              </div>
+            </div>
+            <div class="fam-row" data-help-en="How wide the tool is drawn. The preview and the code change with it." data-help-ja="ツールの表示の幅です。プレビューとコードがそれに合わせて変わります。">
+              <span class="fam-label" id="embed-size-label" data-say="displaySize"></span>
+              <div class="fam-seg" id="embed-size" role="group" aria-labelledby="embed-size-label" data-testid="embed-size">
+                <button type="button" data-value="small" data-say="sizeSmall"></button>
+                <button type="button" data-value="medium" data-say="sizeMedium"></button>
+                <button type="button" data-value="large" data-say="sizeLarge"></button>
+              </div>
+            </div>
+            <div class="fam-row" data-help-en="Light, dark or the reader's own setting." data-help-ja="明るい配色、暗い配色、または閲覧者の端末の設定に合わせます。">
+              <span class="fam-label" id="embed-theme-label" data-say="displayTheme"></span>
+              <div class="fam-seg" id="embed-theme" role="group" aria-labelledby="embed-theme-label" data-testid="embed-theme">
+                <button type="button" data-value="auto" data-say="themeAuto"></button>
+                <button type="button" data-value="light" data-say="themeLight"></button>
+                <button type="button" data-value="dark" data-say="themeDark"></button>
+              </div>
+            </div>
+          </div>
+        </kazoku-embed-panel>
+      </section>
+      <section class="more" aria-labelledby="more-title">
+        <h2 id="more-title" data-say="moreTitle"></h2>
+        <p data-say="moreText"></p>
+        <ul class="uses">
+          <li><code>import { parseEraYear, eraYearsOf, eraOnDate } from &quot;@johnmorrisdotca/hikidashi/wareki&quot;;</code></li>
+          <li><code>parseEraYear(&quot;令和6年&quot;)?.westernYear  // 2024</code></li>
+          <li><code>eraOnDate(&quot;1989-01-07&quot;)  // 昭和64; the next day is 平成1</code></li>
+          <li><code>parseJapaneseNumber(&quot;2万5千&quot;)  // 25000</code></li>
+          <li><code>writeJapaneseNumber(120_000_000)  // &quot;一億二千万&quot;</code></li>
+          <li><code>dictionaryForms(&quot;食べませんでした&quot;)[0]  // { base: &quot;食べる&quot;, wordClass: &quot;ichidan&quot; }</code></li>
+          <li><code>segmentWord(&quot;食べる&quot;, &quot;たべる&quot;)  // 食 た · べる (okurigana)</code></li>
+          <li><code>extractFromText({ text, known }).words  // 行きます is 行く, when your dictionary has 行く</code></li>
+        </ul>
+      </section>
+      <!--frame:credits-->
+      <!-- family:footer -->
+    </main>
+    <!-- family:script -->
+    <script type="module" src="kazoku-parts.js"></script>
+    <script type="module" src="page-frame.js"></script>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>

@@ -16,10 +16,8 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-
+import { FAMILY, FAMILY_CLOTHS, FAMILY_PITCH } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { chromium } from "@playwright/test";
-
-import { FAMILY, FAMILY_CLOTHS, FAMILY_PITCH } from "./family-template.mjs";
 
 /**
  * The English job of each package, as proposed in docs/ROLLOUT.md for the owner to approve. A package's docs/site.json

@@ -6,8 +6,14 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The demo has "Put it in your page": choose a tool, a size and a theme, see the result and copy the code for HTML, an ES module, React, Vue or an iframe. デモに「自分のページに入れる」を追加しました。ツール、大きさ、配色を選んで結果を確かめ、HTML、ES モジュール、React、Vue、iframe 用のコードをコピーできます。
+- A tested guide to using the package in your own project, and Japanese versions of every guide. 自分のプロジェクトで使うための、動作を確認したガイドと、すべてのガイドの日本語版を追加しました。
+
 ### Changed
 
+- The demo, the builder and the embed pages carry the family's page header and credit line, from Kazoku UI. デモ、埋め込みコードの作成ページ、埋め込みページに、関連パッケージ共通のヘッダーとクレジット行を付けました。
 - The README is now in English and Japanese and fits npm's length limit; the longer detail moved to the guides. The package keywords are filled in. README を英語と日本語の二言語にし、npm の文字数の上限に収まる長さにしました。詳しい説明はガイドに移しました。パッケージのキーワードも整えました。
 
 ### Fixed
