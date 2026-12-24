@@ -85,7 +85,8 @@ function withoutThousandsCommas(text: string): string {
  * @param text - A number in kanji (一億二千万), in digits (120000000, half-width or full-width, with a half-width thousands comma or none), or a mixture
  * (1億2000万), formal numerals included (壱万).
  * @returns The value; null for anything that is not a whole number written that way, including a minus sign, a
- * decimal point, kanji digits side by side (一二三), units out of order (万億), a bare 万 and a number past
+ * decimal point, kanji digits side by side with no 〇 among them (一二三;
+ * 二〇二六 is 2026), units out of order (万億), a bare 万 and a number past
  * 9,007,199,254,740,991. Null means "not a number I can read", never zero.
  * @example
  * ```ts
@@ -99,7 +100,11 @@ function withoutThousandsCommas(text: string): string {
 export function parseJapaneseNumber(text: string): number | null {
   const cleaned = withoutThousandsCommas(toHalfWidthDigits(String(text ?? "").trim()))
     .replace(/\s+/g, "")
-    .replace(/[壱弐参拾萬]/g, (char) => PLAIN_OF_FORMAL[char]!);
+    .replace(/[壱弐参拾萬]/g, (char) => PLAIN_OF_FORMAL[char]!)
+    /* A run with a 〇 in it is written place by place, 二〇二六; without one, 二三 is "two or three". */
+    .replace(/[〇零一二三四五六七八九]{2,}/g, (run) =>
+      /[〇零]/.test(run) ? run.replace(/./g, (char) => String(char === "零" ? 0 : DIGITS.indexOf(char as "〇"))) : run,
+    );
   if (!cleaned) return null;
 
   let total = 0;

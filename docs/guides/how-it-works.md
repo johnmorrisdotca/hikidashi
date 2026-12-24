@@ -35,7 +35,7 @@ Japanese counts in ten-thousands (万, 億, 兆, each 10,000 times the last), wh
 
 `readJapaneseNumber` says the number in hiragana with its sound changes: 三百 is さんびゃく, 六百 ろっぴゃく, 八千 はっせん, 一兆 いっちょう. `parseEnglishNumber` reads English number words and the Japanese magnitudes in romaji (`5 man`), because a learner types those long before they can type 5万.
 
-**Refused:** units out of order (万億), kanji digits side by side (一二三; but 〇 is read as a place, so 二〇 is 20), a bare 万, a minus sign, a decimal point, and anything past 9,007,199,254,740,991, where JavaScript stops counting exactly. The answer is `null`, never a number a digit out.
+**Refused:** units out of order (万億), kanji digits side by side (一二三; but a run with 〇 in it is read place by place, so 二〇二六 is 2026), a bare 万, a minus sign, a decimal point, and anything past 9,007,199,254,740,991, where JavaScript stops counting exactly. The answer is `null`, never a number a digit out.
 
 ## Dictionary forms
 

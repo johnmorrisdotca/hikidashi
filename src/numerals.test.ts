@@ -267,3 +267,19 @@ describe("mistakes found in review", () => {
     expect(parseJapaneseNumber(text)).toBe(value);
   });
 });
+
+describe("digits written one by one", () => {
+  it.each([
+    ["三〇五", 305],
+    ["二〇二六", 2026],
+    ["一億〇五百", 100_000_500],
+    ["一億零五百", 100_000_500],
+    ["二〇万", 200_000],
+  ])("reads %s as %i", (text, value) => {
+    expect(parseJapaneseNumber(text)).toBe(value);
+  });
+
+  it.each(["一二三", "二三", "〇十", "一億二三〇万万"])("still refuses %s", (text) => {
+    expect(parseJapaneseNumber(text)).toBeNull();
+  });
+});
