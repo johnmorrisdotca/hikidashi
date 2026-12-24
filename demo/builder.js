@@ -29,7 +29,7 @@ const words = {
     name: "「引き出し」は英語のdrawerに当たる日本語です。",
     nameLink: "名前について",
     foot: "設定はリンクに入ります。個人情報は保存しません。",
-    toGallery: "日本語のテキストツール",
+    toGallery: "テキストツール",
     makerFurigana: "ふりがな",
     makerFuriganaSays: "単語の読みを漢字に割り当てます。",
     makerEra: "和暦",

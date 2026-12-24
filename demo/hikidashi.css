@@ -1,7 +1,7 @@
 /* Hikidashi's own look, after family.css: a panel for each drawer, its answer, and the call that made it. */
 :root {
-  --intro-room: 14rem;
-  --intro-room-wide: 7rem;
+  --intro-room: 15.5rem;
+  --intro-room-wide: 9.5rem;
 }
 .drawers {
   display: grid;
