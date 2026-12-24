@@ -265,3 +265,33 @@ describe("kana くる after に or また", () => {
     expect(wordClassesOf(word, ["transitive verb"])).toEqual([]);
   });
 });
+
+describe("forms a learner meets early", () => {
+  it.each([
+    ["問うた", "問う", godan],
+    ["問うて", "問う", godan],
+    ["請うた", "請う", godan],
+    ["愛した", "愛する", suru],
+    ["よかった", "よい", iAdjective],
+    ["よかった", "いい", iAdjective],
+    ["よくない", "いい", iAdjective],
+    ["よくなかった", "いい", iAdjective],
+    ["よくて", "いい", iAdjective],
+    ["よければ", "いい", iAdjective],
+    ["かっこよかった", "かっこいい", iAdjective],
+    ["ください", "くださる", godan],
+    ["下さい", "下さる", godan],
+    ["送ってください", "送ってくださる", godan],
+    ["くださいました", "くださる", godan],
+  ])("%s is %s", (written, base, wordClass) => {
+    expect(has(written, base, wordClass)).toBe(true);
+  });
+
+  it.each(["強かった", "つよかった", "よく", "さい", "うるさい", "とうた"])(
+    "offers no いい, 問う or くださる for %s",
+    (text) => {
+      const bases = dictionaryForms(text).map((form) => form.base);
+      expect(bases.filter((base) => /いい$|問う$|くださる$/.test(base))).toEqual([]);
+    },
+  );
+});

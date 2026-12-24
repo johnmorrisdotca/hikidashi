@@ -17,8 +17,8 @@
  *
  * Covered: godan and ichidan verbs, い adjectives, and the two irregular verbs する and 来る, in the
  * polite, negative, past, te, conditional, volitional, passive, causative, potential and
- * "wanting" forms and chains of them. Not covered: the imperative, keigo verbs, and な adjectives
- * (which do not conjugate onto themselves).
+ * "wanting" forms and chains of them. Not covered: the imperative, keigo verbs but for ください, and な
+ * adjectives (which do not conjugate onto themselves).
  */
 
 import { composeKana } from "./kana.ts";
@@ -61,7 +61,7 @@ export type WordClass = (typeof WORD_CLASSES)[keyof typeof WORD_CLASSES];
 const TE = "te";
 type Tag = WordClass | typeof TE;
 
-type Rule = { from: string; to: string; gives: Tag; accepts: readonly Tag[]; afterKana?: true };
+type Rule = { from: string; to: string; gives: Tag; accepts: readonly Tag[]; after?: RegExp };
 
 /**
  * One answer of `dictionaryForms`: a dictionary form the written word could come from, and the kind of word it would
@@ -182,6 +182,12 @@ function adjectiveRules(): Rule[] {
   ];
 }
 
+/* The stem a kana 来る verb may follow. */
+const KANA_OR_NOTHING = /(^|[\p{Script=Hiragana}\p{Script=Katakana}ー])$/u;
+
+/* いい conjugates as よい, but only these stems make it いい: つよかった is 強い. */
+const BEFORE_II = /^(かっこ|格好|気持ち|心地|居心地|仲|都合|調子|運|頭)?$/;
+
 /* する and 来る are irregular; they are spelled out rather than derived. */
 function irregularRules(): Rule[] {
   const forms: { ending: string; accepts: readonly Tag[] }[] = [
@@ -208,18 +214,49 @@ function irregularRules(): Rule[] {
   rules.push({ from: "来させる", to: "来る", gives: kuru, accepts: [ichidan] });
   /* 来る is often written in kana, and its stem changes with the ending: き, こ, く. Only after kana (持ってきた), or alone (きた): after a kanji, 行きました is 行く and never 行くる. */
   for (const { ending, accepts } of forms.filter((form) => !form.ending.startsWith("ない") && form.ending !== "よう")) {
-    rules.push({ from: `き${ending}`, to: "くる", gives: kuru, accepts, afterKana: true });
+    rules.push({ from: `き${ending}`, to: "くる", gives: kuru, accepts, after: KANA_OR_NOTHING });
   }
-  rules.push({ from: "こない", to: "くる", gives: kuru, accepts: [iAdjective], afterKana: true });
-  rules.push({ from: "こないで", to: "くる", gives: kuru, accepts: [], afterKana: true });
-  rules.push({ from: "こよう", to: "くる", gives: kuru, accepts: [], afterKana: true });
-  rules.push({ from: "こられる", to: "くる", gives: kuru, accepts: [ichidan], afterKana: true });
-  rules.push({ from: "こさせる", to: "くる", gives: kuru, accepts: [ichidan], afterKana: true });
-  rules.push({ from: "くれば", to: "くる", gives: kuru, accepts: [], afterKana: true });
+  rules.push({ from: "こない", to: "くる", gives: kuru, accepts: [iAdjective], after: KANA_OR_NOTHING });
+  rules.push({ from: "こないで", to: "くる", gives: kuru, accepts: [], after: KANA_OR_NOTHING });
+  rules.push({ from: "こよう", to: "くる", gives: kuru, accepts: [], after: KANA_OR_NOTHING });
+  rules.push({ from: "こられる", to: "くる", gives: kuru, accepts: [ichidan], after: KANA_OR_NOTHING });
+  rules.push({ from: "こさせる", to: "くる", gives: kuru, accepts: [ichidan], after: KANA_OR_NOTHING });
+  rules.push({ from: "くれば", to: "くる", gives: kuru, accepts: [], after: KANA_OR_NOTHING });
   return rules;
 }
 
-const RULES: readonly Rule[] = [...godanRules(), ...ichidanRules(), ...adjectiveRules(), ...irregularRules()];
+/* A few everyday words that leave their class's pattern: いい, 問うた and ください. */
+function exceptionRules(): Rule[] {
+  const rules: Rule[] = [];
+  for (const [from, accepts] of [
+    ["かった", []],
+    ["かったら", []],
+    ["かったり", []],
+    ["くない", [iAdjective]],
+    ["くて", []],
+    ["くても", []],
+    ["ければ", []],
+  ] as const)
+    rules.push({ from: `よ${from}`, to: "いい", gives: iAdjective, accepts, after: BEFORE_II });
+  const asked = /[問請乞]$/;
+  for (const { suffix, accepts } of TE_ENDINGS)
+    rules.push({ from: `うて${suffix}`, to: "う", gives: godan, accepts, after: asked });
+  for (const suffix of TA_ENDINGS)
+    rules.push({ from: `うた${suffix}`, to: "う", gives: godan, accepts: [], after: asked });
+  for (const ending of ["", ...STEM_ENDINGS.map((one) => one.ending)]) {
+    const accepts = STEM_ENDINGS.find((one) => one.ending === ending)?.accepts ?? [];
+    rules.push({ from: `い${ending}`, to: "る", gives: godan, accepts, after: /(くだ|下)さ$/ });
+  }
+  return rules;
+}
+
+const RULES: readonly Rule[] = [
+  ...godanRules(),
+  ...ichidanRules(),
+  ...adjectiveRules(),
+  ...irregularRules(),
+  ...exceptionRules(),
+];
 
 /* Filed by their last character, so a word is only tried against endings it could have. */
 const RULES_BY_LAST = new Map<string, Rule[]>();
@@ -304,7 +341,7 @@ export function dictionaryForms(written: string): Deinflection[] {
         if (tag !== null && !rule.accepts.includes(tag)) continue;
         if (!term.endsWith(rule.from)) continue;
         const stem = term.slice(0, term.length - rule.from.length);
-        if (rule.afterKana && stem !== "" && !/[\p{Script=Hiragana}\p{Script=Katakana}ー]$/u.test(stem)) continue;
+        if (rule.after !== undefined && !rule.after.test(stem)) continue;
         /* 来ます has no stem of its own; an ending alone never does. */
         if (!stem && Array.from(rule.to).length < 2) continue;
         const base = `${stem}${rule.to}`;

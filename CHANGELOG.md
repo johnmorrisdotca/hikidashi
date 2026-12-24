@@ -29,6 +29,7 @@ All notable changes to this project are written here. The format follows
 - `kanjiIn` and `sentenceDifficulty` count 𠮟 and other kanji outside Unicode's basic range as kanji. / `kanjiIn` と `sentenceDifficulty` は、「𠮟」のような基本の範囲外の漢字も、漢字として数えるようになりました。
 - `eraOnDate` answers null for a Date past the year 9999. / `eraOnDate` は、9999年より後の `Date` に null を返すようになりました。
 - `parseJapaneseNumber` reads kanji digits written one by one when a 〇 is among them: 二〇二六 is 2026. / `parseJapaneseNumber` は、「〇」を含む漢数字の並びを一字ずつ読みます。「二〇二六」は2026です。
+- `dictionaryForms` also turns back よかった to いい (and かっこよかった to かっこいい), 問うた to 問う, and ください to くださる. / `dictionaryForms` は、「よかった」を「いい」に、「問うた」を「問う」に、「ください」を「くださる」に戻せるようになりました。
 - The elements keep properties set before they were registered. An error in your `onChange` is no longer shown as bad input. `onChange` and `onError` are now called after the events, and only for the newest value. / カスタム要素は、タグを登録する前に設定した値を残すようになりました。`onChange` の中でエラーが起きても、入力の間違いとして表示しなくなりました。`onChange` と `onError` はイベントのあとに呼び、一番新しい値の分だけ呼びます。
 
 ## [1.5.0] - 2026-12-15
