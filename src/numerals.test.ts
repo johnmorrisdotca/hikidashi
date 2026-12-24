@@ -275,11 +275,14 @@ describe("digits written one by one", () => {
     ["一億〇五百", 100_000_500],
     ["一億零五百", 100_000_500],
     ["二〇万", 200_000],
+    ["一九八九", 1989],
+    ["一一二三五", 11235],
+    ["一九八九万", 19_890_000],
   ])("reads %s as %i", (text, value) => {
     expect(parseJapaneseNumber(text)).toBe(value);
   });
 
-  it.each(["一二三", "二三", "〇十", "一億二三〇万万"])("still refuses %s", (text) => {
+  it.each(["一二三", "二三", "二三万", "一二三万四千", "〇十", "一億二三〇万万"])("still refuses %s", (text) => {
     expect(parseJapaneseNumber(text)).toBeNull();
   });
 });
