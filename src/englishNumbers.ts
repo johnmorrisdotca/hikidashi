@@ -84,8 +84,8 @@ const FILLER = new Set(["and", "a"]);
  *
  * @param text - A number in English words ("five hundred", "twenty-five", "1.2 million"), or with a Japanese
  * magnitude in romaji ("5 man", "3 oku"); digits may stand for any part.
- * @returns The value; null when any word is not a number word ("five cats"), when there is nothing to read, or when
- * the value is past 9,007,199,254,740,991 either way.
+ * @returns The value; null when any word is not a number word ("five cats"), when two numbers stand side by side
+ * ("nineteen eighty-four"), for a minus sign, when there is nothing to read, or past 9,007,199,254,740,991.
  * @example
  * ```ts
  * import { parseEnglishNumber } from "@johnmorrisdotca/hikidashi/numerals";
@@ -95,66 +95,67 @@ const FILLER = new Set(["and", "a"]);
  * ```
  */
 export function parseEnglishNumber(text: string): number | null {
-  const tokens = String(text ?? "")
+  const written = String(text ?? "").trim();
+  /* A sign, not the hyphen of twenty-five. */
+  if (/^[-−–]/.test(written)) return null;
+  const tokens = written
     .toLowerCase()
-    .replace(/,/g, "")
+    /* A comma between digits is a thousands comma or a mistake; any other separates words. */
+    .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
+    .replace(/(?<!\d),|,(?!\d)/g, " ")
     .split(/[\s-]+/)
     .filter((token) => token.length > 0 && !FILLER.has(token));
 
   if (tokens.length === 0) return null;
 
-  let total = 0;
+  /* The magnitudes closed so far, and the group being built below the next one. */
+  const closed: { scale: number; value: number }[] = [];
   let group = 0;
-  let counted = false;
+  /* What the group can still take: after twenty only a unit, after five nothing but a magnitude. */
+  let room = Number.POSITIVE_INFINITY;
 
   for (const token of tokens) {
-    if (/^\d+(?:\.\d+)?$/.test(token)) {
-      group += Number(token);
-      counted = true;
-      continue;
-    }
-
-    const ones = own(ONES, token);
-    if (ones !== undefined) {
-      group += ones;
-      counted = true;
-      continue;
-    }
-
-    const tens = own(TENS, token);
-    if (tens !== undefined) {
-      group += tens;
-      counted = true;
-      continue;
-    }
-
     if (token === "hundred") {
       /* "hundred" on its own is one hundred, the way "百" is. */
-      group = (group || 1) * HUNDRED;
-      counted = true;
+      group = room === Number.POSITIVE_INFINITY ? HUNDRED : group * HUNDRED;
+      room = HUNDRED;
       continue;
     }
 
     const scale = own(SCALES, token);
     if (scale !== undefined) {
-      total += (group || 1) * scale;
+      const empty = room === Number.POSITIVE_INFINITY;
+      let count = group;
+      /* A larger magnitude multiplies the smaller ones before it: sen man is a thousand ten-thousands. */
+      while (closed.length > 0) {
+        const last = closed[closed.length - 1]!;
+        if (last.scale > scale || (last.scale === scale && !empty)) break;
+        count += closed.pop()!.value;
+      }
+      closed.push({ scale, value: (empty && count === 0 ? 1 : count) * scale });
       group = 0;
-      counted = true;
+      room = Number.POSITIVE_INFINITY;
       continue;
     }
 
-    return null;
+    let value = own(ONES, token);
+    let next = 0;
+    const tens = own(TENS, token);
+    if (tens !== undefined) {
+      value = tens;
+      next = 10;
+    } else if (/^\d+(?:\.\d+)?$/.test(token)) {
+      value = Number(token);
+      if (value > 0 && value % HUNDRED === 0) next = HUNDRED;
+      else if (value >= 20 && value % 10 === 0) next = 10;
+    }
+    if (value === undefined || value >= room) return null;
+    group += value;
+    room = next;
   }
 
-  if (!counted) return null;
-
   /* 1.1 thousand is 1100, not 1100.0000000000002. A whole number is already exact, and rounding it would change its last digits. */
-  const sum = total + group;
+  const sum = closed.reduce((total, one) => total + one.value, group);
   const value = Number.isInteger(sum) ? sum : Number(sum.toPrecision(15));
   return Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER ? value : null;
-}
-
-/** Whether the text is a number in words, as `parseEnglishNumber` reads one. */
-export function looksLikeEnglishNumber(text: string): boolean {
-  return parseEnglishNumber(text) !== null;
 }

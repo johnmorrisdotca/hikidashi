@@ -71,3 +71,38 @@ describe("the edges", () => {
     expect(parseEnglishNumber(null as unknown as string)).toBeNull();
   });
 });
+
+describe("mistakes found in review", () => {
+  it.each([
+    "-5",
+    "- five",
+    "−5",
+    "nineteen eighty-four",
+    "one two",
+    "twenty thirty",
+    "1 000",
+    "10 5",
+    "1,5",
+    "1,5 million",
+    "five zero",
+  ])("refuses %s rather than add it up", (text) => {
+    expect(parseEnglishNumber(text)).toBeNull();
+  });
+
+  it.each([
+    ["sen man", 10_000_000],
+    ["five sen man", 50_000_000],
+    ["5 oku 3 sen man", 530_000_000],
+    ["thousand million", 1_000_000_000],
+    ["two thousand five hundred million", 2_500_000_000],
+    ["million million", 1_000_000_000_000],
+    ["1 man 5 thousand", 15_000],
+    ["twenty one hundred", 2_100],
+    ["100 five", 105],
+    ["twenty 5", 25],
+    ["1,234,567", 1_234_567],
+    ["zero thousand", 0],
+  ])("reads %s as %i", (text, value) => {
+    expect(parseEnglishNumber(text)).toBe(value);
+  });
+});
