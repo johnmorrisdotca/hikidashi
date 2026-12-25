@@ -11,7 +11,7 @@ print([(s.text, s.reading) for s in h.segment_word("食べる", "たべる")])  
 
 Small tools for Japanese text: era years and dates, kanji numerals, the dictionary form of a conjugated word, readings shared out over their kanji, words from pasted text, and how hard a sentence is to read. No dependencies, no dictionary inside.
 
-日本語のテキストを扱う小さな道具を集めたライブラリーです。和暦、漢数字、活用した語の辞書形、漢字への読みの割り当て、文章からの単語の抽出、文の難しさを扱えます。ほかのパッケージは必要ありません。辞書は入っていません。
+日本語のテキストを扱う小さな道具を集めたライブラリーです。和暦、漢数字、活用した語の辞書形、漢字への読みの割り当て、文章からの単語の抽出、文の難しさの判定ができます。ほかのパッケージは必要ありません。辞書は入っていません。
 
 ```sh
 pip install hikidashi   # Python 3.10+
@@ -35,7 +35,7 @@ print(h.JAPANESE_ERAS[-1].start_date)  # 2019-05-01
 
 Five eras, from Meiji. A year or day that an era never had gives `None`. Dates before 1873 were written in the lunar calendar and have to be converted first.
 
-明治以降の五つの元号に対応しています。その元号にない年や日付には `None` を返します。1873年より前の日付は旧暦なので、先に新暦に直してください。
+明治以降の5つの元号に対応しています。その元号にない年や日付には `None` を返します。1873年より前の日付は旧暦なので、先に新暦に直してください。
 
 ## Kanji numerals / 漢数字
 
@@ -158,4 +158,4 @@ For the dictionary form of a word on its own, use Janome or another analyser. Hi
 
 MIT. The only tables inside are the five eras and the Unicode lists of which characters are kanji, kana or marks.
 
-MIT ライセンスです。パッケージに入っている表は、五つの元号の表と、どの文字が漢字、かな、結合文字かを示す Unicode の一覧だけです。
+MIT ライセンスです。パッケージに入っている表は、5つの元号の表と、どの文字が漢字、かな、結合文字かを示す Unicode の一覧だけです。
