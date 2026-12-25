@@ -390,6 +390,22 @@ The kana in a word are anchors in its reading. For 形が合う read かたち�
 | [Troubleshooting](docs/guides/troubleshooting.md) / [トラブルシューティング](docs/guides/ja/troubleshooting.md) | Missing results and setup problems.<br>答えが出ないときやセットアップ時の問題を扱います。 |
 | [Upgrading](docs/guides/upgrading.md) / [アップグレード](docs/guides/ja/upgrading.md) | Changes between versions and differences from other libraries.<br>バージョン間の変更点やほかのライブラリーとの違いを紹介します。 |
 
+## Python / Python版
+
+The same tools for Python 3.10 and later, with no dependencies and the same answers. See [python/README.md](python/README.md) and the [Python guide](docs/guides/python.md).
+
+同じ機能を Python 3.10 以降でも使えます。ほかのパッケージは不要で、結果も同じです。[python/README.md](python/README.md) と [Python のガイド](docs/guides/ja/python.md)をご覧ください。
+
+```sh
+pip install hikidashi
+```
+
+```text
+import hikidashi as h
+
+print(h.parse_era_year("令和6年").western_year)  # 2024
+```
+
 ## API / API リファレンス
 
 The [documentation](https://johnmorrisdotca.github.io/hikidashi/docs/) has a page for every export of every entry point: its signature, its parameters, what it returns and what `null` means, and examples that are run when the site is built, with what they print. It is made from the source and its doc comments by `pnpm docs:site`, so it cannot fall behind the code, and it is searchable. The one-page [API reference](https://johnmorrisdotca.github.io/hikidashi/api.html) lists every export and links to its page.
