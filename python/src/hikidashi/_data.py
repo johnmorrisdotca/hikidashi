@@ -19,6 +19,12 @@ def tables() -> dict[str, Any]:
     return loaded
 
 
+def need(name: str, value: object, kind: type) -> None:
+    """A TypeError that names the argument, where Python's own would name something inside."""
+    if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
+        raise TypeError(f"hikidashi: {name} must be of type {kind.__name__}; got {type(value).__name__}")
+
+
 @cache
 def members(name: str) -> str:
     """The inside of a character set for one of the Unicode classes, as the JavaScript version reads it."""

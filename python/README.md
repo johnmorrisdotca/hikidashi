@@ -48,9 +48,9 @@ print(h.read_japanese_number(3800))  # さんぜんはっぴゃく
 print(h.parse_english_number("5 man"))  # 50000
 ```
 
-Whole numbers from 0 to 9,007,199,254,740,991. Anything that is not a number gives `None`.
+Whole numbers from 0 to 9,007,199,254,740,991. Text that is not a number, and a number outside this range, gives `None`. A value of the wrong type raises `TypeError`.
 
-0から9,007,199,254,740,991までの整数を扱えます。数として読めないものには `None` を返します。
+0から9,007,199,254,740,991までの整数を扱えます。数として読めない文字列や、この範囲の外の数には `None` を返します。型が違う値を渡すと `TypeError` になります。
 
 ## Conjugated words / 活用
 

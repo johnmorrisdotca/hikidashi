@@ -13,7 +13,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from ._data import SPACE, half_width_digits, tables
+from ._data import SPACE, half_width_digits, need, tables
 
 
 @dataclass(frozen=True)
@@ -96,6 +96,7 @@ def parse_era_year(raw: str) -> EraYear | None:
 
     None when the text does not name an era year, or names one the era never reached.
     """
+    need("raw", raw, str)
     match = _ERA_QUERY.fullmatch(half_width_digits(unicodedata.normalize("NFC", raw).strip(SPACE)))
     if match is None:
         return None
@@ -134,6 +135,8 @@ def era_on_date(date: dt.date | str) -> EraYear | None:
 
     None for a text that is not a real day, or a day before Meiji began on 1868-10-23.
     """
+    if not isinstance(date, (str, dt.date)):
+        raise TypeError(f"hikidashi: date must be a date or a str; got {type(date).__name__}")
     if isinstance(date, str):
         match = _DAY.fullmatch(half_width_digits(date.strip(SPACE)))
         if match is None:

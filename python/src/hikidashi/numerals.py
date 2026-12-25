@@ -9,7 +9,7 @@ import math
 import re
 from decimal import ROUND_HALF_UP, Context, Decimal
 
-from ._data import SPACE, half_width_digits
+from ._data import SPACE, half_width_digits, need
 
 LARGEST_JAPANESE_NUMBER = 2**53 - 1
 
@@ -34,6 +34,7 @@ def _place_by_place(match: re.Match[str]) -> str:
 
 def parse_japanese_number(text: str) -> int | None:
     """一億二千万, 1億2000万, 2万5千 or 120,000,000 as a number, or None."""
+    need("text", text, str)
     cleaned = _THOUSANDS.sub(r"\1", half_width_digits(text.strip(SPACE)))
     cleaned = _SPACES.sub("", cleaned).translate(_PLAIN_OF_FORMAL)
     # 二〇二六 and 一九八九 are written place by place. Two or three without 〇 are not: 二三 is "two or three".
@@ -196,6 +197,7 @@ _NUMBER = re.compile(r"[0-9]+(?:\.[0-9]+)?")
 
 def parse_english_number(text: str) -> int | float | None:
     """A number written in English words or romaji magnitudes: "five hundred", "5 man", or None."""
+    need("text", text, str)
     written = text.strip(SPACE)
     # A sign, not the hyphen of twenty-five.
     if _SIGN.match(written):

@@ -13,7 +13,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from ._data import SPACE, one_of, utf16_length
+from ._data import SPACE, need, one_of, utf16_length
 from .kana import compose_kana, katakana_to_hiragana
 
 SegmentKind = Literal["kanji", "kana", "okurigana"]
@@ -366,6 +366,8 @@ def segment_word(
 
     None when the reading does not fit the word, or the word has no kanji.
     """
+    need("word", word, str)
+    need("reading", reading, str)
     text = compose_kana(word)
     said = katakana_to_hiragana(compose_kana(reading.strip(SPACE)))
     if len(text) > ALIGN_WORD_LIMIT or len(said) > ALIGN_READING_LIMIT:
@@ -443,6 +445,11 @@ def _shuffled(items: list[KanjiTestQuestion], seed: int) -> list[KanjiTestQuesti
 
 def build_kanji_test(pool: Iterable[ReadWord], *, seed: int, count: int) -> KanjiTest:
     """A writing half and a reading half from a word list: the same test for the same seed."""
+    need("seed", seed, int)
+    need("count", count, int)
+    # past this JavaScript cannot hold the number, and the two would give different tests
+    if abs(seed) > 2**53 - 1:
+        raise ValueError(f"hikidashi: seed must be between -(2**53 - 1) and 2**53 - 1; got {seed}")
     seen: set[str] = set()
     askable: list[KanjiTestQuestion] = []
     for one in pool:
@@ -451,7 +458,7 @@ def build_kanji_test(pool: Iterable[ReadWord], *, seed: int, count: int) -> Kanj
             continue
         seen.add(one.word)
         askable.append(KanjiTestQuestion(one.word, one.reading, tuple(segments)))
-    size = max(0, int(count))
+    size = max(0, count)
     order = _shuffled(askable, seed)
     writing = order[:size]
     rest = order[len(writing) : len(writing) + size]

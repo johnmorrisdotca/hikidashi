@@ -3,6 +3,9 @@ from __future__ import annotations
 import datetime as dt
 import random
 import time
+from typing import Any
+
+import pytest
 
 import hikidashi as h
 
@@ -66,3 +69,34 @@ def test_results_are_not_shared() -> None:
     assert h.__version__ == "0.1.0"
     for name in h.__all__:
         assert hasattr(h, name), name
+
+
+@pytest.mark.parametrize(
+    ("call", "argument"),
+    [
+        (lambda: h.era_on_date(None), "date"),
+        (lambda: h.era_on_date(2019), "date"),
+        (lambda: h.parse_era_year(None), "raw"),
+        (lambda: h.parse_japanese_number(5), "text"),
+        (lambda: h.parse_english_number(5), "text"),
+        (lambda: h.sentence_difficulty("水", None), "costs"),
+        (lambda: h.sentence_difficulty(None, {}), "text"),
+        (lambda: h.kanji_in(None), "text"),
+        (lambda: h.dictionary_forms(None), "written"),
+        (lambda: h.word_classes_of("行く", "godan verb"), "parts_of_speech"),
+        (lambda: h.extract_from_text(None), "raw"),
+        (lambda: h.katakana_to_hiragana(None), "value"),
+        (lambda: h.segment_word("食べる", None), "reading"),
+        (lambda: h.build_kanji_test([], seed=1.0, count=2), "seed"),
+        (lambda: h.build_kanji_test([], seed=1, count=float("inf")), "count"),
+        (lambda: h.build_kanji_test([], seed=1, count=float("nan")), "count"),
+    ],
+)
+def test_a_wrong_type_names_the_argument(call: Any, argument: str) -> None:
+    with pytest.raises(TypeError, match=f"hikidashi: {argument} must"):
+        call()
+
+
+def test_a_seed_javascript_cannot_hold_is_refused() -> None:
+    with pytest.raises(ValueError, match="seed"):
+        h.build_kanji_test([], seed=2**70 + 1, count=2)

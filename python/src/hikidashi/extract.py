@@ -13,7 +13,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
 
-from ._data import members, one_of
+from ._data import members, need, one_of
 from .deinflect import LONGEST_ENDING, Deinflection, WordClass, dictionary_forms, follows_as_verb_stem
 from .kana import compose_kana
 
@@ -73,6 +73,7 @@ def _japanese_runs(text: str) -> Iterator[str]:
 
 def sanitize_pasted_text(raw: str) -> SanitizedText:
     """Control and invisible characters turned to spaces, kana marks joined, and the text cut to the limit."""
+    need("raw", raw, str)
     cleaned = compose_kana(one_of("control").sub(" ", raw))
     truncated = len(cleaned) > EXTRACT_CHARACTER_LIMIT
     return SanitizedText(cleaned[:EXTRACT_CHARACTER_LIMIT] if truncated else cleaned, truncated)

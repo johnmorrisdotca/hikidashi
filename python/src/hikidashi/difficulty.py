@@ -10,7 +10,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from ._data import one_of
+from ._data import need, one_of
 
 
 @dataclass(frozen=True)
@@ -38,6 +38,7 @@ def kanji_cost(entry: KanjiDifficultySource | None) -> int:
 
 def kanji_in(text: str) -> list[str]:
     """The kanji of a text, each once, in order. Signs such as 々 and 〇 are not counted."""
+    need("text", text, str)
     han = one_of("han")
     return list(
         dict.fromkeys(
@@ -48,5 +49,7 @@ def kanji_in(text: str) -> list[str]:
 
 def sentence_difficulty(text: str, costs: Mapping[str, int]) -> int:
     """The score of a sentence, given the cost of each kanji (see ``kanji_cost``)."""
+    need("text", text, str)
+    need("costs", costs, Mapping)
     hardest = max((costs.get(char, UNKNOWN_KANJI_COST) for char in kanji_in(text)), default=0)
     return len(one_of("mark").sub("", text)) + max(hardest, 0) * _HARDEST_WEIGHT

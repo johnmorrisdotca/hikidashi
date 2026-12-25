@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from functools import cache
 from typing import Literal
 
-from ._data import SPACE, members
+from ._data import SPACE, members, need
 from .kana import compose_kana
 
 WordClass = Literal["godan", "ichidan", "iAdjective", "suru", "kuru"]
@@ -200,6 +200,7 @@ _STEM_ONLY_ENDINGS = ("ます", "ました", "ません", "ましょう", "ま�
 
 def follows_as_verb_stem(following: str) -> bool:
     """Whether the text starts with an ending only a verb's stem takes, so the word before it is that stem."""
+    need("following", following, str)
     return following.startswith(_STEM_ONLY_ENDINGS)
 
 
@@ -209,6 +210,7 @@ _MAX_STEPS = 8
 
 def dictionary_forms(written: str) -> list[Deinflection]:
     """Every dictionary form the written word could come from, the likeliest first."""
+    need("written", written, str)
     rules = _rules_by_last()
     found: dict[tuple[str, str], tuple[int, int]] = {}
     frontier: list[tuple[str, str | None, int]] = [(compose_kana(written), None, 0)]
@@ -251,6 +253,9 @@ _VERB = re.compile(r"\bverb\Z|\Avk", re.ASCII)
 
 def word_classes_of(characters: str, parts_of_speech: Sequence[str]) -> list[WordClass]:
     """The word classes a dictionary entry's part-of-speech labels name (JMdict's or plain English ones)."""
+    need("characters", characters, str)
+    if isinstance(parts_of_speech, str):
+        raise TypeError("hikidashi: parts_of_speech must be a list of labels, not one str")
     parts = [part.strip(SPACE).lower() for part in parts_of_speech]
     classes: list[WordClass] = [
         word_class
