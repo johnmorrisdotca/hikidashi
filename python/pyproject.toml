@@ -1,0 +1,101 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hikidashi"
+version = "0.1.0"
+description = "Hikidashi 引き出し: Japanese text tools for era dates (和暦) and kanji numerals both ways, dictionary forms of conjugated words, readings shared over kanji, words pulled from pasted text, sentence difficulty. No dependencies."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "John Morris" }]
+requires-python = ">=3.10"
+keywords = [
+    "japanese",
+    "japanese-text",
+    "nlp",
+    "wareki",
+    "japanese-era",
+    "era-conversion",
+    "kanji-numerals",
+    "kansuji",
+    "daiji",
+    "number-parsing",
+    "deinflection",
+    "conjugation",
+    "furigana",
+    "okurigana",
+    "reading-alignment",
+    "kana-conversion",
+    "kanji-test",
+    "vocabulary-extraction",
+    "sentence-difficulty",
+    "language-learning",
+    "日本語",
+    "日本語処理",
+    "和暦",
+    "西暦",
+    "元号",
+    "漢数字",
+    "大字",
+    "活用",
+    "辞書形",
+    "読み方",
+    "ふりがな",
+    "送り仮名",
+    "漢字テスト",
+    "単語抽出",
+    "文の難しさ",
+    "ひらがな",
+    "カタカナ",
+    "活用形",
+    "国語",
+    "自然言語処理",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Natural Language :: English",
+    "Natural Language :: Japanese",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Education",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://johnmorrisdotca.github.io/hikidashi/"
+Documentation = "https://github.com/johnmorrisdotca/hikidashi/tree/main/python#readme"
+Source = "https://github.com/johnmorrisdotca/hikidashi"
+Changelog = "https://github.com/johnmorrisdotca/hikidashi/blob/main/python/CHANGELOG.md"
+Issues = "https://github.com/johnmorrisdotca/hikidashi/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["hikidashi"]
+
+[tool.setuptools.package-data]
+hikidashi = ["py.typed", "data/*.json"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["A", "B", "BLE", "C4", "E", "F", "I", "ISC", "PIE", "PLE", "RET", "RUF", "SIM", "UP", "W"]
+# Letters of other alphabets are here on purpose.
+ignore = ["RUF001", "RUF002", "RUF003", "SIM905"]

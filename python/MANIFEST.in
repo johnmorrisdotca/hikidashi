@@ -1,0 +1,5 @@
+graft tests
+prune tests/cases
+prune tests/__pycache__
+recursive-include src/hikidashi/data *.json
+include LICENSE
