@@ -6,15 +6,22 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f5d4a'/%3E%3Crect x='22' y='24' width='56' height='22' rx='4' fill='none' stroke='%23f3efe4' stroke-width='5'/%3E%3Crect x='22' y='54' width='56' height='22' rx='4' fill='none' stroke='%23f3efe4' stroke-width='5'/%3E%3Ccircle cx='50' cy='35' r='4' fill='%23f3efe4'/%3E%3Ccircle cx='50' cy='65' r='4' fill='%23f3efe4'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="family.css" />
     <link rel="stylesheet" href="hikidashi.css" />
-    <link rel="stylesheet" href="header.css" />
   </head>
   <body>
     <main>
       <!-- family:header -->
-      <!--frame:header-->
-      <div class="drawers">
-      <section class="fam-panels drawer" id="wareki" aria-labelledby="wareki-title" data-testid="wareki-panel">
-        <div class="fam-panel">
+      <!--family:tabs-->
+      <!--tab:try-->
+      <div class="fam-actions" id="tools">
+        <button type="button" class="fam-chip" aria-controls="wareki" data-say="wareki_title"></button>
+        <button type="button" class="fam-chip" aria-controls="numerals" data-say="numerals_title"></button>
+        <button type="button" class="fam-chip" aria-controls="deinflect" data-say="deinflect_title"></button>
+        <button type="button" class="fam-chip" aria-controls="align" data-say="align_title"></button>
+        <button type="button" class="fam-chip" aria-controls="extract" data-say="extract_title"></button>
+        <button type="button" class="fam-chip" aria-controls="difficulty" data-say="difficulty_title"></button>
+      </div>
+      <section class="drawer" id="wareki" aria-labelledby="wareki-title" data-testid="wareki-panel">
+        <div class="tool-body">
           <h2 id="wareki-title"><span data-say="wareki_title"></span> <code>/wareki</code></h2>
           <p class="blurb" data-say="wareki_blurb"></p>
           <div class="fam-row" data-help-en="Type an era year, a Western year or a date. An era year gives the Western year; a year or a date gives the era year." data-help-ja="元号の年、西暦、日付のどれかを入力します。元号の年からは西暦が、西暦や日付からは元号の年が出ます。"><label class="fam-label" for="wareki-input" data-say="input"></label><input id="wareki-input" class="fam-field" data-testid="wareki-input" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="令和6年" /></div>
@@ -23,8 +30,8 @@
           <pre class="call" id="wareki-call" data-testid="wareki-call" aria-label="the call"></pre>
         </div>
       </section>
-      <section class="fam-panels drawer" id="numerals" aria-labelledby="numerals-title" data-testid="numerals-panel">
-        <div class="fam-panel">
+      <section class="drawer" id="numerals" aria-labelledby="numerals-title" data-testid="numerals-panel">
+        <div class="tool-body">
           <h2 id="numerals-title"><span data-say="numerals_title"></span> <code>/numerals</code></h2>
           <p class="blurb" data-say="numerals_blurb"></p>
           <div class="fam-row" data-help-en="Type a number in kanji, in digits, mixed, or in English words. It is read, then written and said back." data-help-ja="漢数字、算用数字、その混ぜ書き、英語のどれかで数を入力します。読み取った数を、漢数字と読み方で表示します。"><label class="fam-label" for="numerals-input" data-say="input"></label><input id="numerals-input" class="fam-field" data-testid="numerals-input" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="2万5千" /></div>
@@ -33,8 +40,8 @@
           <pre class="call" id="numerals-call" data-testid="numerals-call" aria-label="the call"></pre>
         </div>
       </section>
-      <section class="fam-panels drawer" id="deinflect" aria-labelledby="deinflect-title" data-testid="deinflect-panel">
-        <div class="fam-panel">
+      <section class="drawer" id="deinflect" aria-labelledby="deinflect-title" data-testid="deinflect-panel">
+        <div class="tool-body">
           <h2 id="deinflect-title"><span data-say="deinflect_title"></span> <code>/deinflect</code></h2>
           <p class="blurb" data-say="deinflect_blurb"></p>
           <div class="fam-row" data-help-en="Type a verb or adjective as it is written in a sentence. Each dictionary form it could come from is listed." data-help-ja="動詞や形容詞を、文に書かれているままの形で入力します。もとになりうる辞書形を並べます。"><label class="fam-label" for="deinflect-input" data-say="input"></label><input id="deinflect-input" class="fam-field" data-testid="deinflect-input" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="行きました" /></div>
@@ -43,8 +50,8 @@
           <pre class="call" id="deinflect-call" data-testid="deinflect-call" aria-label="the call"></pre>
         </div>
       </section>
-      <section class="fam-panels drawer" id="align" aria-labelledby="align-title" data-testid="align-panel">
-        <div class="fam-panel">
+      <section class="drawer" id="align" aria-labelledby="align-title" data-testid="align-panel">
+        <div class="tool-body">
           <h2 id="align-title"><span data-say="align_title"></span> <code>/align</code></h2>
           <p class="blurb" data-say="align_blurb"></p>
           <div class="fam-row" data-help-en="Type a word and its reading. The reading is shared out over the kanji; the kana are anchors." data-help-ja="単語とその読みを入力します。読みは漢字に割り当てられ、かなは目印になります。"><span class="pair"><label class="fam-label" for="align-word" data-say="align_word"></label><input id="align-word" class="fam-field" data-testid="align-word" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="食べる" /></span><span class="pair"><label class="fam-label" for="align-reading" data-say="align_reading"></label><input id="align-reading" class="fam-field" data-testid="align-reading" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="たべる" /></span></div>
@@ -53,22 +60,22 @@
           <pre class="call" id="align-call" data-testid="align-call" aria-label="the call"></pre>
         </div>
       </section>
-      <section class="fam-panels drawer" id="extract" aria-labelledby="extract-title" data-testid="extract-panel">
-        <div class="fam-panel">
+      <section class="drawer" id="extract" aria-labelledby="extract-title" data-testid="extract-panel">
+        <div class="tool-body">
           <h2 id="extract-title"><span data-say="extract_title"></span> <code>/extract</code></h2>
           <p class="blurb" data-say="extract_blurb"></p>
           <div class="fam-row" data-help-en="Paste or type Japanese. Words from the demo's short dictionary come out in dictionary form, then every kanji." data-help-ja="日本語を貼り付けるか入力します。デモの短い辞書にある単語が辞書形で、続いてすべての漢字が出ます。"><label class="fam-label" for="extract-input" data-say="input"></label><textarea id="extract-input" class="fam-field" data-testid="extract-input" lang="ja" spellcheck="false" autocomplete="off" rows="3">先生と学校へ行きます。毎日日本語を勉強しています。</textarea></div>
           <div class="fam-seg" role="group" data-say-label="examples" id="extract-examples" data-testid="extract-examples" data-help-en="Fill the box with an example: conjugated verbs, a noun that is also a verb's stem, another sentence." data-help-ja="入力欄に例を入れます：活用した動詞、動詞の語幹と同じ形の名詞、別の文。"></div>
           <div class="answer" id="extract-answer" data-testid="extract-answer" aria-live="polite"></div>
           <pre class="call" id="extract-call" data-testid="extract-call" aria-label="the call"></pre>
-          <details class="fam-fold dictionary" data-testid="dictionary">
-            <summary data-say="extract_dictionary"></summary>
+          <section class="dictionary" data-testid="dictionary">
+            <h3 data-say="extract_dictionary"></h3>
             <p id="dictionary-list" class="fam-notation"></p>
-          </details>
+          </section>
         </div>
       </section>
-      <section class="fam-panels drawer" id="difficulty" aria-labelledby="difficulty-title" data-testid="difficulty-panel">
-        <div class="fam-panel">
+      <section class="drawer" id="difficulty" aria-labelledby="difficulty-title" data-testid="difficulty-panel">
+        <div class="tool-body">
           <h2 id="difficulty-title"><span data-say="difficulty_title"></span> <code>/difficulty</code></h2>
           <p class="blurb" data-say="difficulty_blurb"></p>
           <div class="fam-row" data-help-en="Type a sentence. Its score is its length plus three times its hardest kanji; a kanji not in the demo's table counts as unknown." data-help-ja="文を入力します。点数は文の長さに、いちばん難しい漢字の難しさの三倍を足したものです。デモの表にない漢字は不明として扱います。"><label class="fam-label" for="difficulty-input" data-say="input"></label><input id="difficulty-input" class="fam-field" data-testid="difficulty-input" type="text" lang="ja" spellcheck="false" autocomplete="off" autocapitalize="off" value="水を飲む。" /></div>
@@ -77,7 +84,15 @@
           <pre class="call" id="difficulty-call" data-testid="difficulty-call" aria-label="the call"></pre>
         </div>
       </section>
-      </div>
+      <!--tab:works-->
+      <section><h2 data-say="wareki_title"></h2><p data-say="wareki_blurb"></p></section>
+      <section><h2 data-say="numerals_title"></h2><p data-say="numerals_blurb"></p></section>
+      <section><h2 data-say="deinflect_title"></h2><p data-say="deinflect_blurb"></p></section>
+      <section><h2 data-say="align_title"></h2><p data-say="align_blurb"></p></section>
+      <section><h2 data-say="extract_title"></h2><p data-say="extract_blurb"></p></section>
+      <section><h2 data-say="difficulty_title"></h2><p data-say="difficulty_blurb"></p></section>
+      <!--tab:use-->
+      <!--family:install-->
       <!-- family:unreviewed -->
       <section class="fam-panel embed-own" aria-labelledby="embed-title" id="embed">
         <h2 id="embed-title" data-say="embedTitle"></h2>
@@ -125,7 +140,7 @@
           <li><code>extractFromText({ text, known }).words  // 行きます is 行く, when your dictionary has 行く</code></li>
         </ul>
       </section>
-      <!--frame:credits-->
+      <!--/family:tabs-->
       <!-- family:footer -->
     </main>
     <!-- family:script -->

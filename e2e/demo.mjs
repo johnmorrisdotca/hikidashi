@@ -40,6 +40,7 @@ export async function open(page, query = "") {
 /** Type into a field the way a person does, replacing what is there. */
 export async function type(page, id, text) {
   const field = page.locator(at(id));
+  if (!(await field.isVisible())) await page.locator(`#tools [aria-controls="${id.split("-")[0]}"]`).click();
   await field.fill(text);
 }
 

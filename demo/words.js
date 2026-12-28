@@ -20,15 +20,14 @@ export const WORDS = {
     themeLight: "Light",
     themeDark: "Dark",
     pitch:
-      "A drawer of small Japanese text tools: era dates, kanji numerals, the dictionary forms of a verb, a reading shared out over its kanji, words pulled from pasted text, and how hard a sentence is. Type in any panel and the answer appears. Each one is the package's own function.",
+      "Choose a tool and type to see the result. Convert dates and numbers, look up verb forms, match readings to kanji, find words or check sentence difficulty.",
     name: "Hikidashi (引き出し) is Japanese for “drawer”, and 引き出しが多い, “many drawers”, is said of someone with a deep store to draw on.",
     nameLink: "About the name",
     input: "Type",
     examples: "Try",
     call: "The call",
     moreTitle: "Using it",
-    moreText:
-      "Each panel above is the package itself. Every drawer is an entry of its own, so a page imports only the one it needs. Each line below is all it takes.",
+    moreText: "Each tool has its own entry point. Import just the one you need, as shown below.",
     foot: "Everything is worked out in your browser by the package's own code. Nothing leaves this page.",
     // wareki
     wareki_title: "Era years",
@@ -114,15 +113,14 @@ export const WORDS = {
     themeLight: "明るい",
     themeDark: "暗い",
     pitch:
-      "日本語の小さな道具を入れた引き出しです：元号の年、漢数字、動詞の辞書形、漢字への読みの割り当て、貼り付けた文章からの単語拾い、文の難しさ。どのパネルでも、入力するとすぐ答えが出ます。どれもパッケージ自身の関数です。",
+      "道具を選んで入力すると、すぐに答えが出ます。日付や数字の変換、動詞の辞書形、漢字の読み、文章中の単語、文の難しさを調べられます。",
     name: "「引き出し」はタンスや机のひきだしのこと。「引き出しが多い」は、知識や経験を豊富にたくわえている人のことをいいます。",
     nameLink: "名前について",
     input: "入力",
     examples: "例",
     call: "呼び出し",
     moreTitle: "使い方",
-    moreText:
-      "上の各パネルは、このパッケージそのものです。引き出しごとに入口が別なので、必要なものだけを読み込めます。下の各行がそれぞれ必要なコードのすべてです。",
+    moreText: "道具ごとに分かれているので、下の例のように必要なものだけを読み込めます。",
     foot: "すべて、パッケージ自身のコードがお使いのブラウザーで計算します。このページの外には何も送られません。",
     wareki_title: "元号の年",
     wareki_blurb:

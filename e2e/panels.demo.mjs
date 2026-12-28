@@ -32,7 +32,7 @@ test("era years: an era year gives the Western year, a year gives both eras of a
 test("kanji numerals: kanji, digits and mixtures are read and written back, and what is not a number says so", async ({
   page,
 }) => {
-  const errors = await open(page);
+  const errors = await open(page, "#numerals");
   await expect(answer(page, "numerals")).toContainText("25,000");
   await expect(answer(page, "numerals")).toContainText("二万五千");
   await expect(answer(page, "numerals")).toContainText("弐万五千");
@@ -55,7 +55,7 @@ test("kanji numerals: kanji, digits and mixtures are read and written back, and 
 test("dictionary forms: the likeliest form leads, the irregular verbs are found, and a dictionary form is not conjugated", async ({
   page,
 }) => {
-  const errors = await open(page);
+  const errors = await open(page, "#deinflect");
   await expect(answer(page, "deinflect").locator("dt").first()).toHaveText("行く");
   await expect(answer(page, "deinflect").locator("dd").first()).toHaveText("godan verb");
   await type(page, "deinflect-input", "来なかった");
@@ -73,7 +73,7 @@ test("dictionary forms: the likeliest form leads, the irregular verbs are found,
 test("reading alignment: the reading is shared out, the okurigana marked, and a reading that does not fit is left out", async ({
   page,
 }) => {
-  const errors = await open(page);
+  const errors = await open(page, "#align");
   const segments = answer(page, "align").locator(".segment");
   await expect(segments).toHaveCount(2);
   await expect(segments.nth(0)).toContainText("食");
@@ -89,7 +89,7 @@ test("reading alignment: the reading is shared out, the okurigana marked, and a 
 });
 
 test("pasted text: the dictionary's words come out as dictionary forms, then every kanji, once", async ({ page }) => {
-  const errors = await open(page);
+  const errors = await open(page, "#extract");
   await expect(answer(page, "extract")).toContainText("先生");
   await expect(answer(page, "extract")).toContainText("行く");
   await expect(answer(page, "extract")).toContainText("勉強する");
@@ -98,7 +98,7 @@ test("pasted text: the dictionary's words come out as dictionary forms, then eve
   await expect(answer(page, "extract")).toContainText("words 1");
   await type(page, "extract-input", "");
   await expect(answer(page, "extract")).toContainText("Characters 0, words 0, kanji 0");
-  await page.locator(`${at("dictionary")} summary`).click();
+  await expect(page.locator(at("dictionary"))).toBeVisible();
   await expect(page.locator("#dictionary-list")).toContainText("先生");
   expect(errors).toEqual([]);
 });
@@ -106,7 +106,7 @@ test("pasted text: the dictionary's words come out as dictionary forms, then eve
 test("sentence difficulty: the score is the length and three times the hardest kanji, and a kanji not in the table counts as unknown", async ({
   page,
 }) => {
-  const errors = await open(page);
+  const errors = await open(page, "#difficulty");
   await expect(answer(page, "difficulty")).toContainText("14");
   await expect(answer(page, "difficulty")).toContainText("飲 (cost 3)");
   await type(page, "difficulty-input", "みずをのむ。");
@@ -126,6 +126,7 @@ test("an example fills the box, is shown pressed, and the answer follows", async
   await expect(examples.getByRole("button", { name: "Heisei 3" })).toHaveAttribute("aria-pressed", "true");
   await expect(examples.getByRole("button", { name: "令和6年" })).toHaveAttribute("aria-pressed", "false");
   await expect(answer(page, "wareki")).toContainText("1991");
+  await tap(page, '#tools [aria-controls="align"]', testInfo);
   await tap(page, page.locator(at("align-examples")).getByRole("button", { name: "絵日記" }), testInfo);
   await expect(page.locator(at("align-reading"))).toHaveValue("えにっき");
   await expect(answer(page, "align").locator(".segment")).toHaveCount(1);
@@ -149,9 +150,10 @@ test("in Japanese the panels' words and answers are Japanese, and the choice is 
 
 test("a hostile paste is shown as text and never as markup", async ({ page }) => {
   const errors = await open(page);
+  const images = await page.locator("main img, main script").count();
   await type(page, "extract-input", "<img src=x onerror=alert(1)>先生<script>alert(1)</script>");
   await expect(answer(page, "extract")).toContainText("先生");
-  expect(await page.locator("main img, main script").count()).toBe(0);
+  expect(await page.locator("main img, main script").count()).toBe(images);
   await type(page, "wareki-input", "<b>令和6年</b>");
   await expect(answer(page, "wareki")).toContainText("Not a date");
   await type(page, "deinflect-input", "<i>行きました</i>");

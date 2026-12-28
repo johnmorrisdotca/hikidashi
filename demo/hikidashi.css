@@ -1,16 +1,18 @@
-/* Hikidashi's own look, after family.css: a panel for each drawer, its answer, and the call that made it. */
 :root {
-  --intro-room: 15.5rem;
-  --intro-room-wide: 9.5rem;
+  --intro-room: 21rem;
+  --intro-room-wide: 15.5rem;
 }
-.drawers {
+#tools {
+  margin-bottom: 16px;
+}
+.tool-body,
+#works {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
-  gap: 16px;
-  align-items: start;
-}
-.drawer .fam-panel {
   gap: 12px;
+  min-width: 0;
+}
+#works[hidden] {
+  display: none;
 }
 .drawer h2 {
   font-size: 1.05rem;
@@ -222,9 +224,4 @@
 .embed-options {
   display: grid;
   gap: 10px;
-}
-
-kazoku-page-credits {
-  display: block;
-  margin-top: 16px;
 }

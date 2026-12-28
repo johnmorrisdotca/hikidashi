@@ -43,10 +43,34 @@ const DICTIONARY = new Map([
 ]);
 
 // The header's link to the documentation opens it in the page's language.
-const docsLink = (lang) =>
-  document
-    .querySelector('header a[href^="docs/"]')
-    ?.setAttribute("href", lang === "ja" ? "docs/ja/index.html" : "docs/index.html");
+const docsLink = (lang) => {
+  for (const link of document.querySelectorAll('header a[href^="docs/"]')) {
+    link.href = lang === "ja" ? "docs/ja/index.html" : "docs/index.html";
+  }
+};
+const tools = document.querySelectorAll("#tools button");
+function showTool(id) {
+  for (const button of tools) {
+    const target = button.getAttribute("aria-controls");
+    button.setAttribute("aria-pressed", String(id === target));
+    document.getElementById(target).hidden = id !== target;
+  }
+}
+function followTool() {
+  const panel = document.getElementById(location.hash.slice(1))?.closest(".drawer");
+  if (panel) showTool(panel.id);
+}
+for (const button of tools) {
+  button.addEventListener("click", () => {
+    const id = button.getAttribute("aria-controls");
+    if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
+    showTool(id);
+  });
+}
+showTool("wareki");
+followTool();
+window.addEventListener("hashchange", followTool);
+
 const language = familyLanguage({
   id: "hikidashi",
   words: WORDS,
