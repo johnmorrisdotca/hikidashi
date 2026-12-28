@@ -19,7 +19,7 @@ for (const scheme of ["light", "dark"]) {
       await type(page, "difficulty-input", "毎日日本語を勉強しています。".repeat(20));
       await noSidewaysScroll(page);
       const paper = await page
-        .locator(".fam-panels")
+        .locator(".fam-site")
         .first()
         .evaluate((node) => getComputedStyle(node).backgroundColor);
       expect(paper).toBe(scheme === "dark" ? "rgb(29, 32, 30)" : "rgb(251, 248, 241)");
@@ -50,7 +50,7 @@ test("every button and field is a finger tall", async ({ page }, info) => {
 });
 
 test("each panel keeps its answer's box while it is typed in, so nothing below it moves", async ({ page }) => {
-  await open(page);
+  await open(page, "#difficulty");
   const box = page.locator(at("difficulty-answer"));
   const first = await box.boundingBox();
   await type(page, "difficulty-input", "みずをのむ。");

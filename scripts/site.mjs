@@ -13,30 +13,15 @@ import {
   familyHead,
   familyHeader,
   familyUnreviewed,
+  withFamilyTabs,
 } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { pageCreditsHtml, pageHeaderHtml } from "@johnmorrisdotca/kazoku-ui/page-frame";
 import { build } from "esbuild";
-import { API_CSS, apiPage } from "./api.mjs";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
 
 const id = "hikidashi";
 const ALT =
   "Hikidashi: 引き出し with its reading over each kanji, 一億二千万 in kanji, formal kanji and said aloud, and 2019 as 令和元年 and 平成31年.";
-const ICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f5d4a'/%3E%3Crect x='22' y='24' width='56' height='22' rx='4' fill='none' stroke='%23f3efe4' stroke-width='5'/%3E%3Crect x='22' y='54' width='56' height='22' rx='4' fill='none' stroke='%23f3efe4' stroke-width='5'/%3E%3Ccircle cx='50' cy='35' r='4' fill='%23f3efe4'/%3E%3Ccircle cx='50' cy='65' r='4' fill='%23f3efe4'/%3E%3C/svg%3E";
-
-const HEADER = {
-  en: {
-    name: "Hikidashi 引き出し",
-    what: "Japanese text tools",
-    description: "Era years, kanji numerals, verbs, readings and sentences.",
-  },
-  ja: {
-    name: "引き出し Hikidashi",
-    what: "日本語のテキストツール",
-    description: "元号、漢数字、動詞、読み、文を扱います。",
-  },
-};
 const BUILDER_HEADER = {
   en: {
     name: "Hikidashi 引き出し",
@@ -49,16 +34,8 @@ const BUILDER_HEADER = {
     description: "ツールを選んで、コードをコピーできます。",
   },
 };
-const credits = () =>
-  pageCreditsHtml(
-    {
-      en: [
-        "The demo's kanji grades were checked against KANJIDIC2 (EDRDG, CC BY-SA 4.0). Its short dictionary was typed in by hand.",
-      ],
-      ja: ["デモの漢字の学年は KANJIDIC2（EDRDG、CC BY-SA 4.0）で確認しました。短い辞書は手作業で入力したものです。"],
-    },
-    { href: "https://github.com/johnmorrisdotca/hikidashi/blob/main/NOTICE.md" },
-  );
+const { credits } = JSON.parse(readFileSync("docs/site.json", "utf8"));
+const footer = familyFooter({ id, credits: credits.en, creditsJa: credits.ja, creditsHref: credits.href });
 const filled = (html, frame) => html.replace(/<!--frame:([a-z]+)-->/g, (_match, key) => frame[key]);
 
 rmSync("site", { recursive: true, force: true });
@@ -89,7 +66,7 @@ const parts = {
     ],
   }),
   "<!-- family:unreviewed -->": familyUnreviewed({ id }),
-  "<!-- family:footer -->": familyFooter({ id }),
+  "<!-- family:footer -->": footer,
   "<!-- family:script -->": `<script>${FAMILY_SCRIPT}</script>`,
 };
 let page = readFileSync("demo/index.html", "utf8");
@@ -97,13 +74,9 @@ for (const [mark, part] of Object.entries(parts)) {
   if (!page.includes(mark)) throw new Error(`demo/index.html has no ${mark}`);
   page = page.replace(mark, () => part);
 }
-writeFileSync("site/index.html", filled(page, { header: pageHeaderHtml(HEADER), credits: credits() }));
+writeFileSync("site/index.html", withFamilyTabs(page, { id, docs: "docs/index.html", api: "api.html" }));
 // The family's card, dark card and icon, at <site>/thumbnail.png, thumbnail-dark.png and icon.png.
 publishThumbnails(".", "site");
-// The API reference, made from the source: every export of every entry point.
-writeFileSync("site/api.css", API_CSS);
-writeFileSync("site/api.html", apiPage({ id, name: "Hikidashi", icon: ICON }));
-
 writeFileSync(
   "site/family-embed-builder.js",
   `export const FAMILY_EMBED_BUILDER_WORDS = ${JSON.stringify(FAMILY_EMBED_BUILDER_WORDS)};\nexport ${familyEmbedBuilder.toString()};\n`,
@@ -123,7 +96,6 @@ const builderParts = {
     ],
   }),
   unreviewed: familyUnreviewed({ id }),
-  footer: familyFooter({ id }),
   script: `<script>${FAMILY_SCRIPT}</script>
     <script type="module" src="kazoku-parts.js"></script>
     <script type="module" src="page-frame.js"></script>`,
@@ -135,7 +107,7 @@ writeFileSync(
       /<!-- ?family:([A-Za-z]+) ?-->/g,
       (_match, key) => builderParts[key],
     ),
-    { header: pageHeaderHtml(BUILDER_HEADER), credits: credits() },
+    { header: pageHeaderHtml(BUILDER_HEADER), credits: footer },
   ),
 );
 

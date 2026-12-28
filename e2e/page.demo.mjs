@@ -6,6 +6,7 @@ import { open, serve, speak, tap } from "./demo.mjs";
 
 test("Put it in your page follows the choices and the language, and shows the tool", async ({ page }, info) => {
   const errors = await open(page);
+  await tap(page, "#tab-use", info);
   const panel = page.locator("#embed-panel");
   await expect(panel.locator("pre")).toContainText(snippet("html", USUAL).split("\n")[1]);
   await tap(page, '#embed-tool [data-value="era"]', info);
@@ -14,7 +15,7 @@ test("Put it in your page follows the choices and the language, and shows the to
   await speak(page, "ja", info);
   await expect(page.locator("#embed-title")).toHaveText("自分のページに入れる");
   await expect(panel.locator("pre")).toContainText('lang="ja"');
-  await expect(page.locator('header [data-say="pageApi"]')).toHaveText("API");
+  await expect(page.locator('header nav > a[data-say="pageApi"]')).toHaveText("API");
   expect(errors).toEqual([]);
 });
 
@@ -39,6 +40,7 @@ test("every page says what it is and where it comes from", async ({ page }) => {
   await serve(page);
   for (const path of ["/", "/builder.html", "/embed/furigana/"]) {
     await page.goto(path);
-    await expect(page.locator("kazoku-page-credits")).toBeVisible();
+    if (path.startsWith("/embed/")) await expect(page.locator("kazoku-page-credits")).toBeVisible();
+    else await expect(page.locator("footer .fam-notes")).toContainText("KANJIDIC2");
   }
 });
