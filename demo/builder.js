@@ -1,6 +1,7 @@
 import { HIKIDASHI_EMBED_OPTION_KEYS, HikidashiEra, HikidashiFurigana, HikidashiNumerals } from "./dist/element.js";
 import { VERSION } from "./dist/index.js";
 import "./dist/element-define.js";
+import { panelCredit } from "./embed-panel.js";
 import { FAMILY_EMBED_BUILDER_WORDS, familyEmbedBuilder } from "./family-embed-builder.js";
 
 const words = {
@@ -196,6 +197,7 @@ const builder = familyEmbedBuilder({
   site: "https://johnmorrisdotca.github.io/hikidashi/",
   title: "Hikidashi · Japanese text tool",
   titleJa: "日本語テキストツールの埋め込み",
+  credits: panelCredit,
   options,
   leftOut,
   groups: { input: { en: "The text", ja: "テキストの設定" }, look: { en: "Presentation", ja: "表示の設定" } },
@@ -250,8 +252,10 @@ mounted = builder.mount({
 });
 
 function docsLink() {
+  const href = page.lang === "ja" ? "docs/ja/index.html" : "docs/index.html";
+  document.getElementById("bld-embed").docsHref = href;
   for (const link of document.querySelectorAll('header a[data-say="pageDocs"]')) {
-    link.href = page.lang === "ja" ? "docs/ja/index.html" : "docs/index.html";
+    link.href = href;
   }
 }
 docsLink();

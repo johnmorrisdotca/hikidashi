@@ -11,8 +11,13 @@ The preview uses the package's native segmentation and conversion functions.
 
 ## Put a tool in HTML
 
-The builder’s Docs link follows the selected English or Japanese language; its API link opens the preserved export index.
+Choose a tab under **The code** and press **Copy code**. For an address alone,
+choose **iframe URL**. **Open the embed page** shows the tool with your settings.
+**Copy a link to this text tool** saves the settings and the selected tab in the
+link. **Start again** restores the starting settings for this tool.
 
+**Read the docs** and the header’s **Docs** link follow the page language.
+**API** opens the export index.
 
 Load the definition entry once, then add any of the three elements. Text and
 readings are ordinary attributes; the furigana element renders native ruby/rt.

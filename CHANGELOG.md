@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+- The embed builder puts all nine code tabs, Copy code, Copy a link and Start again together. You can open the embed page with your settings and read the docs in the page's language. / 埋め込みビルダーで、9つのコードのタブと「コードをコピー」「リンクをコピー」「最初からやり直す」を一か所にまとめました。選んだ設定で埋め込みページを開き、ページと同じ言語でドキュメントを読めます。
+
 ## [1.6.1] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
