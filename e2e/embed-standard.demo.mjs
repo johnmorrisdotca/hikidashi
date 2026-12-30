@@ -2,7 +2,18 @@ import { expect, test } from "@playwright/test";
 import { serve } from "./demo.mjs";
 
 const articleURL = "http://article.test:8396/";
-const formats = ["element", "iframe", "module", "react", "vue", "svelte", "angular", "html", "url"];
+const site = "https://johnmorrisdotca.github.io/hikidashi/";
+const formats = {
+  element: '<script type="module" src=',
+  iframe: "<iframe src=",
+  module: "document.createElement(",
+  react: "export function Example()",
+  vue: "<script setup>",
+  svelte: "<script>\n",
+  angular: "@Component(",
+  html: '<script type="module" src=',
+  url: site,
+};
 const inputs = {
   furigana: ["text", "reading"],
   era: ["era-value", "format", "gannen"],
@@ -18,7 +29,7 @@ test("the shared builder previews all three tools and writes every host format",
   await expect(page.locator("#bld-preview-title")).toHaveText("プレビュー");
   const panel = page.locator("#bld-embed");
   await expect(panel.locator("[part=copy]")).toHaveText("コードをコピー");
-  await expect(panel.locator("[part=note]")).toHaveText("初期値と異なる選択だけがコードに含まれます。");
+  await expect(panel.locator("[part=note]")).toHaveText("コードには、必須の設定と、初期値から変更した設定が含まれます。");
   await expect(panel.locator("[part=credits]")).toContainText("Hikidashi は MIT");
   await expect(panel.locator("[part=docs]")).toHaveAttribute("href", "docs/ja/index.html");
   await expect(panel.locator("[part=preview]")).toBeHidden();
@@ -39,16 +50,32 @@ test("the shared builder previews all three tools and writes every host format",
     for (const option of options) await expect(optionGroups.locator(`[data-option="${option}"]`)).toBeVisible();
     await expect(panel.getByRole("tab")).toHaveCount(9);
     await expect(panel.locator("[part=open]")).toHaveAttribute("href", new RegExp(`^embed/${maker}/\\?`));
-    for (const format of formats) {
+    for (const [format, marker] of Object.entries(formats)) {
       const tab = panel.locator(`[data-kind="${format}"]`);
       await tab.click();
       await expect(tab).toHaveAttribute("aria-selected", "true");
-      await expect(panel.locator("[part=code]")).not.toHaveText("");
+      await expect(panel.locator("[part=code]")).toContainText(marker);
       await expect(page).toHaveURL(new RegExp(`&show=${format}$`));
     }
   }
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= globalThis.innerWidth)).toBe(true);
+});
+
+test("the embed link, iframe and URL use the page language when the tool language is unset", async ({ page }) => {
+  await serve(page);
+  await page.goto("/builder.html?lang=ja");
+  await page.locator('#bld-makers [data-maker="era"]').click();
+  await page.locator("#opt-era-value").fill("2026-02-30");
+  await page.locator('#opt-lang [data-value=""]').click();
+  await expect(page.locator("#bld-stage [role=status]")).toHaveText("入力を読み取れません。値を確認してください。");
+  const panel = page.locator("#bld-embed");
+  const address = "embed/era/?value=2026-02-30&size=medium&lang=ja";
+  await expect(panel.locator("[part=open]")).toHaveAttribute("href", address);
+  await panel.locator('[data-kind="url"]').click();
+  await expect(panel.locator("[part=code]")).toHaveText(site + address);
+  await panel.locator('[data-kind="iframe"]').click();
+  await expect(panel.locator("[part=code]")).toContainText(`src="${site}${address.replaceAll("&", "&amp;")}"`);
 });
 
 test("the builder copies the code and the setup, restores the tab and starts again", async ({ page }) => {
@@ -76,13 +103,16 @@ test("the builder copies the code and the setup, restores the tab and starts aga
     "iframe URL",
   ]);
   await expect(panel.locator("[part=docs]")).toHaveAttribute("href", "docs/index.html");
+  await expect(panel.locator("[part=note]")).toHaveText(
+    "The code includes required settings and any other settings you changed from their defaults.",
+  );
   await expect(panel.locator("[part=credits]")).toContainText("Hikidashi is open source under the MIT licence.");
   await page.locator('#opt-size [data-value="large"]').click();
   await panel.locator('[data-kind="url"]').click();
   const code = panel.locator("[part=code]");
   await expect(code).toContainText("size=large");
   const address = await panel.locator("[part=open]").getAttribute("href");
-  await expect(code).toHaveText(`https://johnmorrisdotca.github.io/hikidashi/${address}`);
+  await expect(code).toHaveText(site + address);
   await panel.locator("[part=copy]").click();
   await expect.poll(() => page.evaluate(() => globalThis.copied)).toBe(await code.textContent());
   await page.locator("#bld-link").click();
@@ -181,7 +211,7 @@ for (const maker of ["furigana", "era", "numerals"])
     await page.locator(`#bld-makers [data-maker="${maker}"]`).click();
     await page.locator('#bld-embed [data-kind="iframe"]').click();
     const code = (await page.locator("#bld-embed [part=code]").textContent())
-      .replaceAll("https://johnmorrisdotca.github.io/hikidashi/", `${baseURL}/`)
+      .replaceAll(site, `${baseURL}/`)
       .replace('loading="lazy"', "");
     await page.route(articleURL, (route) =>
       route.fulfill({

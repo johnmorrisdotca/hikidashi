@@ -21,6 +21,7 @@ const words = {
     makerNumerals: "Japanese numerals",
     makerNumeralsSays: "Write, read aloud or parse a Japanese number.",
     copyLink: "Copy a link to this text tool",
+    onlyDifferent: "The code includes required settings and any other settings you changed from their defaults.",
   },
   ja: {
     ...FAMILY_EMBED_BUILDER_WORDS.ja,
@@ -38,6 +39,7 @@ const words = {
     makerNumerals: "漢数字",
     makerNumeralsSays: "漢数字を書き、読み、数値に変換します。",
     copyLink: "このテキストツールへのリンクをコピー",
+    onlyDifferent: "コードには、必須の設定と、初期値から変更した設定が含まれます。",
   },
 };
 const row = (id, kind, names, en, ja, extra = {}) => ({
@@ -190,6 +192,7 @@ for (const [name, required] of [
     width: 640,
     height: (settings) => heights[key(name, settings)] ?? 300,
   };
+const withPageLanguage = (settings) => ({ ...settings, lang: settings.lang ?? page.lang });
 const builder = familyEmbedBuilder({
   id: "hikidashi",
   packageName: "@johnmorrisdotca/hikidashi",
@@ -204,10 +207,13 @@ const builder = familyEmbedBuilder({
   makers,
   code: ({ maker, format, settings }) => {
     if ((format === "iframe" || format === "url") && settings.lang === undefined)
-      return builder.codeFor(maker, format, options, { ...settings, lang: page.lang });
+      return builder.codeFor(maker, format, options, withPageLanguage(settings));
     return undefined;
   },
 });
+// The panel asks for its open link separately from the iframe and URL code.
+const { embedAddress } = builder;
+builder.embedAddress = (list, settings, maker) => embedAddress(list, withPageLanguage(settings), maker);
 builder.validateCoverage({
   furigana: HikidashiFurigana.observedAttributes,
   era: HikidashiEra.observedAttributes,
