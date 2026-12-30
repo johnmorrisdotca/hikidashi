@@ -54,21 +54,20 @@ kazoku-page-header {
 .family-bld-code {
   margin-top: 24px;
 }
-.family-bld-code pre {
+#bld-embed::part(code) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+#bld-embed::part(tabs) {
+  flex-wrap: wrap;
+}
+#bld-embed::part(tab) {
+  min-width: 90px;
 }
 @media (max-width: 700px) {
   .family-bld-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.family-bld-code .fam-tabs {
-  flex-wrap: wrap;
-}
-.family-bld-code .fam-tabs button {
-  min-width: 90px;
 }
 
 .family-bld-stage :is(hikidashi-furigana, hikidashi-era, hikidashi-numerals) {

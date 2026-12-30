@@ -2,6 +2,12 @@
 import "@johnmorrisdotca/kazoku-ui/embed-panel/define";
 import { embedAddress, HEIGHTS, snippet, USUAL, WIDTHS } from "./snippets.js";
 
+export function panelCredit({ lang }) {
+  return lang === "ja"
+    ? "Hikidashi は MIT ライセンスのオープンソースです。"
+    : "Hikidashi is open source under the MIT licence.";
+}
+
 export function mountPanel() {
   const panel = document.getElementById("embed-panel");
   const rows = {
@@ -14,6 +20,7 @@ export function mountPanel() {
 
   const refresh = () => {
     panel.setAttribute("lang", now().lang);
+    panel.docsHref = now().lang === "ja" ? "docs/ja/index.html" : "docs/index.html";
     for (const [key, row] of Object.entries(rows))
       for (const button of row.children)
         button.setAttribute("aria-pressed", String(button.dataset.value === choices[key]));
@@ -41,10 +48,7 @@ export function mountPanel() {
     frame.dataset.testid = "embed-preview";
     return frame;
   };
-  panel.credits = () =>
-    now().lang === "ja"
-      ? "Hikidashi は MIT ライセンスのオープンソースです。"
-      : "Hikidashi is open source under the MIT licence.";
+  panel.credits = () => panelCredit(now());
   new MutationObserver(refresh).observe(document.documentElement, { attributeFilter: ["lang"] });
   refresh();
 }

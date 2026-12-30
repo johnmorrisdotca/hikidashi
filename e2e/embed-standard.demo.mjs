@@ -2,6 +2,23 @@ import { expect, test } from "@playwright/test";
 import { serve } from "./demo.mjs";
 
 const articleURL = "http://article.test:8396/";
+const site = "https://johnmorrisdotca.github.io/hikidashi/";
+const formats = {
+  element: '<script type="module" src=',
+  iframe: "<iframe src=",
+  module: "document.createElement(",
+  react: "export function Example()",
+  vue: "<script setup>",
+  svelte: "<script>\n",
+  angular: "@Component(",
+  html: '<script type="module" src=',
+  url: site,
+};
+const inputs = {
+  furigana: ["text", "reading"],
+  era: ["era-value", "format", "gannen"],
+  numerals: ["numerals-value", "mode", "formal"],
+};
 
 test("the shared builder previews all three tools and writes every host format", async ({ page }) => {
   const errors = [];
@@ -10,21 +27,105 @@ test("the shared builder previews all three tools and writes every host format",
   await page.goto("/builder.html?lang=ja");
   await expect(page.locator("#bld-stage ruby")).toBeVisible();
   await expect(page.locator("#bld-preview-title")).toHaveText("プレビュー");
-  await expect(page.locator("#bld-copy")).toHaveText("コードをコピー");
+  const panel = page.locator("#bld-embed");
+  await expect(panel.locator("[part=copy]")).toHaveText("コードをコピー");
+  await expect(panel.locator("[part=note]")).toHaveText("コードには、必須の設定と、初期値と異なる設定が入ります。");
+  await expect(panel.locator("[part=credits]")).toContainText("Hikidashi は MIT");
+  await expect(panel.locator("[part=docs]")).toHaveAttribute("href", "docs/ja/index.html");
+  await expect(panel.locator("[part=preview]")).toBeHidden();
+  await expect(panel.locator("[part=size]")).toBeHidden();
+  await expect(panel.locator('button[slot="actions"]')).toHaveText([
+    "このテキストツールへのリンクをコピー",
+    "最初からやり直す",
+  ]);
+  await expect(page.locator("#bld-makers button")).toHaveCount(3);
   const optionGroups = page.locator("#bld-groups");
-  for (const maker of ["furigana", "era", "numerals"]) {
+  for (const [maker, fields] of Object.entries(inputs)) {
     await page.locator(`#bld-makers [data-maker="${maker}"]`).click();
     await expect(page.locator(`#bld-stage hikidashi-${maker} .hk-result`)).not.toHaveText("");
     await expect(optionGroups.getByRole("heading")).toHaveText(["テキストの設定", "表示の設定"]);
     await expect(optionGroups.locator("details")).toHaveCount(0);
-    for (const format of ["element", "iframe", "module", "react", "vue", "svelte", "angular", "html", "url"]) {
-      await page.locator(`#bld-formats [data-format="${format}"]`).click();
-      await expect(page.locator("#bld-code")).not.toHaveText("");
+    const options = [...fields, "size", "width", "theme", "lang", "label"];
+    await expect(optionGroups.locator("[data-option]")).toHaveCount(options.length);
+    for (const option of options) await expect(optionGroups.locator(`[data-option="${option}"]`)).toBeVisible();
+    await expect(panel.getByRole("tab")).toHaveCount(9);
+    await expect(panel.locator("[part=open]")).toHaveAttribute("href", new RegExp(`^embed/${maker}/\\?`));
+    for (const [format, marker] of Object.entries(formats)) {
+      const tab = panel.locator(`[data-kind="${format}"]`);
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await expect(panel.locator("[part=code]")).toContainText(marker);
+      await expect(page).toHaveURL(new RegExp(`&show=${format}$`));
     }
   }
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= globalThis.innerWidth)).toBe(true);
 });
+
+test("the embed link, iframe and URL use the page language when the tool language is unset", async ({ page }) => {
+  await serve(page);
+  await page.goto("/builder.html?lang=ja");
+  await page.locator('#bld-makers [data-maker="era"]').click();
+  await page.locator("#opt-era-value").fill("2026-02-30");
+  await page.locator('#opt-lang [data-value=""]').click();
+  await expect(page.locator("#bld-stage [role=status]")).toHaveText("入力を読み取れません。値を確認してください。");
+  const panel = page.locator("#bld-embed");
+  const address = "embed/era/?value=2026-02-30&size=medium&lang=ja";
+  await expect(panel.locator("[part=open]")).toHaveAttribute("href", address);
+  await panel.locator('[data-kind="url"]').click();
+  await expect(panel.locator("[part=code]")).toHaveText(site + address);
+  await panel.locator('[data-kind="iframe"]').click();
+  await expect(panel.locator("[part=code]")).toContainText(`src="${site}${address.replaceAll("&", "&amp;")}"`);
+});
+
+test("the builder copies the code and the setup, restores the tab and starts again", async ({ page }) => {
+  await serve(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          globalThis.copied = text;
+        },
+      },
+    });
+  });
+  await page.goto("/builder.html?lang=en");
+  const panel = page.locator("#bld-embed");
+  await expect(panel.getByRole("tab")).toHaveText([
+    "Custom element",
+    "iframe",
+    "ES module",
+    "React 19",
+    "Vue",
+    "Svelte",
+    "Angular",
+    "Plain HTML",
+    "iframe URL",
+  ]);
+  await expect(panel.locator("[part=docs]")).toHaveAttribute("href", "docs/index.html");
+  await expect(panel.locator("[part=note]")).toHaveText(
+    "The code includes required settings and any other settings you changed from their defaults.",
+  );
+  await expect(panel.locator("[part=credits]")).toContainText("Hikidashi is open source under the MIT licence.");
+  await page.locator('#opt-size [data-value="large"]').click();
+  await panel.locator('[data-kind="url"]').click();
+  const code = panel.locator("[part=code]");
+  await expect(code).toContainText("size=large");
+  const address = await panel.locator("[part=open]").getAttribute("href");
+  await expect(code).toHaveText(site + address);
+  await panel.locator("[part=copy]").click();
+  await expect.poll(() => page.evaluate(() => globalThis.copied)).toBe(await code.textContent());
+  await page.locator("#bld-link").click();
+  await expect.poll(() => page.evaluate(() => globalThis.copied)).toBe(page.url());
+  const link = await page.evaluate(() => globalThis.copied);
+  await page.goto("about:blank");
+  await page.goto(link);
+  await expect(panel.locator('[data-kind="url"]')).toHaveAttribute("aria-selected", "true");
+  await expect(code).toContainText("size=large");
+  await page.locator("#bld-reset").click();
+  await expect(code).toContainText("size=medium");
+});
+
 test("furigana uses native ruby, era boundaries and numeral conversions use the core", async ({ page }) => {
   await serve(page);
   await page.goto("/embed/furigana/?text=食べる&reading=たべる&size=small");
@@ -108,9 +209,9 @@ for (const maker of ["furigana", "era", "numerals"])
     await page.goto("/builder.html?lang=en");
     await expect(page.locator("#bld-stage ruby")).toBeVisible();
     await page.locator(`#bld-makers [data-maker="${maker}"]`).click();
-    await page.locator('#bld-formats [data-format="iframe"]').click();
-    const code = (await page.locator("#bld-code").textContent())
-      .replaceAll("https://johnmorrisdotca.github.io/hikidashi/", `${baseURL}/`)
+    await page.locator('#bld-embed [data-kind="iframe"]').click();
+    const code = (await page.locator("#bld-embed [part=code]").textContent())
+      .replaceAll(site, `${baseURL}/`)
       .replace('loading="lazy"', "");
     await page.route(articleURL, (route) =>
       route.fulfill({

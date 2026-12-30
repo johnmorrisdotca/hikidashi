@@ -12,8 +12,11 @@ for (const path of ["/", "/builder.html"]) {
     const docs = phone ? page.locator('header kazoku-menu.fam-menu [data-say="pageDocs"]') : desk;
     await expect(docs).toHaveText("ドキュメント");
     await expect(docs).toHaveAttribute("href", "docs/ja/index.html");
+    const panelDocs = page.locator("kazoku-embed-panel [part=docs]");
+    await expect(panelDocs).toHaveAttribute("href", "docs/ja/index.html");
     await speak(page, "en", info);
     await expect(docs).toHaveAttribute("href", "docs/index.html");
+    await expect(panelDocs).toHaveAttribute("href", "docs/index.html");
     await speak(page, "ja", info);
     if (phone) await page.locator("header kazoku-menu.fam-menu button.opener").click();
     await docs.click();

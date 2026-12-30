@@ -1,6 +1,7 @@
 import { HIKIDASHI_EMBED_OPTION_KEYS, HikidashiEra, HikidashiFurigana, HikidashiNumerals } from "./dist/element.js";
 import { VERSION } from "./dist/index.js";
 import "./dist/element-define.js";
+import { panelCredit } from "./embed-panel.js";
 import { FAMILY_EMBED_BUILDER_WORDS, familyEmbedBuilder } from "./family-embed-builder.js";
 
 const words = {
@@ -20,6 +21,7 @@ const words = {
     makerNumerals: "Japanese numerals",
     makerNumeralsSays: "Write, read aloud or parse a Japanese number.",
     copyLink: "Copy a link to this text tool",
+    onlyDifferent: "The code includes required settings and any other settings you changed from their defaults.",
   },
   ja: {
     ...FAMILY_EMBED_BUILDER_WORDS.ja,
@@ -37,6 +39,7 @@ const words = {
     makerNumerals: "漢数字",
     makerNumeralsSays: "漢数字を書き、読み、数値に変換します。",
     copyLink: "このテキストツールへのリンクをコピー",
+    onlyDifferent: "コードには、必須の設定と、初期値と異なる設定が入ります。",
   },
 };
 const row = (id, kind, names, en, ja, extra = {}) => ({
@@ -189,6 +192,7 @@ for (const [name, required] of [
     width: 640,
     height: (settings) => heights[key(name, settings)] ?? 300,
   };
+const withPageLanguage = (settings) => ({ ...settings, lang: settings.lang ?? page.lang });
 const builder = familyEmbedBuilder({
   id: "hikidashi",
   packageName: "@johnmorrisdotca/hikidashi",
@@ -196,16 +200,20 @@ const builder = familyEmbedBuilder({
   site: "https://johnmorrisdotca.github.io/hikidashi/",
   title: "Hikidashi · Japanese text tool",
   titleJa: "日本語テキストツールの埋め込み",
+  credits: panelCredit,
   options,
   leftOut,
   groups: { input: { en: "The text", ja: "テキストの設定" }, look: { en: "Presentation", ja: "表示の設定" } },
   makers,
   code: ({ maker, format, settings }) => {
     if ((format === "iframe" || format === "url") && settings.lang === undefined)
-      return builder.codeFor(maker, format, options, { ...settings, lang: page.lang });
+      return builder.codeFor(maker, format, options, withPageLanguage(settings));
     return undefined;
   },
 });
+// The panel asks for its open link separately from the iframe and URL code.
+const { embedAddress } = builder;
+builder.embedAddress = (list, settings, maker) => embedAddress(list, withPageLanguage(settings), maker);
 builder.validateCoverage({
   furigana: HikidashiFurigana.observedAttributes,
   era: HikidashiEra.observedAttributes,
@@ -250,8 +258,10 @@ mounted = builder.mount({
 });
 
 function docsLink() {
+  const href = page.lang === "ja" ? "docs/ja/index.html" : "docs/index.html";
+  document.getElementById("bld-embed").docsHref = href;
   for (const link of document.querySelectorAll('header a[data-say="pageDocs"]')) {
-    link.href = page.lang === "ja" ? "docs/ja/index.html" : "docs/index.html";
+    link.href = href;
   }
 }
 docsLink();
