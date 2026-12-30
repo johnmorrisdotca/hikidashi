@@ -29,7 +29,7 @@ test("the shared builder previews all three tools and writes every host format",
   await expect(page.locator("#bld-preview-title")).toHaveText("プレビュー");
   const panel = page.locator("#bld-embed");
   await expect(panel.locator("[part=copy]")).toHaveText("コードをコピー");
-  await expect(panel.locator("[part=note]")).toHaveText("コードには、必須の設定と、初期値から変更した設定が含まれます。");
+  await expect(panel.locator("[part=note]")).toHaveText("コードには、必須の設定と、初期値と異なる設定が入ります。");
   await expect(panel.locator("[part=credits]")).toContainText("Hikidashi は MIT");
   await expect(panel.locator("[part=docs]")).toHaveAttribute("href", "docs/ja/index.html");
   await expect(panel.locator("[part=preview]")).toBeHidden();

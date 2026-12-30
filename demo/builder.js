@@ -39,7 +39,7 @@ const words = {
     makerNumerals: "漢数字",
     makerNumeralsSays: "漢数字を書き、読み、数値に変換します。",
     copyLink: "このテキストツールへのリンクをコピー",
-    onlyDifferent: "コードには、必須の設定と、初期値から変更した設定が含まれます。",
+    onlyDifferent: "コードには、必須の設定と、初期値と異なる設定が入ります。",
   },
 };
 const row = (id, kind, names, en, ja, extra = {}) => ({

@@ -8,7 +8,7 @@ All notable changes to this project are written here. The format follows
 
 ## [1.7.0] - 2026-12-29
 
-- The embed builder puts all nine code tabs, Copy code, Copy a link and Start again together. You can open the embed page with your settings and read the docs in the page's language. / 埋め込みビルダーで、9つのコードのタブと「コードをコピー」「リンクをコピー」「最初からやり直す」を一か所にまとめました。選んだ設定で埋め込みページを開き、ページと同じ言語でドキュメントを読めます。
+- The embed builder puts all nine code tabs, Copy code, Copy a link and Start again together. You can open the embed page with your settings and read the docs in the page's language. / 埋め込みビルダーで、9つのコードのタブと「コードをコピー」「このテキストツールへのリンクをコピー」「最初からやり直す」を一か所にまとめました。選んだ設定で埋め込みページを開いたり、ページと同じ言語でドキュメントを読んだりできます。
 
 ## [1.6.1] - 2026-12-28
 
